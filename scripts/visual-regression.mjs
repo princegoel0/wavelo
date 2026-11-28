@@ -39,26 +39,13 @@ const page = await browser.newPage({
 try {
   await page.goto(`http://127.0.0.1:${address.port}`, { waitUntil: 'load' });
 
-  // Disable content-visibility so all cards instantiate their geometry immediately
+  // Disable content-visibility so all cards instantiate their geometry immediately.
+  // Baselines cover static geometry; the browser suites separately verify motion.
   await page.addStyleTag({
     content: `
       .card { content-visibility: visible !important; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     `
-  });
-
-  // Wake all animations and freeze them deterministically at 250ms
-  await page.evaluate(async () => {
-    window.scrollTo(0, document.body.scrollHeight);
-    await new Promise((r) => requestAnimationFrame(r));
-    window.scrollTo(0, 0);
-    await new Promise((r) => requestAnimationFrame(r));
-    for (const anim of document.getAnimations()) {
-      try {
-        anim.currentTime = 250;
-        anim.pause();
-      } catch (_) {}
-    }
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   });
 
   const currentResults = {};
@@ -68,7 +55,7 @@ try {
     await Promise.all(
       chunk.map(async (loader) => {
         const locator = page.locator(`.card[data-id="${loader.id}"] .preview`);
-        const buf = await locator.screenshot({ type: 'png', animations: 'disabled' });
+        const buf = await locator.screenshot({ type: 'png' });
         const hash = createHash('sha256').update(buf).digest('hex');
         currentResults[loader.id] = {
           id: loader.id,
