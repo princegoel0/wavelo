@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
+import { validateVisualBaseline } from './visual-baseline.mjs';
 import { loaderRegistry } from '@wavelo/core';
 import { chromium } from 'playwright';
 
@@ -96,26 +97,15 @@ try {
     process.exit(0);
   }
 
-  // Verification mode
+  // Verification mode never creates or repairs baselines. A missing, corrupt, incomplete,
+  // or metadata-stale baseline is a failed gate; only --update-baselines may write them.
   let baselineData;
   try {
     baselineData = JSON.parse(await readFile(baselinePath, 'utf8'));
-  } catch (err) {
-    console.warn(`No existing baseline found at ${baselinePath}. Creating initial baselines now...`);
-    const serialized = {};
-    for (const [id, data] of Object.entries(currentResults)) {
-      serialized[id] = {
-        id: data.id,
-        category: data.category,
-        dimension: data.dimension,
-        size: data.size,
-        hash: data.hash
-      };
-    }
-    await writeFile(baselinePath, JSON.stringify(serialized, null, 2), 'utf8');
-    console.log(`✔ Generated initial golden baselines for ${loaderRegistry.length} designs in ${elapsed}s.`);
-    process.exit(0);
+  } catch (error) {
+    throw new Error(`Visual baselines are missing or corrupt: ${baselinePath}. Run npm run test:visual:update intentionally.`, { cause: error });
   }
+  validateVisualBaseline(baselineData, loaderRegistry);
 
   const regressions = [];
   for (const loader of loaderRegistry) {

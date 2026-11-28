@@ -1,6 +1,24 @@
 # Changelog
 
-## 1.0.0
+## [Unreleased]
+
+- Observe dynamic Web Components state, constellation, and arbitrary `data-*`
+  changes without observer loops or stale inner markup.
+- Measure honored color and theme options from deterministic painted output rather
+  than inherited computed styles, and regenerate the public option tables.
+- Complete React progress exactly once under StrictMode, and make `skeleton-feed`
+  count complete five-region posts with matching examples.
+- Preserve Angular's documented string forms for `paused`, snapshot the immutable
+  1.0 preset mapping, and runtime-render packed Vue, Svelte, and Angular floors,
+  including Vue 3.0 through its setup-context attributes.
+- Harden releases with npm trusted publishing, immutable checksum manifests, exact
+  registry postflight verification, checksum-aware recovery, and stable/prerelease
+  dist-tag enforcement.
+- Deploy the gallery only from a verified release commit or an explicit manual
+  dispatch, and add CodeQL, documentation, visual, adversarial, lint, dependency,
+  runtime-profile, packed-package and example gates to CI.
+
+## [1.0.0]
 
 - Patch `createRouteProgress` CSS progress tokens and `aria-valuenow` in place on
   updates so transitions interpolate smoothly instead of replacing DOM nodes.

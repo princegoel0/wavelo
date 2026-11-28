@@ -88,10 +88,10 @@ const rows = await tab.evaluate(
       const root = wrap.querySelector('.wavelo');
       collected.push({ design, selector: '> root', style: read(root, null) });
       const parts = [...root.querySelectorAll('.wavelo__part')];
-      parts.forEach((part, partIndex) => collected.push({ design, selector: `> part[${partIndex}]`, style: read(part, null) }));
+      parts.forEach((part, partIndex) => { collected.push({ design, selector: `> part[${partIndex}]`, style: read(part, null) }); });
       for (const pseudo of ['::before', '::after']) {
         collected.push({ design, selector: `> root${pseudo}`, style: read(root, pseudo) });
-        parts.forEach((part, partIndex) => collected.push({ design, selector: `> part[${partIndex}]${pseudo}`, style: read(part, pseudo) }));
+        parts.forEach((part, partIndex) => { collected.push({ design, selector: `> part[${partIndex}]${pseudo}`, style: read(part, pseudo) }); });
       }
     }
     return collected;
@@ -131,10 +131,10 @@ if (command === 'isolated') {
         const root = document.querySelector('#only .wavelo');
         const parts = [...root.querySelectorAll('.wavelo__part')];
         const out = [{ selector: '> root', style: read(root, null) }];
-        parts.forEach((part, partIndex) => out.push({ selector: `> part[${partIndex}]`, style: read(part, null) }));
+        parts.forEach((part, partIndex) => { out.push({ selector: `> part[${partIndex}]`, style: read(part, null) }); });
         for (const pseudo of ['::before', '::after']) {
           out.push({ selector: `> root${pseudo}`, style: read(root, pseudo) });
-          parts.forEach((part, partIndex) => out.push({ selector: `> part[${partIndex}]${pseudo}`, style: read(part, pseudo) }));
+          parts.forEach((part, partIndex) => { out.push({ selector: `> part[${partIndex}]${pseudo}`, style: read(part, pseudo) }); });
         }
         return out;
       },

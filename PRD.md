@@ -642,7 +642,7 @@ A thorough UX, visual, and kinesthetic audit across the active catalog identifie
 
 To establish Wavelo as the most innovative, visually captivating, and popular loading library in the open-source ecosystem, Wavelo introduces a dedicated suite of **Zero-Runtime-Dependency Pure-CSS 3D Loaders**. 
 
-While other animation libraries require massive 500KB–2MB WebGL engines (Three.js, Babylon, Spline) that introduce canvas mounting latency, memory leaks, and mobile GPU battery drain, Wavelo harnesses the unexploited power of the **GPU Compositor with Pure CSS 3D transforms** (`transform-style: preserve-3d; perspective; rotate3d(); translateZ()`). This yields buttery 60/120fps motion with zero layout shifts, native dark/light theme adaptation, and tiny sub-2.5KB bundle sizes.
+While other animation libraries require massive 500KB–2MB WebGL engines (Three.js, Babylon, Spline) that introduce canvas mounting latency, memory leaks, and mobile GPU battery drain, Wavelo harnesses the unexploited power of the **GPU Compositor with Pure CSS 3D transforms** (`transform-style: preserve-3d; perspective; rotate3d(); translateZ()`). The implementation targets smooth display-refresh-rate motion without guaranteeing a frame rate, minimizes layout work, supports native dark/light themes, and publishes the measured bundle costs in `docs/BUNDLE_SIZE.md`.
 
 The 3D portfolio is structured across three deliberate tiers:
 - **Tier 1 — Viral Flagships (Phase 4B/4C):** Highly original, shareable designs designed to capture developer mindshare on Twitter/X, GitHub trending, and Product Hunt.
@@ -650,7 +650,7 @@ The 3D portfolio is structured across three deliberate tiers:
 - **Tier 3 — Experimental Innovations (Phase 4E):** Unprecedented CSS-only physical and scientific simulations pushing the frontier of what web standards can animate without canvas.
 
 > All designs: Pure CSS 3D (`transform-style: preserve-3d`, `perspective`, `rotate3d`, `translateZ`)  
-> **Zero runtime dependencies** · **< 2.5 KB gzipped** · **0 layout recalculations**
+> **Zero runtime dependencies** · **Measured bundle budgets** · **Documented layout exceptions**
 
 ---
 
@@ -994,7 +994,7 @@ All 3D designs developed for Wavelo must adhere to four strict non-negotiable ar
 
 1. **Zero Runtime Dependencies:** No Three.js, Babylon.js, Spline, or heavy WebGL canvas runtimes. All 3D scenes must execute strictly via standards-based CSS 3D transforms (`preserve-3d`, `perspective`, `rotate3d`, `translateZ`) and SVG spatial projections.
 2. **Compositor-Only Execution (0 Layout Recalculations):** Every 3D transform must run exclusively on the GPU compositor thread using `transform` and `opacity`. Animated properties must never trigger DOM reflows or style recalculations (verified by `npm run audit:layout`).
-3. **Modular Bundle Budget (<2.5 KB Gzipped):** Individual 3D loader slices must remain lightweight, compact, and fully tree-shakable. Importing a single 3D loader must never bloat consumer application bundles.
+3. **Measured Modular Bundle Budget:** Individual loader imports must stay compact and tree-shakable. The current enforced ceilings are 12,800 B gzipped for the sampled build-time loader and 17,920 B for the busiest kind; the full runtime renderer is capped at 67,584 B (68,096 B for Angular). These numbers come from `npm run measure`, not a per-design estimate.
 4. **Accessible Graceful Degradation:** When `prefers-reduced-motion: reduce` is detected, 3D rotations must freeze at an aesthetically pleasing isometric angle or decelerate smoothly to an ultra-slow drift (0.05Hz) to prevent vestibular discomfort.
 
 ## 5.12 Catalog Registry
@@ -1540,10 +1540,13 @@ Documentation must never drift from the underlying codebase. The following autom
    - Enforces exact matches across code and docs for catalog counts (188 active designs, 308 named presets, 120 pattern presets), token counts (23 custom properties), configuration keys (28 keys), and measured bundle sizes. Any drift fails the build.
 2. **Accessibility & Gallery Verification (`npm run docs:verify`):**
    - Validates that all 188 preview cards render without markup errors and asserts zero accessibility violations using `axe-core`.
-3. **Automated Continuous Deployment (`.github/workflows/pages.yml`):**
-   - Automatically builds `apps/docs` into `apps/docs/dist/index.html` and deploys to GitHub Pages on every merge to `main`.
-4. **Atomic Release Synchronization (`.github/workflows/release.yml`):**
-   - Releases are triggered on `main` when `RELEASE_ENABLED` is true. The release pipeline packages updated READMEs into publishable tarballs and deploys documentation simultaneously, ensuring that npm package pages and live web docs update atomically with every new version.
+3. **Release-Gated Continuous Deployment (`.github/workflows/pages.yml`):**
+   - Builds `apps/docs` into `apps/docs/dist/index.html`. A push to `main` never deploys it.
+   - A release-triggered deployment requires the release workflow's `Registry postflight` job to succeed and checks out that run's released head SHA. Manual dispatch is the only other deployment path.
+4. **Verified Atomic Package Family Release (`.github/workflows/release.yml`):**
+   - Releases run on `main` only when `RELEASE_ENABLED` is exactly `true` and the `npm` environment is approved.
+   - GitHub OIDC trusted publishing publishes the canonical package family without a stored registry token. A checksum manifest identifies the exact tarballs and commit.
+   - Stable versions move `latest`; prereleases move `next`. Registry postflight verifies exact versions, tarball integrity, internal dependency pins, provenance and dist-tags before documentation deployment is eligible.
 
 ---
 
@@ -1617,8 +1620,8 @@ Initial proposed targets:
 These are initial targets, not guaranteed measurements.
 
 > **How they turned out.** The budgets `scripts/bundle.mjs` enforces today are 12,800 B for a
-> single design chosen at build time (measured 12,310 B gzipped), 17,920 B for the busiest
-> kind, and 67,584 B for the runtime renderer (measured 61,871 B; Angular's ceiling is
+> single design chosen at build time (measured 12,401 B gzipped), 17,920 B for the busiest
+> kind, and 67,584 B for the runtime renderer (measured 62,049 B; Angular's ceiling is
 > 68,096 B). The 5 KB loader target is met at the small end of the catalog
 > and missed by designs that share a crowded render kind, because a design imports its whole
 > kind's rules; the 10 KB core target is missed by design — a runtime-selected renderer has to
@@ -1652,7 +1655,7 @@ Performance must be evaluated against the intended use case rather than making u
 Animations must prioritize compositor-only properties (`transform`, `opacity`). Box-model mutations (`height`, `width`, `top`, `left`, `margin`, `padding`) trigger synchronous layout recalculations and are strictly disallowed unless mathematically and visually essential.
 
 - **Automated Gate:** `npm run audit:layout` renders 150 instances of every loader in Chromium across two seconds, reads the browser's own layout counter, and fails on any design that costs a layout without a recorded reason.
-- **Accounted Exemptions:** Any layout recalculation must be justified and recorded in `docs/PERFORMANCE.md` (currently `progress-scroll` and `multi-wave`).
+- **Accounted Exemptions:** Any layout recalculation must be justified and recorded in `docs/PERFORMANCE.md` (currently `progress-scroll`).
 
 ---
 
@@ -1867,13 +1870,11 @@ Follow semantic versioning.
 
 Use prereleases for integration testing.
 
-Until `1.0.0` the whole surface is still being found, so a minor version (`0.x`) may
-change configuration keys, option meanings or entry points, and each such change is
-recorded in `CHANGELOG.md` under a `Breaking` line and in the migration guide. What
-`0.x` never does is leave a caller guessing: an option that stops applying is
-removed and reported, never silently ignored. From `1.0.0` the rules above apply in
-full, and the measured option table plus the browser suites are what make a
-"compatible" claim checkable.
+From `1.0.0`, semantic versioning applies in full: backward-compatible fixes ship as
+patches, backward-compatible functionality as minors, and public API breaks as majors.
+Every public change is recorded in `CHANGELOG.md`; a breaking change is marked and has a
+migration path. The measured option table and browser suites make compatibility claims
+checkable rather than aspirational.
 
 Each package must have an accurate version, dependency declaration, changelog and compatibility statement.
 
@@ -1883,14 +1884,14 @@ Automated publishing must occur only through an authorized release workflow.
 
 Requirements:
 
-- Protected credentials.
-- Validated package metadata.
-- Passing quality gates.
-- Release notes.
-- Version tags.
-- Correct package access settings.
-- Verification of published artifacts.
-- A documented rollback or deprecation procedure.
+- Protected publishing identity: GitHub OIDC trusted publishing, with no long-lived npm token.
+- Canonical package list and SHA-256/SHA-512 checksum manifest for immutable tarballs.
+- Validated package metadata and exact internal dependency pins.
+- Passing quality, security, browser, documentation, packed-package and example gates.
+- Automatic npm provenance, verified against the released commit during registry postflight.
+- Stable `latest` and prerelease `next` dist-tags verified after publication.
+- Release notes and version tags created from the verified source commit.
+- A documented checksum-aware recovery and deprecation procedure.
 
 Unreviewed pull requests must not publish packages automatically.
 

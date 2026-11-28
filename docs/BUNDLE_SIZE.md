@@ -11,18 +11,18 @@ now measures the current workspace core; its earlier figure used a stale local d
 
 | Entry point | Minified | Gzipped | Budget |
 | --- | --- | --- | --- |
-| `@wavelo/core/loaders/ring` — one design, chosen at build time | 41,276 | 12.0 KB (12,310 B) | 12,800 |
-| `@wavelo/core/loaders/voxel-cluster` — the busiest kind | 69,856 | 16.3 KB (16,678 B) | 17,920 |
-| Two designs from different kinds (`ring` + `skeleton-card`) | 81,515 | 17.6 KB (17,982 B) | 19,456 |
-| `@wavelo/core` — `renderLoader`, design chosen at runtime | 339,532 | 60.4 KB (61,871 B) | 67,584 |
-| `@wavelo/core` + registry walk over all 188 designs | 339,535 | 60.4 KB (61,873 B) | 67,584 |
-| `@wavelo/react` | 340,490 | 60.9 KB (62,375 B) | 67,584 |
-| `@wavelo/vue` | 341,121 | 61.2 KB (62,715 B) | 67,584 |
-| `@wavelo/angular` | 343,478 | 62.0 KB (63,471 B) | 68,096 |
-| `@wavelo/svelte` | 339,851 | 60.6 KB (62,037 B) | 67,584 |
-| `@wavelo/web-components` | 341,591 | 61.3 KB (62,803 B) | 67,584 |
-| `@wavelo/vanilla` | 340,053 | 60.7 KB (62,143 B) | 67,584 |
-| `@wavelo/core/styles.css` (all designs, loaded once) | 285,203 raw | 43,693 | — |
+| `@wavelo/core/loaders/ring` — one design, chosen at build time | 41,583 | 12.1 KB (12,401 B) | 12,800 |
+| `@wavelo/core/loaders/voxel-cluster` — the busiest kind | 70,162 | 16.4 KB (16,768 B) | 17,920 |
+| Two designs from different kinds (`ring` + `skeleton-card`) | 82,026 | 17.7 KB (18,112 B) | 19,456 |
+| `@wavelo/core` — `renderLoader`, design chosen at runtime | 340,092 | 60.6 KB (62,049 B) | 67,584 |
+| `@wavelo/core` + registry walk over all 188 designs | 340,095 | 60.6 KB (62,051 B) | 67,584 |
+| `@wavelo/react` | 341,051 | 61.1 KB (62,556 B) | 67,584 |
+| `@wavelo/vue` | 341,669 | 61.4 KB (62,880 B) | 67,584 |
+| `@wavelo/angular` | 344,038 | 62.2 KB (63,639 B) | 68,096 |
+| `@wavelo/svelte` | 340,411 | 60.8 KB (62,212 B) | 67,584 |
+| `@wavelo/web-components` | 342,774 | 61.7 KB (63,159 B) | 67,584 |
+| `@wavelo/vanilla` | 340,613 | 60.9 KB (62,320 B) | 67,584 |
+| `@wavelo/core/styles.css` (all designs, loaded once) | 285,416 raw | 43,727 | — |
 
 The budget that backs the "modular catalog" claim is `individual-loader`: a design
 chosen at build time ships its own kind's rules and no other kind's. It is not
@@ -83,9 +83,9 @@ consolidating 22 duplicate designs away took it to 32,084 B, and giving `three-d
 `equalizer` a working `count` brought it back to 32,613 B. Redesigning designs already in
 the catalog moves it without adding either — the lemniscate `infinity` traces and the
 eighteen-part `helix` are new rules in two slices, and every runtime bundle carries every
-slice. The chain to where this 1.0.0 build measures 61,871 B is: 32,613 B at the counted rows,
+slice. The chain to where this 1.0.0 build measures 62,049 B is: 32,613 B at the counted rows,
 34,259 B once the token-consensus fix and the first five 3D labels landed in 0.1.0,
-44,372 B after the 0.2.0 composition/3D tranche, and 61,871 B now after later progress,
+44,372 B after the 0.2.0 composition/3D tranche, and 62,049 B now after later progress,
 brand, state and distribution work. Earlier moves on the same number: the
 motion tranche's 18 designs took `core-renderer` from 19,011 B to 22,797 B, putting the
 base defaults at zero specificity added 221 B more, and the five designs redrawn during
@@ -116,11 +116,11 @@ The brief asked for 5 KB or less per loader and 10 KB or less for the shared cor
 - **5 KB per loader is met at the quiet end of the catalog and missed at the crowded one.**
   A design imports its kind's whole slice, so an `overlay` design pays 1.7 KB of rules and a
   `shape` design pays 7.1 KB before the renderer is counted. The cheapest designs clear 5 KB;
-  `voxel-cluster` pays 16,678 B for the largest slice.
+  `voxel-cluster` pays 16,768 B for the largest slice.
 - **10 KB for the core is missed by both runtime selection and the sampled build-time loader.**
-  A runtime renderer must carry all twelve slices and measures 61,871 B gzipped. Tree shaking
+  A runtime renderer must carry all twelve slices and measures 62,049 B gzipped. Tree shaking
   removes other kinds from a modular loader, but the shared renderer plus one kind's rules
-  still puts `ring` at 12,310 B.
+  still puts `ring` at 12,401 B.
 
 Both gaps are recorded here rather than quietly dropped, and the enforced numbers are the ones
 in the table above.
@@ -132,13 +132,13 @@ one render-kind slice it uses. The shared base carries the layout shell, the
 reduced-motion and theme rules, and the four `@keyframes` blocks that more than
 one kind animates with (3.2 KB, listed once for the whole catalog rather than
 repeated per kind). Every frame lives in its own module under `css/keyframes/` —
-102 of them now — and the four shared ones are the ones the base imports; the other
-98 are imported only by the kinds that animate with them, so a single design never
+131 of them now — and the four shared ones are the ones the base imports; the other
+127 are imported only by the kinds that animate with them, so a single design never
 pays for a frame it cannot run. `npm run catalog` fails if a slice
 animates with a frame nobody imports, or re-imports one the base already ships.
 
 - Importing one design costs its slice: the `ring` entry point ships its ring rules
-  (4.3 KB gzipped together with the base) rather than the 199,247-byte sheet for
+  (4.3 KB gzipped together with the base) rather than the 285,416-byte sheet for
   all 188 designs.
 - Importing `renderLoader` costs the whole set of slices, because a runtime
   `type` could select any kind. This is the price of a single component that can
@@ -168,10 +168,10 @@ table above and the reason it is worth paying.
 `npm run measure` also fails if a single-design bundle contains another kind's rules
 (`.wavelo--skeleton-card`, `.wavelo--helix`) or the full catalog table (`DNA helix`,
 `Circular border`), so tree-shaking regressions are caught, not assumed. The check runs
-on `ring` and on `bubble-rise`, the design from the kind carrying the most designs and the
-largest slice, because that is the pair whose slices could grow unnoticed; only the
-`bubble-rise` probe can additionally assert that `.wavelo--ring` is absent, since that
-selector belongs to the `ring` design's own bundle. Markers are picked per probe and must
+on `ring` and on `voxel-cluster`, the design from the busiest `shape` kind, because that
+is the pair whose slices could grow unnoticed; only the `voxel-cluster` probe can
+additionally assert that `.wavelo--ring` is absent, since that selector belongs to the
+`ring` design's own bundle. Markers are picked per probe and must
 not be a substring of anything the probed slice defines — `wavelo-typing-dot` once was, and
 `typing-dots` is itself a dots-kind design, so it would have failed the very bundle it was
 meant to prove clean.

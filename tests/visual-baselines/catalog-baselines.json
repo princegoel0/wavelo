@@ -185,8 +185,8 @@
     "id": "dot-matrix",
     "category": "dots",
     "dimension": "2d",
-    "size": 9847,
-    "hash": "534454c73266873bb1c2b29a21a965617dd4c9a328b4c6f29cb5d2aa6aa283f1"
+    "size": 9646,
+    "hash": "b88bc87d84c73d23d04e1551ed1b41721387cba16e44d3cff60728b5c956d26b"
   },
   "grid-pulse": {
     "id": "grid-pulse",
@@ -479,15 +479,15 @@
     "id": "radar",
     "category": "creative",
     "dimension": "2d",
-    "size": 11986,
-    "hash": "6f42cc795fdd1c5b8991759475d701337d467a618f935f575e1d6a810da28d99"
+    "size": 12462,
+    "hash": "7cbc18a2d8c3311bfbc1403afe9b37a49c1ea70c22312f3f3571bd5ac2a4a565"
   },
   "particle-orbit": {
     "id": "particle-orbit",
     "category": "creative",
     "dimension": "2d",
-    "size": 8437,
-    "hash": "62cff8c56ae1d8f44aa433944082aa3165e46159899feff38aad3f2a007f4f27"
+    "size": 9220,
+    "hash": "88ca7f4ac6e5d57790d4de0d5550b9d6940296d30668753580e6498936ad4d43"
   },
   "typing-dots": {
     "id": "typing-dots",
@@ -696,8 +696,8 @@
     "id": "skeleton-feed",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 11010,
-    "hash": "d281bd7ef41a3f5a4fc730f9bde1f7c92c26aeb417f62090aac443608d4962ab"
+    "size": 9909,
+    "hash": "78d42424ae001a110e3ec73d60f9457010dc62156e3c98e5597078dbe068847f"
   },
   "skeleton-filter-panel": {
     "id": "skeleton-filter-panel",

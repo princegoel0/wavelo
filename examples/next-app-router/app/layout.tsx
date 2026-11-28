@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import '@wavelo/core/styles.css';
+import './feed.css';
 
 export const metadata: Metadata = {
   title: 'Wavelo in the Next.js App Router'

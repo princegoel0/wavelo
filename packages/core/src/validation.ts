@@ -1,6 +1,6 @@
 import { LoaderConfigurationError, LoaderConfig, NormalizedLoaderConfig, Theme } from './types.js';
 import { normalizeBrand } from './brand.js';
-import { loaderConfigKeys } from './config.js';
+import { behavioralDataAttributes, loaderConfigKeys } from './config.js';
 
 /**
  * Anything that could end a declaration, open a block, load a URL or break out of
@@ -70,7 +70,7 @@ function textValue(value: string | undefined, label: string, limit: number): str
  */
 const OWN_ACCESSIBILITY_KEYS = new Set(['label', 'labelledBy', 'describedBy', 'valueText', 'decorative']);
 const PUBLIC_CONFIG_KEYS = new Set(loaderConfigKeys);
-const PUBLIC_DATA_ATTRIBUTES = new Set(['data-wavelo-state', 'data-wavelo-constellation']);
+const PUBLIC_DATA_ATTRIBUTES = new Set<string>(behavioralDataAttributes);
 
 function rejectForeignAccessibility(input: LoaderConfig): void {
   for (const key of Object.keys(input)) {

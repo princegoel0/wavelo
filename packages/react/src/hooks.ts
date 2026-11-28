@@ -159,58 +159,62 @@ export interface UseWaveloProgressReturn {
  */
 export function useWaveloProgress(options: UseWaveloProgressOptions = {}): UseWaveloProgressReturn {
   const { initial = 0, autoStart = false, mode = 'natural', duration = 3000, onComplete } = options;
-  const [progress, setProgressState] = useState<number>(Math.max(0, Math.min(100, initial)));
+  const clampedInitial = Math.max(0, Math.min(100, initial));
+  const [progress, setProgressState] = useState<number>(clampedInitial);
   const [isRunning, setIsRunning] = useState<boolean>(autoStart);
+  const progressRef = useRef(clampedInitial);
+  const hasCompletedRef = useRef(false);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
   const start = useCallback(() => setIsRunning(true), []);
   const pause = useCallback(() => setIsRunning(false), []);
 
-  const finish = useCallback(() => {
-    setIsRunning(false);
-    setProgressState(100);
-    onCompleteRef.current?.();
+  // Keep React's state updater pure: completion effects run only after the next
+  // value has been calculated, never from an updater that StrictMode can replay.
+  const updateProgress = useCallback((val: number | ((prev: number) => number), forceCompletion = false) => {
+    const previous = progressRef.current;
+    const next = typeof val === 'function' ? val(previous) : val;
+    const clamped = Math.max(0, Math.min(100, next));
+    progressRef.current = clamped;
+    setProgressState(clamped);
+
+    if (clamped < 100) {
+      hasCompletedRef.current = false;
+    } else if (!hasCompletedRef.current && (previous < 100 || forceCompletion)) {
+      hasCompletedRef.current = true;
+      setIsRunning(false);
+      onCompleteRef.current?.();
+    }
   }, []);
 
+  const finish = useCallback(() => {
+    updateProgress(100, true);
+  }, [updateProgress]);
+
   const reset = useCallback((newInitial: number = initial) => {
+    const clamped = Math.max(0, Math.min(100, newInitial));
+    progressRef.current = clamped;
+    hasCompletedRef.current = false;
+    setProgressState(clamped);
     setIsRunning(false);
-    setProgressState(Math.max(0, Math.min(100, newInitial)));
   }, [initial]);
 
   const setProgress = useCallback((val: number | ((prev: number) => number)) => {
-    setProgressState((prev) => {
-      const next = typeof val === 'function' ? val(prev) : val;
-      const clamped = Math.max(0, Math.min(100, next));
-      if (clamped >= 100 && prev < 100) {
-        setIsRunning(false);
-        onCompleteRef.current?.();
-      }
-      return clamped;
-    });
-  }, []);
+    updateProgress(val);
+  }, [updateProgress]);
 
   useEffect(() => {
     if (!isRunning || mode === 'manual' || progress >= 100) return;
 
     const intervalMs = 50;
     const timer = setInterval(() => {
-      setProgressState((prev) => {
-        if (prev >= 100) {
-          clearInterval(timer);
-          setIsRunning(false);
-          onCompleteRef.current?.();
-          return 100;
-        }
+      updateProgress((prev) => {
+        if (prev >= 100) return 100;
 
         if (mode === 'linear') {
           const step = (100 / (duration / intervalMs));
           const next = Math.min(100, prev + step);
-          if (next >= 100) {
-            clearInterval(timer);
-            setIsRunning(false);
-            onCompleteRef.current?.();
-          }
           return Math.round(next * 10) / 10;
         }
 
@@ -228,7 +232,7 @@ export function useWaveloProgress(options: UseWaveloProgressOptions = {}): UseWa
     }, intervalMs);
 
     return () => clearInterval(timer);
-  }, [isRunning, mode, duration, progress]);
+  }, [isRunning, mode, duration, progress, updateProgress]);
 
   return {
     progress,

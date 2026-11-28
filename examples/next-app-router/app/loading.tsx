@@ -7,7 +7,7 @@ export default function Loading() {
   return (
     <>
       <Loader type="progress-top" label="Loading page" />
-      <Loader type="skeleton-feed" count={3} label="Loading stories" />
+      <Loader type="skeleton-feed" count={3} label="Loading stories" className="feed" />
     </>
   );
 }

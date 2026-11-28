@@ -5,7 +5,7 @@ import { waveCss } from '../css/kinds/wave.js';
 import { renderLoaderWithDefinition } from '../render.js';
 import type { LoaderConfig, LoaderDefinition } from '../types.js';
 
-const definition: LoaderDefinition = { id: "dna-double-helix", name: "DNA double helix", category: "creative", dimension: "3d", kind: "wave", description: "Dual intertwining helical strands with rotating base-pair rungs in true 3D cylinder", options: ["className","color","data-testid","decorative","describedBy","direction","duration","inline","label","labelledBy","loading","paused","reducedMotion","secondaryColor","size","speed","strokeWidth","style","theme"], supportsProgress: false, stability: "stable", visualSignature: "dna-double-helix" };
+const definition: LoaderDefinition = { id: "dna-double-helix", name: "DNA double helix", category: "creative", dimension: "3d", kind: "wave", description: "Dual intertwining helical strands with rotating base-pair rungs in true 3D cylinder", options: ["className","data-testid","decorative","describedBy","direction","duration","inline","label","labelledBy","loading","paused","reducedMotion","secondaryColor","size","speed","strokeWidth","style"], supportsProgress: false, stability: "stable", visualSignature: "dna-double-helix" };
 const styles = `${baseCss}${waveCss}`;
 
 export const dnaDoubleHelix = (config: Omit<LoaderConfig, 'type'> = {}) =>

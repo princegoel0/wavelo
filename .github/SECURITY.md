@@ -46,12 +46,14 @@ Do not open a public issue for an exploitable defect. If that form is not availa
 open an issue whose title is only `security report` with no detail in it: the maintainer
 converts it into a private advisory and closes the issue.
 
-There is no formal response-time SLA: this is a pre-1.0 project maintained by one person.
-What is real is the shape of the fix — forward-port it in the next release, publish it as
-soon as it is verified, and file a CVE for anything with an actual exploit path. Version
-numbers already published are never rewritten or unpublished: a fixed release replaces
-them, and the defective ones are deprecated with a message that says what to move to.
+Wavelo 1.0.0 follows semantic versioning and is maintained by one person. There is no
+formal response-time SLA. The shape of a fix is still concrete: forward-port it in the
+next appropriate release, publish it as soon as it is verified, and file a CVE for
+anything with an actual exploit path. Version numbers already published are never
+rewritten or unpublished: a fixed release replaces them, and the defective ones are
+deprecated with a message that says what to move to.
 
-`docs/RELEASE.md` describes the publish order and what happens when it stops halfway. The
-release workflow prints only the length and prefix of its registry credential before it
-publishes anything, and its `npm` environment requires a human approval.
+`docs/RELEASE.md` describes the publish order, immutable artifact checks and recovery
+when a release stops halfway. Publishing uses GitHub OIDC trusted publishing rather
+than a stored registry token; the `npm` environment requires human approval, and the
+registry postflight verifies each package's provenance before the gallery can deploy.

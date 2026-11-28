@@ -13,6 +13,7 @@
             "outputPath": "dist",
             "index": "src/index.html",
             "browser": "src/main.ts",
+            "styles": ["src/styles.css"],
             "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.json"
           }

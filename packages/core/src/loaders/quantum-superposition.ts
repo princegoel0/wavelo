@@ -5,7 +5,7 @@ import { dotsCss } from '../css/kinds/dots.js';
 import { renderLoaderWithDefinition } from '../render.js';
 import type { LoaderConfig, LoaderDefinition } from '../types.js';
 
-const definition: LoaderDefinition = { id: "quantum-superposition", name: "Quantum superposition", category: "creative", dimension: "3d", kind: "dots", description: "Wavefunction probability cloud in multiple eigenstates collapsing into a unified quantum singularity and re-expanding", options: ["className","color","data-testid","decorative","describedBy","direction","duration","height","inline","label","labelledBy","loading","paused","reducedMotion","secondaryColor","size","speed","style","theme","width"], supportsProgress: false, stability: "stable", visualSignature: "quantum-superposition" };
+const definition: LoaderDefinition = { id: "quantum-superposition", name: "Quantum superposition", category: "creative", dimension: "3d", kind: "dots", description: "Wavefunction probability cloud in multiple eigenstates collapsing into a unified quantum singularity and re-expanding", options: ["className","data-testid","decorative","describedBy","direction","duration","height","inline","label","labelledBy","loading","paused","reducedMotion","secondaryColor","size","speed","style","width"], supportsProgress: false, stability: "stable", visualSignature: "quantum-superposition" };
 const styles = `${baseCss}${dotsCss}`;
 
 export const quantumSuperposition = (config: Omit<LoaderConfig, 'type'> = {}) =>

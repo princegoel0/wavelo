@@ -5,7 +5,7 @@ import { orbitCss } from '../css/kinds/orbit.js';
 import { renderLoaderWithDefinition } from '../render.js';
 import type { LoaderConfig, LoaderDefinition } from '../types.js';
 
-const definition: LoaderDefinition = { id: "atom-orbital", name: "Atom orbital", category: "creative", dimension: "3d", kind: "orbit", description: "Nuclear core with three orbital planes inclined in 3D space with electrons in planetary orbit", options: ["className","color","data-testid","decorative","describedBy","direction","duration","height","inline","label","labelledBy","loading","paused","reducedMotion","secondaryColor","size","speed","style","theme","width"], supportsProgress: false, stability: "stable", visualSignature: "atom-orbital" };
+const definition: LoaderDefinition = { id: "atom-orbital", name: "Atom orbital", category: "creative", dimension: "3d", kind: "orbit", description: "Nuclear core with three orbital planes inclined in 3D space with electrons in planetary orbit", options: ["className","data-testid","decorative","describedBy","direction","duration","height","inline","label","labelledBy","loading","paused","reducedMotion","secondaryColor","size","speed","style","width"], supportsProgress: false, stability: "stable", visualSignature: "atom-orbital" };
 const styles = `${baseCss}${orbitCss}`;
 
 export const atomOrbital = (config: Omit<LoaderConfig, 'type'> = {}) =>
