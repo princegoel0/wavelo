@@ -8,7 +8,10 @@ import { chromium } from 'playwright';
 
 const isUpdate = process.argv.includes('--update-baselines');
 const baselineDir = resolve('tests', 'visual-baselines');
-const baselinePath = resolve(baselineDir, 'catalog-baselines.json');
+const platform = process.platform;
+const baselineName = platform === 'win32' ? 'catalog-baselines.json' : `catalog-baselines.${platform}.json`;
+const baselinePath = resolve(baselineDir, baselineName);
+const candidatePath = resolve('release-audit', `visual-baselines.${platform}.json`);
 const diffDir = resolve('release-audit', 'visual-diffs');
 
 await mkdir(baselineDir, { recursive: true });
@@ -79,18 +82,15 @@ try {
   }
 
   const elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
+  const serialized = Object.fromEntries(Object.entries(currentResults).map(([id, data]) => [id, {
+    id: data.id,
+    category: data.category,
+    dimension: data.dimension,
+    size: data.size,
+    hash: data.hash
+  }]));
 
   if (isUpdate) {
-    const serialized = {};
-    for (const [id, data] of Object.entries(currentResults)) {
-      serialized[id] = {
-        id: data.id,
-        category: data.category,
-        dimension: data.dimension,
-        size: data.size,
-        hash: data.hash
-      };
-    }
     await writeFile(baselinePath, JSON.stringify(serialized, null, 2), 'utf8');
     console.log(`✔ Successfully updated golden baselines for ${loaderRegistry.length} designs in ${elapsed}s.`);
     console.log(`Saved: ${baselinePath}`);
@@ -103,7 +103,9 @@ try {
   try {
     baselineData = JSON.parse(await readFile(baselinePath, 'utf8'));
   } catch (error) {
-    throw new Error(`Visual baselines are missing or corrupt: ${baselinePath}. Run npm run test:visual:update intentionally.`, { cause: error });
+    await mkdir(resolve('release-audit'), { recursive: true });
+    await writeFile(candidatePath, JSON.stringify(serialized, null, 2), 'utf8');
+    throw new Error(`Visual baselines are missing or corrupt: ${baselinePath}. Candidate written to ${candidatePath}; run npm run test:visual:update intentionally.`, { cause: error });
   }
   validateVisualBaseline(baselineData, loaderRegistry);
 
@@ -128,6 +130,8 @@ try {
   }
 
   if (regressions.length > 0) {
+    await mkdir(resolve('release-audit'), { recursive: true });
+    await writeFile(candidatePath, JSON.stringify(serialized, null, 2), 'utf8');
     console.error(`\n❌ Visual regression detected across ${regressions.length} design(s):`);
     for (const reg of regressions) {
       console.error(`  - ${reg.id}: expected hash ${reg.expectedHash?.slice(0, 10)}... got ${reg.actualHash?.slice(0, 10)}... (diff saved to release-audit/visual-diffs/${reg.id}-regression.png)`);

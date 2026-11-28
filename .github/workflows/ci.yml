@@ -23,6 +23,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npx playwright install --with-deps chromium
       - run: npm run lint
       - run: npm run audit:dependencies
       - run: npm run build
@@ -69,6 +70,14 @@ jobs:
         run: npm run test:browser:webkit
       - name: Visual regression baselines
         run: npm run test:visual
+      - name: Upload visual baseline candidate
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: visual-baseline-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: release-audit/visual-baselines.*.json
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Verify the advertised options still match the render
         run: npm run audit:customization
       - name: Layout cost per frame

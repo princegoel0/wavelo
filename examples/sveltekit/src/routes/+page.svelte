@@ -2,7 +2,7 @@
   import WaveloLoader from '@wavelo/svelte/WaveloLoader.svelte';
   import { provideWaveloDefaults } from '@wavelo/svelte';
   import { onMount } from 'svelte';
-  import SaveButton from '$lib/SaveButton.svelte';
+  import SaveButton from '#lib/SaveButton.svelte';
 
   // House style for everything under this route. It is context, not a module global, so a
   // server render cannot leak one request's defaults into another.

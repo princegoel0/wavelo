@@ -56,8 +56,11 @@ npm run pack:verify
 `npm run check` is the broad local gate; it is not the whole release gate. CI adds lint,
 dependency audit, documentation verification, release-stamp validation, adversarial and
 runtime-profile checks. The browser job adds Chromium, Firefox, WebKit, visual baselines,
-customization and layout audits. Release validation repeats the packed-package and example
-production builds. CodeQL runs separately on pushes, pull requests and a weekly schedule.
+customization and layout audits. Visual baselines are platform-specific because browser
+rasterization differs across operating systems; a missing platform baseline fails closed
+and uploads a candidate artifact for intentional review. Release validation repeats the
+packed-package and example production builds. CodeQL runs separately on pushes, pull
+requests and a weekly schedule.
 
 `release:validate -- --local-only` checks one version across the root, seven packages and
 lockfile; exact internal dependency pins; a non-empty `[Unreleased]` section and current

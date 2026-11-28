@@ -2,8 +2,8 @@ examples/
   README.md                    what each project demonstrates and how to run it
   react-vite/                  Vite + React 19 SPA
   next-app-router/             Next.js App Router: server shell, client island
-  nuxt/                        Nuxt 3 with the sheet in global CSS
-  sveltekit/                   SvelteKit with runes
+  nuxt/                        Nuxt 4 with the sheet in global CSS
+  sveltekit/                   SvelteKit 3 with runes
   angular-standalone/          Angular 22 standalone component, AOT
 
 Each project is its own npm package on purpose: no workspace linking, no shared

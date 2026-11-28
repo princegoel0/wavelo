@@ -48,7 +48,7 @@ Three rules follow from that layout:
 | a public option or entry point | `npm run verify:examples` — the five projects are compiled against the built packages, so a surface change that breaks how an app uses it fails here |
 | the renderer or any CSS | `npm run test:browser` (Chromium: computed styles, slice injection and isolation, axe) |
 | a keyframe or a transform | `npm run audit:layout` — a design that costs layout per frame needs its reason recorded in `scripts/layout-cost.mjs`; `npm run audit:runtime` profiles the runtime contract |
-| a design's geometry | `npm run docs:build && npm run test:visual`; `test:visual:update` rewrites `tests/visual-baselines/catalog-baselines.json`, so review that diff |
+| a design's geometry | `npm run docs:build && npm run test:visual`; `test:visual:update` rewrites the current platform's `tests/visual-baselines/catalog-baselines*.json`, so review that diff |
 | documentation | `npm run docs:build && npm run docs:verify` — the generated gallery must be complete and stamped from the root package version |
 | validation or escaping | `npm run test:adversarial` |
 | package metadata, exports or build scripts | `npm run pack:verify` — installs the tarballs into a clean project and renders from them |

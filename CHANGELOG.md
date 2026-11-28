@@ -17,6 +17,8 @@
 - Deploy the gallery only from a verified release commit or an explicit manual
   dispatch, and add CodeQL, documentation, visual, adversarial, lint, dependency,
   runtime-profile, packed-package and example gates to CI.
+- Upgrade the Nuxt and SvelteKit examples to patched major versions, migrate the
+  SvelteKit 3 Vite configuration, and keep fail-closed visual baselines per platform.
 
 ## [1.0.0]
 
