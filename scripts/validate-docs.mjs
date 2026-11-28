@@ -12,6 +12,8 @@ import { loaderRegistry, presetRegistry } from '../packages/core/dist/registry.j
 import { baseCss, kindStyles } from '../packages/core/dist/css/index.js';
 
 const ids = loaderRegistry.length;
+const rootVersion = JSON.parse(await readFile('package.json', 'utf8')).version;
+const rootVersionPattern = rootVersion.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const active = loaderRegistry.filter((loader) => !loader.deprecated).length;
 const aliases = ids - active;
 const slices = Object.keys(kindStyles).length;
@@ -279,7 +281,7 @@ for (const [index, expected] of expectedRows.entries()) {
 }
 const flatBundleDoc = bundleDoc.replace(/\s+/g, ' ');
 const currentBundleClaims = [
-  [/this 1\.0\.0 build measures ([\d,]+) B/, catalogBytes],
+  [new RegExp(`this ${rootVersionPattern} build measures ([\\d,]+) B`), catalogBytes],
   [/A runtime renderer .*? measures ([\d,]+) B gzipped/, catalogBytes],
   [/still puts `ring` at ([\d,]+) B/, singleLoaderBytes],
   [/`voxel-cluster` pays ([\d,]+) B/, busiestLoaderBytes]

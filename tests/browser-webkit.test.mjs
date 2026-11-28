@@ -143,6 +143,19 @@ test('every design paints something visible in WebKit', async () => {
     .map((design) => `<div data-id="${design.id}">${renderLoader({ type: design.id, label: design.name }).html}</div>`)
     .join('');
   await setContentPage(body);
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await page.evaluate(() => {
+    for (const animation of document.getAnimations()) {
+      if (animation.timeline !== document.timeline) continue;
+      const timing = animation.effect?.getComputedTiming();
+      const cycle = typeof timing?.iterationDuration === 'number' && Number.isFinite(timing.iterationDuration)
+        ? timing.iterationDuration
+        : 1000;
+      const delay = typeof timing?.delay === 'number' && Number.isFinite(timing.delay) ? timing.delay : 0;
+      animation.pause();
+      animation.currentTime = delay + cycle * .37;
+    }
+  });
   const invisible = await page.evaluate(() => {
     const hidden = [];
     for (const wrap of document.querySelectorAll('[data-id]')) {
