@@ -68,7 +68,7 @@ try {
     await Promise.all(
       chunk.map(async (loader) => {
         const locator = page.locator(`.card[data-id="${loader.id}"] .preview`);
-        const buf = await locator.screenshot({ type: 'png' });
+        const buf = await locator.screenshot({ type: 'png', animations: 'disabled' });
         const hash = createHash('sha256').update(buf).digest('hex');
         currentResults[loader.id] = {
           id: loader.id,
