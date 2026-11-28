@@ -2,7 +2,7 @@
 
 > **Scope:** Architectural audit and complete customization API reference for all **188 active loading designs** across **8 functional categories** in `@wavelo/core`.
 > **Status:** Authoritative reference for developer customization, framework adapter props, and design system governance.
-> **Version Alignment:** Wavelo 1.0.0 release line (188 designs including the brand-loader family; per-frame layout exceptions are documented in [PERFORMANCE.md](PERFORMANCE.md)).
+> **Version Alignment:** Wavelo 0.8.0 release line (188 designs including the brand-loader family; per-frame layout exceptions are documented in [PERFORMANCE.md](PERFORMANCE.md)).
 
 ---
 

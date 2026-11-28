@@ -47,7 +47,7 @@ guarding: the consolidation of 22 duplicate designs took `core-renderer` from 32
 32,084 B, and the runtime budget came down from 38,912 to 37,888 with it. It has moved up
 since — to 39,424 when the token and 3D work pushed the heaviest adapter past that band,
 and to 51,200 (52,224 for Angular) with the 3D suite, and finally to 67,584
-(68,096 for Angular) for 1.0.0 — because the catalog grew rules
+(68,096 for Angular) for 0.8.0 — because the catalog grew rules
 rather than designs: counted rows, the redrawn `infinity` and `helix`, twenty new
 compositions and the `--wavelo-parts` grammar put `web-components` at 45,356 B.
 Each ceiling is a clean KiB number sitting about 12% above the heaviest of the entries
@@ -57,7 +57,7 @@ matters more than the number: a ceiling set 0.5% above the measurement is not a 
 a rerun, because the next design added to any slice fails CI for adding bytes. `busiest-loader`
 has always moved with the slice it samples — 10,752 → 11,264 when `three-dots` and
 `equalizer` learned to divide their row by a `count`, then 13,824 when the probe moved to
-the shape slice, and 17,920 for the current 1.0.0 catalog. Three earlier changes
+the shape slice, and 17,920 for the current 0.8.0 catalog. Three earlier changes
 moved the same number, all of them the same trade — configuration that a page can set
 once instead of per loader:
 
@@ -83,7 +83,7 @@ consolidating 22 duplicate designs away took it to 32,084 B, and giving `three-d
 `equalizer` a working `count` brought it back to 32,613 B. Redesigning designs already in
 the catalog moves it without adding either — the lemniscate `infinity` traces and the
 eighteen-part `helix` are new rules in two slices, and every runtime bundle carries every
-slice. The chain to where this 1.0.0 build measures 62,049 B is: 32,613 B at the counted rows,
+slice. The chain to where this 0.8.0 build measures 62,049 B is: 32,613 B at the counted rows,
 34,259 B once the token-consensus fix and the first five 3D labels landed in 0.1.0,
 44,372 B after the 0.2.0 composition/3D tranche, and 62,049 B now after later progress,
 brand, state and distribution work. Earlier moves on the same number: the
