@@ -5,7 +5,7 @@ import { shapeCss } from '../css/kinds/shape.js';
 import { renderLoaderWithDefinition } from '../render.js';
 import type { LoaderConfig, LoaderDefinition } from '../types.js';
 
-const definition: LoaderDefinition = { id: "hologram-pyramid", name: "Hologram pyramid", category: "creative", dimension: "3d", kind: "shape", description: "Inverted translucent holographic pyramid hovering and rotating above a glowing laser pedestal", options: ["className","color","data-testid","decorative","describedBy","direction","duration","height","inline","label","labelledBy","loading","paused","reducedMotion","secondaryColor","size","speed","style","theme","width"], supportsProgress: false, stability: "stable", visualSignature: "hologram-pyramid" };
+const definition: LoaderDefinition = { id: "hologram-pyramid", name: "Hologram pyramid", category: "creative", dimension: "3d", kind: "shape", description: "Inverted translucent holographic pyramid hovering and rotating above a glowing laser pedestal", options: ["className","data-testid","decorative","describedBy","direction","duration","height","inline","label","labelledBy","loading","paused","reducedMotion","secondaryColor","size","speed","style","width"], supportsProgress: false, stability: "stable", visualSignature: "hologram-pyramid" };
 const styles = `${baseCss}${shapeCss}`;
 
 export const hologramPyramid = (config: Omit<LoaderConfig, 'type'> = {}) =>

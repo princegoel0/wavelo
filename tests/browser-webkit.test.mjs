@@ -143,6 +143,19 @@ test('every design paints something visible in WebKit', async () => {
     .map((design) => `<div data-id="${design.id}">${renderLoader({ type: design.id, label: design.name }).html}</div>`)
     .join('');
   await setContentPage(body);
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await page.evaluate(() => {
+    for (const animation of document.getAnimations()) {
+      if (animation.timeline !== document.timeline) continue;
+      const timing = animation.effect?.getComputedTiming();
+      const cycle = typeof timing?.iterationDuration === 'number' && Number.isFinite(timing.iterationDuration)
+        ? timing.iterationDuration
+        : 1000;
+      const delay = typeof timing?.delay === 'number' && Number.isFinite(timing.delay) ? timing.delay : 0;
+      animation.pause();
+      animation.currentTime = delay + cycle * .37;
+    }
+  });
   const invisible = await page.evaluate(() => {
     const hidden = [];
     for (const wrap of document.querySelectorAll('[data-id]')) {
@@ -163,12 +176,13 @@ test('every design paints something visible in WebKit', async () => {
 
 test('the custom element defines and renders in WebKit', async () => {
   await setContentPage('<wavelo-loader id="element" type="three-dots" label="Loading" paused></wavelo-loader>');
-  const read = await page.evaluate(() => {
+  const read = await page.evaluate(async () => {
     window.Wavelo.defineWaveloElements();
     const element = document.getElementById('element');
     const loader = element.querySelector('.wavelo');
     const before = loader.className;
     element.setAttribute('type', 'ring');
+    await new Promise((resolve) => queueMicrotask(resolve));
     return { before, after: element.querySelector('.wavelo').className, paused: getComputedStyle(element.querySelector('.wavelo')).animationPlayState, sheets: document.querySelectorAll('style[data-wavelo-style]').length };
   });
   assert.match(read.before, /wavelo--three-dots/);

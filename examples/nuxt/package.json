@@ -9,12 +9,12 @@
     "preview": "nuxt preview"
   },
   "dependencies": {
-    "@wavelo/core": "0.7.0",
-    "@wavelo/vue": "0.7.0",
+    "@wavelo/core": "0.8.0",
+    "@wavelo/vue": "0.8.0",
     "vue": "^3.5.0"
   },
   "devDependencies": {
-    "nuxt": "^3.15.0",
+    "nuxt": "^4.6.4",
     "typescript": "^5.7.0"
   }
 }

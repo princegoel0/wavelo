@@ -1,8 +1,9 @@
-import { configFromAttributes, ensureStyles, loaderAttributes, renderLoader } from '@wavelo/core';
+import { behavioralDataAttributes, configFromAttributes, ensureStyles, loaderAttributes, renderLoader } from '@wavelo/core';
 
-// Attribute names are configuration keys in kebab case, plus any `data-*` the
-// element carries. Declared statically so `attributeChangedCallback` fires.
-const observedAttributes = [...loaderAttributes];
+// Configuration attributes and built-in behavioral data attributes are observed
+// statically. Arbitrary consumer `data-*` attributes are handled by the host
+// MutationObserver below.
+const observedAttributes = [...loaderAttributes, ...behavioralDataAttributes];
 
 const HTMLElementBase: typeof HTMLElement = typeof HTMLElement === 'undefined'
   ? class {} as unknown as typeof HTMLElement
@@ -17,27 +18,57 @@ export class WaveloLoaderElement extends HTMLElementBase {
 
   /** Last markup that rendered cleanly, so a bad attribute cannot blank the loader. */
   private lastGood = '';
+  private attributeObserver: MutationObserver | undefined;
+  private renderPending = false;
 
   connectedCallback(): void {
     if (!this.style.display) {
       this.style.display = 'contents';
     }
+    this.attributeObserver?.disconnect();
+    if (typeof MutationObserver !== 'undefined') {
+      this.attributeObserver = new MutationObserver((records) => {
+        const dataChanged = records.some(({ attributeName }) =>
+          attributeName?.startsWith('data-') && attributeName !== 'data-wavelo-error'
+        );
+        if (dataChanged) this.scheduleRender();
+      });
+      // Watch only host attributes, never the rendered descendants.
+      this.attributeObserver.observe(this, { attributes: true });
+    }
+    // Upgrade and display initialization can queue work before the observer exists.
+    this.renderPending = false;
     this.render();
   }
 
   attributeChangedCallback(): void {
-    if (this.isConnected) this.render();
+    this.scheduleRender();
   }
 
   disconnectedCallback(): void {
+    this.attributeObserver?.disconnect();
+    this.attributeObserver = undefined;
+    this.renderPending = false;
     this.replaceChildren();
+  }
+
+  private scheduleRender(): void {
+    if (!this.isConnected || this.renderPending) return;
+    this.renderPending = true;
+    const observer = this.attributeObserver;
+    queueMicrotask(() => {
+      // A disconnect/reconnect invalidates work queued for the previous host lifecycle.
+      if (!this.isConnected || this.attributeObserver !== observer) return;
+      this.renderPending = false;
+      this.render();
+    });
   }
 
   private render(): void {
     const values: Record<string, string | undefined> = {};
     for (const attribute of observedAttributes) values[attribute] = this.getAttribute(attribute) ?? undefined;
     for (const attribute of this.attributes) {
-      if (attribute.name.startsWith('data-')) values[attribute.name] = attribute.value;
+      if (attribute.name.startsWith('data-') && attribute.name !== 'data-wavelo-error') values[attribute.name] = attribute.value;
     }
     try {
       const result = renderLoader(configFromAttributes(values));
@@ -65,3 +96,9 @@ export function defineWaveloElements(): void {
 /** `WaveloElement` is the alias for `WaveloLoaderElement`. */
 export const WaveloElement = WaveloLoaderElement;
 export type WaveloElement = WaveloLoaderElement;
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'wavelo-loader': WaveloLoaderElement;
+  }
+}

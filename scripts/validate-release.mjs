@@ -1,58 +1,98 @@
-import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { platform } from 'node:os';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { loadReleasePackages } from '../release/packages.mjs';
+import { RegistryClient } from '../release/registry.mjs';
 
-const packageFiles = [
-  'packages/core/package.json',
-  'packages/vanilla/package.json',
-  'packages/web-components/package.json',
-  'packages/react/package.json',
-  'packages/vue/package.json',
-  'packages/svelte/package.json',
-  'packages/angular/package.json'
-];
-
-const packages = packageFiles.map((file) => JSON.parse(readFileSync(file, 'utf8')));
-const npmCommand = platform() === 'win32' ? process.env.ComSpec : 'npm';
-const versions = new Set(packages.map((pkg) => pkg.version));
-if (versions.size !== 1) {
-  throw new Error(`All publishable packages must share one version: ${[...versions].join(', ')}`);
-}
-
-const version = packages[0].version;
-if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
-  throw new Error(`Invalid release version: ${version}`);
-}
+const localOnly = process.argv.includes('--local-only');
+const release = loadReleasePackages();
+const { version, packages } = release;
+const rootManifest = JSON.parse(readFileSync('package.json', 'utf8'));
+if (rootManifest.version !== version) throw new Error(`Root package version ${rootManifest.version} does not match ${version}`);
 
 for (const pkg of packages) {
-  for (const [dependency, dependencyVersion] of Object.entries(pkg.dependencies ?? {})) {
+  for (const [dependency, dependencyVersion] of Object.entries(pkg.dependencies)) {
+    if (dependencyVersion !== version) throw new Error(`${pkg.name} depends on ${dependency}@${dependencyVersion}, expected ${version}`);
+  }
+}
+
+const docsManifest = JSON.parse(readFileSync('apps/docs/package.json', 'utf8'));
+const lockfile = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+const workspaceManifests = [
+  { path: '', manifest: rootManifest },
+  { path: 'apps/docs', manifest: docsManifest },
+  ...packages.map((pkg) => ({ path: pkg.directory ? `packages/${pkg.directory}` : '', manifest: pkg.manifest }))
+];
+if (lockfile.version !== version) throw new Error(`package-lock.json records ${lockfile.version}, expected ${version}`);
+for (const { path, manifest } of workspaceManifests) {
+  if (manifest.version !== version) throw new Error(`${path || 'root'} manifest records ${manifest.version}, expected ${version}`);
+  const locked = lockfile.packages[path];
+  if (locked?.name !== manifest.name || locked?.version !== version) {
+    throw new Error(`package-lock.json has a stale ${path || 'root'} workspace entry; expected ${manifest.name}@${version}`);
+  }
+  for (const [dependency, dependencyVersion] of Object.entries(locked?.dependencies ?? {})) {
     if (dependency.startsWith('@wavelo/') && dependencyVersion !== version) {
-      throw new Error(`${pkg.name} depends on ${dependency}@${dependencyVersion}, expected ${version}`);
+      throw new Error(`package-lock.json records ${manifest.name} -> ${dependency}@${dependencyVersion}, expected ${version}`);
     }
   }
 }
+
+const changelog = readFileSync('CHANGELOG.md', 'utf8');
+if (!/^## \[Unreleased\]\s*$/m.test(changelog)) throw new Error('CHANGELOG.md must start with an ## [Unreleased] section');
+const section = (heading) => {
+  const lines = changelog.split(/\r?\n/);
+  const start = lines.indexOf(heading);
+  if (start < 0) return '';
+  const end = lines.findIndex((line, index) => index > start && /^##\s+/.test(line));
+  return lines.slice(start + 1, end < 0 ? undefined : end).join('\n').trim();
+};
+if (!/^-\s+\S/m.test(section('## [Unreleased]'))) throw new Error('The Unreleased changelog section must contain at least one entry');
+if (!/^-\s+\S/m.test(section(`## [${version}]`))) throw new Error(`CHANGELOG.md must have a non-empty ## [${version}] section`);
+
+const galleryPath = 'apps/docs/dist/index.html';
+if (!existsSync(galleryPath)) throw new Error('The built gallery is missing; run npm run docs:build before release validation');
+const gallery = readFileSync(galleryPath, 'utf8');
+if (!gallery.includes(`badge-version">v${version}</span>`)) throw new Error(`Gallery badge does not match root package version ${version}`);
+const gallerySource = readFileSync('apps/docs/src/index.ts', 'utf8');
+if (!gallerySource.includes('readFileSync') || !gallerySource.includes('package.json') || /const version\s*=\s*['"]\d/.test(gallerySource)) {
+  throw new Error('The gallery version must be derived from root package metadata, not hard-coded');
+}
+
+const examplesRoot = 'examples';
+const exampleProjects = readdirSync(examplesRoot, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && existsSync(resolve(examplesRoot, entry.name, 'package.json')))
+  .map((entry) => entry.name);
+if (exampleProjects.length === 0) throw new Error('No example projects were found');
+for (const project of exampleProjects) {
+  const manifest = JSON.parse(readFileSync(resolve(examplesRoot, project, 'package.json'), 'utf8'));
+  for (const [dependency, dependencyVersion] of Object.entries(manifest.dependencies ?? {})) {
+    if (dependency.startsWith('@wavelo/') && dependencyVersion !== version) {
+      throw new Error(`examples/${project} depends on ${dependency}@${dependencyVersion}, expected ${version}`);
+    }
+  }
+  const readmePath = resolve(examplesRoot, project, 'README.md');
+  if (existsSync(readmePath)) {
+    const readme = readFileSync(readmePath, 'utf8');
+    for (const match of readme.matchAll(/@wavelo\/[\w-]+@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/g)) {
+      if (match[1] !== version) throw new Error(`examples/${project}/README.md stamps ${match[0]}, expected ${version}`);
+    }
+  }
+}
+
+const examplesReadme = readFileSync('examples/README.md', 'utf8');
+if (!examplesReadme.includes(`local ${version} tarballs`)) throw new Error(`examples/README.md does not stamp local ${version} tarballs`);
+const customization = readFileSync('docs/COMPONENT_CUSTOMIZATION_API.md', 'utf8');
+if (!customization.includes(`**Version Alignment:** Wavelo ${version}`)) throw new Error(`Customization API document does not stamp Wavelo ${version}`);
+const bundleDoc = readFileSync('docs/BUNDLE_SIZE.md', 'utf8');
+if (!bundleDoc.includes(`this ${version} build measures`)) throw new Error(`Bundle-size document does not stamp the ${version} build`);
 
 const published = [];
-for (const pkg of packages) {
-  try {
-    const npmArgs = platform() === 'win32'
-      ? ['/d', '/s', '/c', `npm.cmd view ${pkg.name}@${version} version --json --ignore-scripts`]
-      : ['view', `${pkg.name}@${version}`, 'version', '--json', '--ignore-scripts'];
-    const result = execFileSync(npmCommand, npmArgs, {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe']
-    }).trim();
-    if (result) published.push(pkg.name);
-  } catch (error) {
-    const stderr = String(error?.stderr ?? '');
-    if (!stderr.includes('E404') && !stderr.includes('404 Not Found')) {
-      throw error;
-    }
+if (!localOnly) {
+  const registry = new RegistryClient();
+  for (const pkg of packages) {
+    const metadata = await registry.version(pkg.name, version);
+    if (metadata) published.push(pkg.name);
   }
+  if (published.length > 0) throw new Error(`These exact package versions are already published: ${published.join(', ')}. Recover from the original release run rather than starting a new one.`);
 }
 
-if (published.length > 0) {
-  throw new Error(`These exact package versions are already published: ${published.join(', ')}`);
-}
-
-console.log(`Release version ${version} is aligned across ${packages.length} packages and is not published.`);
+console.log(`Release version ${version} is aligned across ${packages.length} packages, the lockfile, changelog, gallery, examples and version-stamped documents${localOnly ? '' : ', and is not published'}.`);

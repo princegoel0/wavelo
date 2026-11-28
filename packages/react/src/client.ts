@@ -38,6 +38,7 @@ export function Loader(props: WaveloProps = {}) {
     // The markup is core's own output: every config value is escaped or
     // rejected by validation before it reaches this string.
     className: 'wavelo-host',
+    // biome-ignore lint/security/noDangerouslySetInnerHtml: core escapes and validates every configured value.
     dangerouslySetInnerHTML: { __html: result.html }
   });
 }
@@ -65,4 +66,11 @@ export function loaderFor(type: string, defaults: WaveloDefaults = {}): FC<Wavel
   return component;
 }
 
-export * from './hooks.js';
+export { useWaveloState, useWaveloProgress } from './hooks.js';
+export type {
+  WaveloState,
+  UseWaveloStateOptions,
+  UseWaveloStateReturn,
+  UseWaveloProgressOptions,
+  UseWaveloProgressReturn
+} from './hooks.js';

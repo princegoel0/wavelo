@@ -2,7 +2,7 @@
 
 > **Scope:** Architectural audit and complete customization API reference for all **188 active loading designs** across **8 functional categories** in `@wavelo/core`.
 > **Status:** Authoritative reference for developer customization, framework adapter props, and design system governance.
-> **Version Alignment:** Wavelo 0.7.0 on branch `dev` (188 designs including the brand-loader family; zero-layout compositor performance verified).
+> **Version Alignment:** Wavelo 0.8.0 release line (188 designs including the brand-loader family; per-frame layout exceptions are documented in [PERFORMANCE.md](PERFORMANCE.md)).
 
 ---
 
@@ -324,7 +324,7 @@ Acoustic, biometric, and rhythmic linear energy meters using 100% compositor-pur
 #### 41. `fire-rise` — Flame Ember Bars
 - **DOM Structure:** Bars rising, stretching, and burning out at the apex.
 - **Unique & Design-Specific Options:**
-  - `color` (`string`, default `'#ef4444'`): Base fire bar color.
+  - None beyond the shared surface: what this design honours is the baseline configuration, and `npm run audit:customization` measures it per design.
 
 #### 42. `heartbeat` — Clinical ECG Waveform Monitor
 - **DOM Structure:** Medical ECG monitor with authentic clinical P-Q-R-S-T cardiac waveform sweeping across a CRT grid background.
@@ -348,7 +348,7 @@ Acoustic, biometric, and rhythmic linear energy meters using 100% compositor-pur
 #### 45. `traveling-highlight` — Luminous Highlight Sweep
 - **DOM Structure:** Soft luminous gradient highlight sweeping across a base bar.
 - **Unique & Design-Specific Options:**
-  - `secondaryColor` (`string`, default `'rgba(255, 255, 255, 0.7)'`): Color of the sweeping highlight sheen.
+  - None beyond the shared surface: what this design honours is the baseline configuration, and `npm run audit:customization` measures it per design.
 
 #### 46. `oscillating-line` — Sine Waveform Line
 - **DOM Structure:** Continuous harmonic oscillating line.
@@ -719,7 +719,7 @@ Contextual viewports, modals, and reactive state machines.
 #### 121. `page-transition` — View Transition Sweep
 - **DOM Structure:** Screen-wide transition wave executing across page navigation.
 - **Unique & Design-Specific Options:**
-  - `color` (`string`, default `'#6366f1'`): Transition sweep wave color.
+  - None beyond the shared surface: what this design honours is the baseline configuration, and `npm run audit:customization` measures it per design.
 
 #### 122. `image-placeholder` — Media Canvas Shimmer
 - **DOM Structure:** Rectangular media placeholder with centered image icon and shimmer.

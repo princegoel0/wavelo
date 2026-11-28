@@ -8,14 +8,20 @@
 //
 // It installs peers from the registry, so it is a release gate rather than part of
 // `npm run check`.
+import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loaderRegistry } from '../packages/core/dist/registry.js';
+import { packageDefinitions } from '../release/packages.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const tarballDirectory = resolve(root, 'release-tarballs');
 const consumer = resolve(root, 'release-consumer');
+const vueFloorConsumer = resolve(root, 'release-vue-floor');
+const reactFloorConsumer = resolve(root, 'release-react-floor');
+const svelteFloorConsumer = resolve(root, 'release-svelte-floor');
+const angularFloorConsumer = resolve(root, 'release-angular-floor');
 const version = JSON.parse(readFileSync(resolve(root, 'packages/core/package.json'), 'utf8')).version;
 const isWindows = process.platform === 'win32';
 // Node refuses to spawn a `.cmd` shim directly, so npm runs through the shell the
@@ -42,7 +48,7 @@ run(['pack', '--workspaces', '--pack-destination', tarballDirectory], root);
 const tarballs = readdirSync(tarballDirectory).filter((name) => name.endsWith('.tgz'));
 // `npm pack --workspaces` also packs the private docs app; only the seven below are
 // published, and the release workflow's publish loop names exactly these.
-const publishable = ['core', 'vanilla', 'web-components', 'react', 'vue', 'svelte', 'angular'];
+const publishable = packageDefinitions.map(({ name }) => name.slice('@wavelo/'.length));
 const missing = publishable.filter((name) => !tarballs.includes(`wavelo-${name}-${version}.tgz`));
 if (missing.length) {
   console.error(`These packages were not packed: ${missing.join(', ')}. Packed: ${tarballs.join(', ')}`);
@@ -79,6 +85,10 @@ writeFileSync(
         vue: '^3.5.0',
         svelte: '^5.0.0',
         '@angular/core': '^22.0.0',
+        '@angular/common': '^22.0.0',
+        '@angular/compiler': '^22.0.0',
+        '@angular/platform-browser': '^22.0.0',
+        '@angular/platform-server': '^22.0.0',
         rxjs: '^7.8.0',
         typescript: '^5.7.0',
         '@types/react': '^19.0.0'
@@ -93,7 +103,7 @@ run(['install', '--no-audit', '--no-fund', '--ignore-scripts'], consumer);
 writeFileSync(
   resolve(consumer, 'check.mjs'),
   `import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -109,9 +119,28 @@ assert.equal(typeof modular.ring, 'function');
 assert.ok(!modular.ring({}).css.includes('.wavelo--equalizer'), 'the modular entry carried another design');
 assert.ok(modular.ring({}).css.includes('.wavelo--ring'), 'the modular entry lost its own rules');
 
+await import('@wavelo/core/registry');
+await import('@wavelo/core/dom');
+await import('@wavelo/core/styles');
+await import('@wavelo/core/css');
+await import('@wavelo/core/css/base');
+const loaders = await import('@wavelo/core/loaders');
+for (const loader of loaderRegistry) {
+  const entry = await import('@wavelo/core/loaders/' + loader.id);
+  const render = Object.values(entry).find((value) => typeof value === 'function');
+  assert.equal(typeof render, 'function', 'missing renderer export for ' + loader.id);
+  const result = render({});
+  assert.ok(result.html.includes('wavelo--' + loader.id), 'wrong design from ' + loader.id);
+  assert.ok(result.css.length > 0, 'missing stylesheet from ' + loader.id);
+}
+assert.ok(Object.keys(loaders).length >= loaderRegistry.length, 'the loader barrel is incomplete');
+
 const sheet = readFileSync(createRequire(import.meta.url).resolve('@wavelo/core/styles.css'), 'utf8');
 assert.ok(sheet.includes('.wavelo--ring') && sheet.includes('.wavelo--skeleton-card'), 'the shipped sheet is missing designs');
 assert.ok(sheet.includes('prefers-reduced-motion'), 'the shipped sheet lost the reduced-motion rules');
+
+const layeredSheet = readFileSync(createRequire(import.meta.url).resolve('@wavelo/core/styles.layer.css'), 'utf8');
+assert.ok(layeredSheet.includes('@layer wavelo') && layeredSheet.includes('.wavelo--ring'), 'the layered sheet is missing @layer wavelo');
 
 const tokens = readFileSync(createRequire(import.meta.url).resolve('@wavelo/core/tokens.css'), 'utf8');
 assert.ok(tokens.includes(':root{') && tokens.includes('--wavelo-color:'), 'the tokens sheet does not declare the defaults');
@@ -126,6 +155,7 @@ const bar = vanilla.createRouteProgress();
 assert.equal(bar.element, null, 'the route bar created an element on a server');
 assert.doesNotThrow(() => { bar.start(); bar.set(40); bar.done(); bar.destroy(); });
 await import('@wavelo/web-components');
+await import('@wavelo/web-components/register');
 
 // The React package is split by boundary: the entry that renders on a server must
 // declare no client boundary, and the one that injects styles must. Read the
@@ -139,6 +169,36 @@ assert.ok(!directive('@wavelo/react'), 'the installed @wavelo/react entry declar
 assert.ok(!directive('@wavelo/react/server'), 'the installed @wavelo/react/server entry declares a boundary');
 const { renderReactLoader } = await import('@wavelo/react/server');
 assert.match(renderReactLoader({ type: 'ring', label: 'Loading' }).html, /class="wavelo wavelo--ring/, 'the installed server entry rendered the wrong markup');
+
+const { createSSRApp } = await import('vue');
+const { renderToString } = await import('vue/server-renderer');
+const { Loader: VueLoader } = await import('@wavelo/vue');
+const vueHtml = await renderToString(createSSRApp(VueLoader, { type: 'ring', label: 'Vue loading' }));
+assert.match(vueHtml, /wavelo--ring/, 'the installed Vue package did not runtime-render');
+
+await import('@angular/compiler');
+const { Component } = await import('@angular/core');
+const { bootstrapApplication } = await import('@angular/platform-browser');
+const { renderApplication } = await import('@angular/platform-server');
+const { LoaderComponent } = await import('@wavelo/angular');
+class AngularRoot {}
+Component({ selector: 'app-root', standalone: true, imports: [LoaderComponent], template: '<wavelo-loader type="ring" label="Angular loading"></wavelo-loader>' })(AngularRoot);
+const angularHtml = await renderApplication((context) => bootstrapApplication(AngularRoot, {}, context), { document: '<html><body><app-root></app-root></body></html>', url: 'http://localhost/', allowedHosts: ['localhost'] });
+assert.match(angularHtml, /wavelo--ring/, 'the installed Angular package did not runtime-render');
+
+const { compile } = await import('svelte/compiler');
+const ts = (await import('typescript')).default;
+const svelteSource = readFileSync(fileURLToPath(import.meta.resolve('@wavelo/svelte/WaveloLoader.svelte')), 'utf8');
+const scriptMatch = svelteSource.match(/<script lang="ts">([\\s\\S]*?)<\\/script>/);
+if (!scriptMatch) throw new Error('The packed Svelte component lost its TypeScript script');
+const script = ts.transpileModule(scriptMatch[1], { compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext } }).outputText;
+const prepared = svelteSource.replace(scriptMatch[0], '<script>' + script + '</script>');
+const serverComponent = compile(prepared, { generate: 'server', filename: 'WaveloLoader.svelte' });
+writeFileSync('WaveloLoader.server.mjs', serverComponent.js.code);
+const { default: SvelteLoader } = await import('./WaveloLoader.server.mjs');
+const { render: renderSvelte } = await import('svelte/server');
+const svelteHtml = renderSvelte(SvelteLoader, { props: { type: 'ring', label: 'Svelte loading' } }).body;
+assert.match(svelteHtml, /wavelo--ring/, 'the installed Svelte package did not runtime-render');
 
 // The Svelte component ships as source, so the package must carry the file its
 // exports map names.
@@ -178,13 +238,23 @@ const check = (label, action) => {
     action();
     console.log(`  ok    ${label}`);
   } catch (error) {
-    const detail = [error instanceof Error ? error.message : String(error), error?.stderr].filter(Boolean).join(' | ');
+    const detail = [error instanceof Error ? error.message : String(error), error?.stdout?.toString(), error?.stderr?.toString()].filter(Boolean).join(' | ');
     failures.push(`${label}: ${detail.split('\n').slice(0, 8).join(' | ')}`);
     console.log(`  FAIL  ${label}`);
   }
 };
 
 check('the packed core, vanilla, web-components and React entries render and stay inert without a DOM', () => node(['check.mjs'], consumer));
+check('the packed web-components registration entry survives tree shaking', () => {
+  writeFileSync(resolve(consumer, 'register-consumer.js'), `import '@wavelo/web-components/register'; console.log('consumer');`);
+  const esbuild = resolve(root, 'node_modules/esbuild/bin/esbuild');
+  const args = ['register-consumer.js', '--bundle', '--platform=browser', '--format=esm', '--outfile=dist/register-consumer.js'];
+  // The root package installs a native executable on Unix and a JavaScript shim on Windows.
+  if (isWindows) node([esbuild, ...args], consumer);
+  else execFileSync(esbuild, args, { cwd: consumer, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const output = readFileSync(resolve(consumer, 'dist/register-consumer.js'), 'utf8');
+  assert.ok(output.includes('customElements') && output.includes('wavelo-loader'), 'bundling removed the custom-element registration');
+});
 check('a strict consumer type checks against the packed declarations', () =>
   node(
     ['node_modules/typescript/bin/tsc', '--noEmit', '--strict', '--target', 'ES2022', '--module', 'NodeNext', '--moduleResolution', 'NodeNext', 'check.ts'],
@@ -192,8 +262,8 @@ check('a strict consumer type checks against the packed declarations', () =>
   )
 );
 check('every package ships a licence, a README and its declarations', () => {
-  for (const name of ['core', 'vanilla', 'web-components', 'react', 'vue', 'svelte', 'angular']) {
-    const directory = resolve(consumer, 'node_modules/@wavelo', name);
+  for (const { name } of packageDefinitions) {
+    const directory = resolve(consumer, 'node_modules', name);
     for (const file of ['LICENSE', 'README.md', 'package.json', 'dist/index.js', 'dist/index.d.ts']) {
       if (!existsSync(resolve(directory, file))) throw new Error(`@wavelo/${name} is installed without ${file}`);
     }
@@ -219,7 +289,231 @@ check('each adapter declares its framework as a peer and bundles none of it', ()
   }
 });
 
+check('the declared Vue 3.0 floor type-checks and runtime-renders the packed package', () => {
+  rmSync(vueFloorConsumer, { recursive: true, force: true });
+  mkdirSync(vueFloorConsumer, { recursive: true });
+  writeFileSync(
+    resolve(vueFloorConsumer, 'package.json'),
+    JSON.stringify(
+      {
+        name: 'wavelo-vue-floor-consumer',
+        private: true,
+        version: '1.0.0',
+        type: 'module',
+        overrides: { '@wavelo/core': coreSpec },
+        dependencies: {
+          '@wavelo/core': coreSpec,
+          '@wavelo/vue': tarball('vue'),
+          '@vue/server-renderer': '3.0.0',
+          vue: '3.0.0',
+          'vue-tsc': '3.3.14',
+          typescript: '6.0.3',
+          esbuild: '0.28.2'
+        }
+      },
+      null,
+      2
+    )
+  );
+  writeFileSync(
+    resolve(vueFloorConsumer, 'tsconfig.json'),
+    JSON.stringify({ compilerOptions: { strict: true, noEmit: true, target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', skipLibCheck: true }, include: ['check.ts'] }, null, 2)
+  );
+  writeFileSync(
+    resolve(vueFloorConsumer, 'check.ts'),
+    `import { Loader } from '@wavelo/vue';
+const valid: InstanceType<typeof Loader>['$props'] = { type: 'ring', size: 32, 'data-analytics': 'catalog' };
+// @ts-expect-error Known Wavelo props must reject the wrong value type.
+const invalid: InstanceType<typeof Loader>['$props'] = { size: true };
+`
+  );
+  writeFileSync(
+    resolve(vueFloorConsumer, 'check.mjs'),
+    `import { createSSRApp } from 'vue';
+import { renderToString } from '@vue/server-renderer';
+import { Loader } from '@wavelo/vue';
+async function main() {
+  const html = await renderToString(createSSRApp(Loader, { type: 'ring', label: 'Vue 3 floor' }));
+  if (!html.includes('wavelo--ring')) throw new Error('Vue 3.0 floor did not runtime-render');
+}
+main().catch((error) => { console.error(error); process.exitCode = 1; });
+`
+  );
+  run(['install', '--no-audit', '--no-fund', '--ignore-scripts'], vueFloorConsumer);
+  node(['node_modules/vue-tsc/bin/vue-tsc.js', '--noEmit', '-p', 'tsconfig.json'], vueFloorConsumer);
+  node(['node_modules/esbuild/bin/esbuild', 'check.mjs', '--bundle', '--platform=node', '--format=cjs', '--outfile=dist/check.cjs'], vueFloorConsumer);
+  node(['dist/check.cjs'], vueFloorConsumer);
+});
+
+check('the declared React 16.8 floor renders and type-checks the packed package', () => {
+  rmSync(reactFloorConsumer, { recursive: true, force: true });
+  mkdirSync(reactFloorConsumer, { recursive: true });
+  writeFileSync(
+    resolve(reactFloorConsumer, 'package.json'),
+    JSON.stringify(
+      {
+        name: 'wavelo-react-floor-consumer',
+        private: true,
+        version: '1.0.0',
+        type: 'module',
+        overrides: { '@wavelo/core': coreSpec },
+        dependencies: {
+          '@wavelo/core': coreSpec,
+          '@wavelo/react': tarball('react'),
+          react: '16.8.0',
+          'react-dom': '16.8.0',
+          '@types/react': '16.8.19',
+          '@types/react-dom': '16.8.4',
+          typescript: '5.7.3',
+          esbuild: '0.28.2'
+        }
+      },
+      null,
+      2
+    )
+  );
+  writeFileSync(
+    resolve(reactFloorConsumer, 'check.ts'),
+    `import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { Loader, type WaveloProps } from '@wavelo/react';
+const config: WaveloProps = { type: 'ring', size: 32, label: 'Loading' };
+export const html = renderToStaticMarkup(createElement(Loader, config));
+`
+  );
+  writeFileSync(
+    resolve(reactFloorConsumer, 'tsconfig.json'),
+    JSON.stringify({ compilerOptions: { strict: true, noEmit: true, target: 'ES2020', module: 'ESNext', moduleResolution: 'Bundler', jsx: 'react-jsx', skipLibCheck: true, esModuleInterop: true }, include: ['check.ts'] }, null, 2)
+  );
+  writeFileSync(
+    resolve(reactFloorConsumer, 'check.mjs'),
+    `import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { Loader } from '@wavelo/react';
+const html = renderToStaticMarkup(createElement(Loader, { type: 'ring', size: 32, label: 'Loading' }));
+if (!html.includes('wavelo--ring')) throw new Error('React 16.8 floor lost the loader');
+`
+  );
+  run(['install', '--no-audit', '--no-fund', '--ignore-scripts'], reactFloorConsumer);
+  node(['node_modules/typescript/bin/tsc', '--noEmit', '-p', 'tsconfig.json'], reactFloorConsumer);
+  node(['node_modules/esbuild/bin/esbuild', 'check.mjs', '--bundle', '--platform=node', '--format=cjs', '--outfile=dist/check.cjs'], reactFloorConsumer);
+  node(['dist/check.cjs'], reactFloorConsumer);
+});
+
+check('the declared Svelte 5.0 floor compiles and runtime-renders the packed component', () => {
+  rmSync(svelteFloorConsumer, { recursive: true, force: true });
+  mkdirSync(svelteFloorConsumer, { recursive: true });
+  writeFileSync(
+    resolve(svelteFloorConsumer, 'package.json'),
+    JSON.stringify(
+      {
+        name: 'wavelo-svelte-floor-consumer',
+        private: true,
+        version: '1.0.0',
+        type: 'module',
+        overrides: { '@wavelo/core': coreSpec },
+        dependencies: {
+          '@wavelo/core': coreSpec,
+          '@wavelo/svelte': tarball('svelte'),
+          svelte: '5.0.0',
+          typescript: '5.7.3'
+        }
+      },
+      null,
+      2
+    )
+  );
+  writeFileSync(
+    resolve(svelteFloorConsumer, 'check.mjs'),
+    `import { readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { compile } from 'svelte/compiler';
+import { render } from 'svelte/server';
+import ts from 'typescript';
+const source = await readFile(fileURLToPath(import.meta.resolve('@wavelo/svelte/WaveloLoader.svelte')), 'utf8');
+const match = source.match(/<script lang="ts">([\\s\\S]*?)<\\/script>/);
+if (!match) throw new Error('The packed component lost its TypeScript script');
+const script = ts.transpileModule(match[1], { compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext } }).outputText;
+const prepared = source.replace(match[0], '<script>' + script + '</script>');
+let server;
+for (const generate of ['client', 'server']) {
+  const result = compile(prepared, { generate, filename: 'WaveloLoader.svelte' });
+  if (result.warnings.length) throw new Error(generate + ': ' + result.warnings.join(', '));
+  if (generate === 'server') server = result;
+}
+await writeFile('WaveloLoader.server.mjs', server.js.code);
+const { default: WaveloLoader } = await import('./WaveloLoader.server.mjs');
+const html = render(WaveloLoader, { props: { type: 'ring', label: 'Svelte 5 floor' } }).body;
+if (!html.includes('wavelo--ring')) throw new Error('Svelte 5.0 floor did not runtime-render');
+`
+  );
+  run(['install', '--no-audit', '--no-fund', '--ignore-scripts'], svelteFloorConsumer);
+  node(['check.mjs'], svelteFloorConsumer);
+});
+
+check('the declared Angular 14 floor compiles and runtime-renders a packed consumer', () => {
+  rmSync(angularFloorConsumer, { recursive: true, force: true });
+  mkdirSync(angularFloorConsumer, { recursive: true });
+  writeFileSync(
+    resolve(angularFloorConsumer, 'package.json'),
+    JSON.stringify(
+      {
+        name: 'wavelo-angular-floor-consumer',
+        private: true,
+        version: '1.0.0',
+        type: 'module',
+        overrides: { '@wavelo/core': coreSpec },
+        dependencies: {
+          '@wavelo/core': coreSpec,
+          '@wavelo/angular': tarball('angular'),
+          '@angular/common': '14.3.0',
+          '@angular/compiler': '14.3.0',
+          '@angular/compiler-cli': '14.3.0',
+          '@angular/core': '14.3.0',
+          '@angular/platform-browser': '14.3.0',
+          '@angular/platform-browser-dynamic': '14.3.0',
+          '@angular/platform-server': '14.3.0',
+          rxjs: '7.8.2',
+          'zone.js': '0.11.8',
+          typescript: '4.8.4'
+        }
+      },
+      null,
+      2
+    )
+  );
+  writeFileSync(
+    resolve(angularFloorConsumer, 'app.ts'),
+    `import { Component } from '@angular/core';
+import { LoaderComponent } from '@wavelo/angular';
+@Component({ selector: 'app-root', standalone: true, imports: [LoaderComponent], template: '<wavelo-loader type="ring" label="Loading"></wavelo-loader>' })
+export class AppComponent {}
+`
+  );
+  writeFileSync(
+    resolve(angularFloorConsumer, 'tsconfig.json'),
+    JSON.stringify({ compilerOptions: { target: 'ES2020', module: 'ES2020', moduleResolution: 'node', experimentalDecorators: true, skipLibCheck: true, outDir: 'dist', lib: ['ES2020', 'DOM'] }, angularCompilerOptions: { compilationMode: 'partial' }, files: ['app.ts'] }, null, 2)
+  );
+  writeFileSync(
+    resolve(angularFloorConsumer, 'check.mjs'),
+    `import 'zone.js/bundles/zone-node.umd.js';
+import '@angular/compiler';
+import { renderApplication } from '@angular/platform-server';
+import { AppComponent } from './dist/app.js';
+const html = await renderApplication(AppComponent, { document: '<html><body><app-root></app-root></body></html>', url: 'http://localhost/', appId: 'wavelo-floor' });
+if (!html.includes('wavelo--ring')) throw new Error('Angular 14 floor did not runtime-render');
+`
+  );
+  run(['install', '--no-audit', '--no-fund', '--ignore-scripts'], angularFloorConsumer);
+  node(['node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js', '-p', 'tsconfig.json'], angularFloorConsumer);
+  node(['check.mjs'], angularFloorConsumer);
+});
+
 rmSync(consumer, { recursive: true, force: true });
+rmSync(vueFloorConsumer, { recursive: true, force: true });
+rmSync(reactFloorConsumer, { recursive: true, force: true });
+rmSync(svelteFloorConsumer, { recursive: true, force: true });
+rmSync(angularFloorConsumer, { recursive: true, force: true });
 rmSync(tarballDirectory, { recursive: true, force: true });
 
 if (failures.length) {

@@ -7,10 +7,22 @@ import { createSSRApp } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import '@angular/compiler';
 import { loaderAttributes, loaderConfigKeys, renderLoader } from '../packages/core/dist/index.js';
-import { Loader as ReactLoader, loaderFor as reactLoaderFor, renderReactLoader } from '../packages/react/dist/index.js';
-import { Loader as VueLoader, loaderFor as vueLoaderFor } from '../packages/vue/dist/index.js';
+import { Loader as ReactLoader, loaderFor as reactLoaderFor, renderReactLoader, useWaveloProgress, useWaveloState } from '../packages/react/dist/index.js';
+import { Loader as VueLoader, loaderFor as vueLoaderFor, renderVueLoader } from '../packages/vue/dist/index.js';
 import { LoaderComponent } from '../packages/angular/dist/index.js';
 import { compile } from 'svelte/compiler';
+
+let hookResult;
+function TestStateComponent() {
+  hookResult = useWaveloState({ initial: 'idle' });
+  return createElement('div', null, hookResult.state);
+}
+
+let progressResult;
+function TestProgressComponent() {
+  progressResult = useWaveloProgress({ initial: 25 });
+  return createElement('div', null, progressResult.percent);
+}
 
 test('React and Vue render the same nested brand configuration as core', async () => {
   const config = { type: 'brand-loader', brand: { text: 'ACME', caption: 'Starting', animation: 'shimmer', fontFamily: 'Georgia, serif', indicator: 'bar', showValue: true }, value: 60 };
@@ -23,6 +35,7 @@ test('React and Vue render the same nested brand configuration as core', async (
 
 const fullConfig = {
   type: 'progress-bar',
+  brand: { text: 'ACME', animation: 'none' },
   size: 48,
   width: 90,
   height: 12,
@@ -36,13 +49,18 @@ const fullConfig = {
   direction: 'reverse',
   paused: true,
   label: 'Working',
+  labelledBy: 'loader-label',
+  describedBy: 'loader-help',
   className: 'adapter-case',
   style: { '--wavelo-radius': '9px' },
   reducedMotion: 'never',
   'data-testid': 'adapter',
   value: 30,
+  valueText: '30 of 60',
   max: 60,
+  decorative: false,
   loading: true,
+  count: 3,
   inline: true,
   'data-analytics': 'adapter-section'
 };
@@ -60,6 +78,10 @@ const expectedMarkers = [
   '--wavelo-direction:reverse',
   '--wavelo-play-state:paused',
   'aria-label="Working"',
+  'aria-labelledby="loader-label"',
+  'aria-describedby="loader-help"',
+  'aria-valuetext="30 of 60"',
+  'data-wavelo-value-text="30 of 60"',
   'adapter-case',
   '--wavelo-radius:9px',
   'data-wavelo-motion="never"',
@@ -75,6 +97,29 @@ function assertCarriesEveryKey(html, adapter) {
     assert.ok(html.includes(marker), `${adapter} dropped ${marker}`);
   }
 }
+
+test('every adapter render helper preserves the full normalized configuration', async () => {
+  const expected = renderLoader(fullConfig).config;
+  const { renderAngularLoader } = await import('../packages/angular/dist/index.js');
+  const { renderSvelteLoader } = await import('../packages/svelte/dist/index.js');
+  for (const [name, result] of Object.entries({
+    react: renderReactLoader(fullConfig),
+    vue: renderVueLoader(fullConfig),
+    angular: renderAngularLoader(fullConfig),
+    svelte: renderSvelteLoader(fullConfig)
+  })) {
+    assert.deepEqual(result.config, expected, `${name} changed the full configuration surface`);
+  }
+});
+
+test('every adapter rejects reserved attributes and unknown JavaScript options', async () => {
+  const { renderAngularLoader } = await import('../packages/angular/dist/index.js');
+  const { renderSvelteLoader } = await import('../packages/svelte/dist/index.js');
+  for (const render of [renderReactLoader, renderVueLoader, renderAngularLoader, renderSvelteLoader]) {
+    assert.throws(() => render({ type: 'inline', 'data-wavelo-theme': 'dark' }), /reserved by Wavelo/);
+    assert.throws(() => render({ type: 'inline', colour: '#fff' }), /not a Wavelo option/);
+  }
+});
 
 test('React component renders every configuration key without inlining styles', () => {
   const html = renderToStaticMarkup(createElement(ReactLoader, fullConfig));
@@ -246,9 +291,10 @@ test('registered defaults apply underneath a loader and lose to its own options'
   assert.match(overridden.html, /--wavelo-color:#ff0000/, 'an explicit undefined must not clear a default colour');
 });
 
-test('the custom element observes every configuration attribute', async () => {
+test('the custom element observes configuration and behavioral attributes', async () => {
   const { WaveloLoaderElement } = await import('../packages/web-components/dist/index.js');
-  assert.deepEqual([...WaveloLoaderElement.observedAttributes].sort(), [...loaderAttributes].sort());
+  const { behavioralDataAttributes } = await import('../packages/core/dist/index.js');
+  assert.deepEqual([...WaveloLoaderElement.observedAttributes].sort(), [...loaderAttributes, ...behavioralDataAttributes].sort());
 });
 
 test('universal Wavelo component and element aliases are exported across frameworks', async () => {
@@ -266,28 +312,15 @@ test('universal Wavelo component and element aliases are exported across framewo
   assert.equal(WaveloElement, WaveloLoaderElement);
 });
 
-test('React useWaveloState and useWaveloProgress hooks provide state orchestration and progress tracking', async () => {
-  const { useWaveloState, useWaveloProgress } = await import('../packages/react/dist/index.js');
+test('React useWaveloState and useWaveloProgress hooks provide state orchestration and progress tracking', () => {
   assert.equal(typeof useWaveloState, 'function');
   assert.equal(typeof useWaveloProgress, 'function');
-
-  let hookResult;
-  function TestStateComponent() {
-    hookResult = useWaveloState({ initial: 'idle' });
-    return createElement('div', null, hookResult.state);
-  }
 
   const html = renderToStaticMarkup(createElement(TestStateComponent));
   assert.equal(html, '<div>idle</div>');
   assert.equal(hookResult.state, 'idle');
   assert.equal(hookResult.stateProps.loading, false);
   assert.equal(hookResult.stateProps['data-wavelo-state'], 'idle');
-
-  let progressResult;
-  function TestProgressComponent() {
-    progressResult = useWaveloProgress({ initial: 25 });
-    return createElement('div', null, progressResult.percent);
-  }
 
   const progHtml = renderToStaticMarkup(createElement(TestProgressComponent));
   assert.equal(progHtml, '<div>25%</div>');
@@ -298,7 +331,7 @@ test('React useWaveloState and useWaveloProgress hooks provide state orchestrati
 
 test('Svelte waveloState and waveloProgress stores provide lifecycle and progress orchestration', async () => {
   const { waveloState, waveloProgress } = await import('../packages/svelte/dist/index.js');
-  const valueOf = (store) => {
+  const readStore = (store) => {
     let value;
     const unsubscribe = store.subscribe((next) => { value = next; });
     unsubscribe();
@@ -306,37 +339,37 @@ test('Svelte waveloState and waveloProgress stores provide lifecycle and progres
   };
 
   const state = waveloState({ initial: 'idle' });
-  assert.equal(valueOf(state), 'idle');
-  assert.deepEqual(valueOf(state.stateProps), { loading: false, 'data-wavelo-state': 'idle' });
+  assert.equal(readStore(state), 'idle');
+  assert.deepEqual(readStore(state.stateProps), { loading: false, 'data-wavelo-state': 'idle' });
   state.startLoading();
-  assert.equal(valueOf(state), 'loading');
-  assert.equal(valueOf(state.stateProps).loading, true);
+  assert.equal(readStore(state), 'loading');
+  assert.equal(readStore(state.stateProps).loading, true);
   state.setSuccess(0);
-  assert.equal(valueOf(state), 'success');
+  assert.equal(readStore(state), 'success');
   state.setError(0);
-  assert.equal(valueOf(state), 'error');
+  assert.equal(readStore(state), 'error');
   state.reset();
-  assert.equal(valueOf(state), 'idle');
+  assert.equal(readStore(state), 'idle');
   assert.equal(await state.wrapAsync(async () => 'ok'), 'ok');
-  assert.equal(valueOf(state), 'success');
+  assert.equal(readStore(state), 'success');
   await assert.rejects(state.wrapAsync(async () => { throw new Error('fail'); }), /fail/);
-  assert.equal(valueOf(state), 'error');
+  assert.equal(readStore(state), 'error');
   state.destroy();
 
   let completed = 0;
   const progress = waveloProgress({ initial: 20, onComplete: () => { completed++; } });
-  assert.equal(valueOf(progress), 20);
-  assert.equal(valueOf(progress.percent), '20%');
-  assert.equal(valueOf(progress.isComplete), false);
+  assert.equal(readStore(progress), 20);
+  assert.equal(readStore(progress.percent), '20%');
+  assert.equal(readStore(progress.isComplete), false);
   progress.setProgress((previous) => previous + 30);
-  assert.equal(valueOf(progress), 50);
+  assert.equal(readStore(progress), 50);
   progress.finish();
-  assert.equal(valueOf(progress), 100);
-  assert.equal(valueOf(progress.percent), '100%');
-  assert.equal(valueOf(progress.isComplete), true);
+  assert.equal(readStore(progress), 100);
+  assert.equal(readStore(progress.percent), '100%');
+  assert.equal(readStore(progress.isComplete), true);
   assert.equal(completed, 1);
   progress.reset(10);
-  assert.equal(valueOf(progress), 10);
+  assert.equal(readStore(progress), 10);
   progress.destroy();
 
   const linear = waveloProgress({ mode: 'linear', duration: 100 });
@@ -355,7 +388,7 @@ test('Svelte waveloState and waveloProgress stores provide lifecycle and progres
     });
     linear.start();
   });
-  assert.equal(valueOf(linear), 100);
+  assert.equal(readStore(linear), 100);
   linear.destroy();
 });
 
@@ -428,4 +461,9 @@ test('Vue useWaveloState and useWaveloProgress composables provide reactive stat
   progressMgr.reset(10);
   assert.equal(progressMgr.progress.value, 10);
   assert.equal(progressMgr.percent.value, '10%');
+
+  const serverProgress = useWaveloProgress({ autoStart: true, mode: 'linear', duration: 100 });
+  await new Promise((resolve) => setTimeout(resolve, 140));
+  assert.equal(serverProgress.progress.value, 0, 'autoStart must not create a timer during SSR');
+  serverProgress.pause();
 });

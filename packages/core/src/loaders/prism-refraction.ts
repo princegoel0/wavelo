@@ -5,7 +5,7 @@ import { shapeCss } from '../css/kinds/shape.js';
 import { renderLoaderWithDefinition } from '../render.js';
 import type { LoaderConfig, LoaderDefinition } from '../types.js';
 
-const definition: LoaderDefinition = { id: "prism-refraction", name: "Prism refraction", category: "creative", dimension: "3d", kind: "shape", description: "Rotating triangular crystal prism casting an iridescent rainbow spectral dispersion fan", options: ["className","color","data-testid","decorative","describedBy","direction","duration","height","inline","label","labelledBy","loading","paused","reducedMotion","size","speed","style","theme","width"], supportsProgress: false, stability: "stable", visualSignature: "prism-refraction" };
+const definition: LoaderDefinition = { id: "prism-refraction", name: "Prism refraction", category: "creative", dimension: "3d", kind: "shape", description: "Rotating triangular crystal prism casting an iridescent rainbow spectral dispersion fan", options: ["className","data-testid","decorative","describedBy","direction","duration","height","inline","label","labelledBy","loading","paused","reducedMotion","size","speed","style","width"], supportsProgress: false, stability: "stable", visualSignature: "prism-refraction" };
 const styles = `${baseCss}${shapeCss}`;
 
 export const prismRefraction = (config: Omit<LoaderConfig, 'type'> = {}) =>

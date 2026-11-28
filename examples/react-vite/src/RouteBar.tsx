@@ -28,7 +28,7 @@ export function RouteBar() {
   };
 
   return (
-    <button className="button" onClick={navigate}>
+    <button type="button" className="button" onClick={navigate}>
       Go to page {page + 1}
     </button>
   );

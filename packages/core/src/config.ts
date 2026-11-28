@@ -1,4 +1,4 @@
-import type { LoaderConfig } from './types.js';
+import { LoaderConfigurationError, type LoaderConfig } from './types.js';
 
 /**
  * Every `LoaderConfig` key that a framework adapter must expose. Adding a key
@@ -43,6 +43,9 @@ void allKeysListed;
 
 export const loaderConfigKeys: readonly string[] = declaredKeys;
 
+/** Behavioral `data-*` attributes that consumers may set on every loader. */
+export const behavioralDataAttributes = ['data-wavelo-state', 'data-wavelo-constellation'] as const;
+
 const kebab = (key: string) => key.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
 
 /** HTML attribute names for the same keys, used by the custom element. */
@@ -80,7 +83,7 @@ function parseStyleAttribute(value: string): Record<string, string> {
 function coerce(key: string, value: string): unknown {
   if (key === 'brand') {
     try { return JSON.parse(value); }
-    catch { throw new Error('brand must be a valid JSON object.'); }
+    catch { throw new LoaderConfigurationError('brand must be a valid JSON object.'); }
   }
   if (key === 'style') return parseStyleAttribute(value);
   if (LENGTH_OR_NUMBER.has(key)) return /^\d+(?:\.\d+)?$/.test(value) ? Number(value) : value;

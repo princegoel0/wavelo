@@ -9,7 +9,7 @@ export function InlineLoader() {
   return (
     <p className="prose">
       Draft
-      <button className="link" onClick={() => setSaving((value) => !value)}>
+      <button type="button" className="link" onClick={() => setSaving((value) => !value)}>
         {saving ? 'stop autosave' : 'autosave'}
       </button>
       {saving ? (

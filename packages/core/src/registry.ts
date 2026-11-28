@@ -72,10 +72,10 @@ for (const definition of loaderRegistry) {
  */
 const definitionsById = new Map(loaderRegistry.map((loader) => [loader.id, loader]));
 
-export const presetRegistry = [
-  ...loaderRegistry.map((loader) => ({ id: loader.id, name: loader.name, type: loader.aliasOf ?? loader.id })),
-  ...patternPresets.map(([id, type]) => ({ id, name: id.replace(/-/g, ' '), type }))
-];
+export const presetRegistry = Object.freeze([
+  ...loaderRegistry.map((loader) => Object.freeze({ id: loader.id, name: loader.name, type: loader.aliasOf ?? loader.id })),
+  ...patternPresets.map(([id, type]) => Object.freeze({ id, name: id.replace(/-/g, ' '), type }))
+]);
 
 export type { ResolutionSource } from './types.js';
 

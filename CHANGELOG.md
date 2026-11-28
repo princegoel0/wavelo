@@ -1,5 +1,57 @@
 # Changelog
 
+## [Unreleased]
+
+- Additive catalog expansion and the component-family roadmap continue after v0.8.0.
+
+## [0.8.0]
+
+- Observe dynamic Web Components state, constellation, and arbitrary `data-*`
+  changes without observer loops or stale inner markup.
+- Measure honored color and theme options from deterministic painted output rather
+  than inherited computed styles, and regenerate the public option tables.
+- Complete React progress exactly once under StrictMode, and make `skeleton-feed`
+  count complete five-region posts with matching examples.
+- Preserve Angular's documented string forms for `paused`, snapshot the immutable
+  0.8 preset mapping, and runtime-render packed Vue, Svelte, and Angular floors,
+  including Vue 3.0 through its setup-context attributes.
+- Harden releases with npm trusted publishing, immutable checksum manifests, exact
+  registry postflight verification, checksum-aware recovery, and stable/prerelease
+  dist-tag enforcement.
+- Deploy the gallery only from a verified release commit or an explicit manual
+  dispatch, and add CodeQL, documentation, visual, adversarial, lint, dependency,
+  runtime-profile, packed-package and example gates to CI.
+- Upgrade the Nuxt and SvelteKit examples to patched major versions, migrate the
+  SvelteKit 3 Vite configuration, and keep fail-closed visual baselines per platform.
+- Patch `createRouteProgress` CSS progress tokens and `aria-valuenow` in place on
+  updates so transitions interpolate smoothly instead of replacing DOM nodes.
+- Keep the `brand-orbit` bead on its stationary pill track, default
+  `progress-label-inline` to percentage text, and preserve `valueText: ''` as an
+  explicit request to suppress that generated label.
+- Resolve every PRD visual "must fix": radar gains phosphor persistence and multiple
+  pings, dot-matrix ripples from its centre, alternating dots travel horizontally,
+  the solar system tilts in 3D, flames use a deep-orange-to-white gradient, sand has a
+  scaleY particle stream, AI shimmer uses three sequential lines, and neural-grid adds
+  twelve animated synapses.
+- Production-build all five maintained examples from packed local tarballs in CI and
+  release validation.
+- Add `@wavelo/core/styles.layer.css` (`@layer wavelo`) for Tailwind v4 / Cascade
+  Layers consumers, `createStyleCollector` for request-scoped SSR slice collection,
+  `@wavelo/web-components/register` auto-registration, `HTMLElementTagNameMap`
+  augmentation, `./package.json` export parity across all seven packages, Angular
+  `data-*` attribute observation, and router/data-fetching recipes.
+- Reject unknown root configuration keys instead of silently ignoring them, and
+  reserve internal `data-wavelo-*` attributes while keeping `data-wavelo-state`
+  and `data-wavelo-constellation` as the documented built-in controls.
+- Prevent route-progress config from overriding controller-owned `type`, `value`,
+  `max`, or `loading`.
+- Publish strict cross-version Vue component types and defer Vue progress
+  autostart to mount/browser execution so SSR creates no timer.
+- Add generated `PresetId`/`presetIds` exports and a 0.8 alias/preset freeze policy.
+- Prove React 16.8, Vue 3.0, Svelte 5.0, and Angular 14 floors; cap React at `<20`
+  and Angular at `<23` until newer majors are tested.
+- Resolve every packed core subpath and all 188 loader modules in consumer tests.
+
 ## 0.7.0
 
 - Added five one-click StackBlitz playgrounds seeded from the maintained Next.js,

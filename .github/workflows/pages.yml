@@ -1,26 +1,19 @@
 name: Gallery
 
-# The documentation gallery is one self-contained HTML file built from the registry, so
-# publishing it is a build and an upload. It deploys from `main`, from a manual run, or
-# after the `Release packages` workflow completes — and only once the owner has pointed
-# Pages at "GitHub Actions" in the repository settings and set the repository variable
-# GALLERY_ENABLED to `true`. Until then every job skips, so pushing this file cannot fail
-# a run on `main` or publish anything by accident. The `workflow_run` path additionally
-# requires the run that triggered it to have succeeded: a release that failed validation
-# must not deploy a site on top of it.
-
+# A main-branch push never deploys documentation. A release-triggered run must point
+# to a successful Registry postflight job; a manual dispatch may deploy its selected SHA.
 on:
-  push:
-    branches: [main]
   workflow_run:
     workflows: ["Release packages"]
     types: [completed]
   workflow_dispatch:
+    inputs:
+      released_sha:
+        description: Released commit SHA to deploy
+        required: true
+        type: string
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: gallery
@@ -28,12 +21,49 @@ concurrency:
 
 jobs:
   build:
-    if: vars.GALLERY_ENABLED == 'true' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    if: vars.GALLERY_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - name: Resolve released head SHA
+        id: source
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_RUN_ID: ${{ github.event.workflow_run.id }}
+          RELEASE_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          MANUAL_SHA: ${{ inputs.released_sha }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { execFileSync } from 'node:child_process';
+          import { appendFileSync } from 'node:fs';
+          const event = process.env.EVENT_NAME;
+          let sha = (process.env.MANUAL_SHA || '').trim();
+          if (event === 'workflow_run') {
+            const runId = process.env.RELEASE_RUN_ID;
+            if (!/^\d+$/.test(runId || '')) throw new Error('Release run ID is missing');
+            const pages = JSON.parse(execFileSync('gh', [
+              'api', `repos/${process.env.REPOSITORY}/actions/runs/${runId}/jobs?per_page=100`,
+              '--paginate', '--slurp'
+            ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 30_000, maxBuffer: 10 * 1024 * 1024 })).flat();
+            const postflight = pages.find((job) => job.name === 'Registry postflight' && job.conclusion === 'success');
+            if (!postflight) throw new Error('Release workflow has no successful Registry postflight job');
+            sha = process.env.RELEASE_HEAD_SHA || '';
+          } else if (event !== 'workflow_dispatch') {
+            throw new Error(`Unsupported gallery trigger: ${event}`);
+          }
+          if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error('A full released commit SHA is required');
+          appendFileSync(process.env.GITHUB_OUTPUT, `sha=${sha}\n`);
+          NODE
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ steps.source.outputs.sha }}
+          fetch-depth: 1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 24
           cache: npm
@@ -41,17 +71,21 @@ jobs:
       - run: npm run build
       - run: npm run docs:build
       - run: npm run docs:verify
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: apps/docs/dist
 
   deploy:
-    if: vars.GALLERY_ENABLED == 'true'
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

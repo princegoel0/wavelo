@@ -1,0 +1,50 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+  "files": {
+    "includes": [
+      "**",
+      "!**/node_modules",
+      "!**/dist",
+      "!**/.next",
+      "!**/.nuxt",
+      "!**/.svelte-kit",
+      "!**/.angular",
+      "!**/release-audit",
+      "!**/outputs",
+      "!packages/core/src/loaders",
+      "!packages/core/src/honoured-options.ts",
+      "!packages/core/src/ids.ts",
+      "!packages/core/src/preset-ids.ts",
+      "!tests/visual-baselines",
+      "!tests/fixtures/generated",
+      "!examples/angular-standalone/src"
+    ]
+  },
+  "formatter": {
+    "enabled": false
+  },
+  "linter": {
+    "rules": {
+      "preset": "recommended"
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["packages/core/src/brand.ts", "packages/core/src/validation.ts"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noControlCharactersInRegex": "off"
+          }
+        }
+      }
+    }
+  ],
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "off"
+      }
+    }
+  }
+}
