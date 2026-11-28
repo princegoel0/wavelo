@@ -58,6 +58,7 @@ try {
         anim.pause();
       } catch (_) {}
     }
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   });
 
   const currentResults = {};
