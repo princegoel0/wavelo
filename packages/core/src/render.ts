@@ -144,7 +144,6 @@ const SKELETON_TRACKS: Record<string, number> = {
   'skeleton-sidebar': 5,
   'skeleton-notification': 4,
   'skeleton-command': 5,
-  'skeleton-feed': 5,
   'skeleton-filter-panel': 5,
   'skeleton-map': 4,
   'page-skeleton': 5,
@@ -213,6 +212,16 @@ function parts(kind: RenderKind, type: string, config: NormalizedLoaderConfig): 
     // the composite layouts have child tracks. A line with a `count` becomes a
     // stack of tracks, because that is what a block of placeholder text is.
     if (type === 'skeleton-avatar' || type === 'image-placeholder') return '';
+    // A feed count is complete posts, not loose tracks. Each post owns the same five
+    // regions so its nth-child geometry restarts cleanly inside the group.
+    if (type === 'skeleton-feed') {
+      const regions = ['avatar', 'header', 'text', 'media', 'actions'];
+      return Array.from({ length: config.count ?? 1 }, (_, index) =>
+        `<span class="wavelo__group" data-wavelo-post="${index + 1}">` +
+        regions.map((region) => `<span class="wavelo__part" data-wavelo-region="${region}" aria-hidden="true"></span>`).join('') +
+        '</span>'
+      ).join('');
+    }
     if (type === 'ai-shimmer') return many(3);
     if (type === 'skeleton-line') return config.count && config.count > 1 ? many(config.count) : '';
     return many(config.count ?? SKELETON_TRACKS[type] ?? 5);

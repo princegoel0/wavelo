@@ -1,7 +1,28 @@
 # Changelog
 
-## 1.0.0
+## [Unreleased]
 
+- Additive catalog expansion and the component-family roadmap continue after v0.8.0.
+
+## [0.8.0]
+
+- Observe dynamic Web Components state, constellation, and arbitrary `data-*`
+  changes without observer loops or stale inner markup.
+- Measure honored color and theme options from deterministic painted output rather
+  than inherited computed styles, and regenerate the public option tables.
+- Complete React progress exactly once under StrictMode, and make `skeleton-feed`
+  count complete five-region posts with matching examples.
+- Preserve Angular's documented string forms for `paused`, snapshot the immutable
+  0.8 preset mapping, and runtime-render packed Vue, Svelte, and Angular floors,
+  including Vue 3.0 through its setup-context attributes.
+- Harden releases with npm trusted publishing, immutable checksum manifests, exact
+  registry postflight verification, checksum-aware recovery, and stable/prerelease
+  dist-tag enforcement.
+- Deploy the gallery only from a verified release commit or an explicit manual
+  dispatch, and add CodeQL, documentation, visual, adversarial, lint, dependency,
+  runtime-profile, packed-package and example gates to CI.
+- Upgrade the Nuxt and SvelteKit examples to patched major versions, migrate the
+  SvelteKit 3 Vite configuration, and keep fail-closed visual baselines per platform.
 - Patch `createRouteProgress` CSS progress tokens and `aria-valuenow` in place on
   updates so transitions interpolate smoothly instead of replacing DOM nodes.
 - Keep the `brand-orbit` bead on its stationary pill track, default
@@ -26,7 +47,7 @@
   `max`, or `loading`.
 - Publish strict cross-version Vue component types and defer Vue progress
   autostart to mount/browser execution so SSR creates no timer.
-- Add generated `PresetId`/`presetIds` exports and a 1.0 alias/preset freeze policy.
+- Add generated `PresetId`/`presetIds` exports and a 0.8 alias/preset freeze policy.
 - Prove React 16.8, Vue 3.0, Svelte 5.0, and Angular 14 floors; cap React at `<20`
   and Angular at `<23` until newer majors are tested.
 - Resolve every packed core subpath and all 188 loader modules in consumer tests.

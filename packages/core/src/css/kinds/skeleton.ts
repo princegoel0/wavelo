@@ -153,12 +153,13 @@ export const skeletonCss = `
 .wavelo--skeleton-command .wavelo__part:nth-child(3){width:72%;height:12px}
 .wavelo--skeleton-command .wavelo__part:nth-child(4){width:94%;height:12px}
 .wavelo--skeleton-command .wavelo__part:nth-child(5){width:60%;height:12px}
-.wavelo--skeleton-feed{display:grid;grid-template-columns:36px minmax(0,1fr);gap:var(--wavelo-gap,6px) 10px;align-items:center;width:var(--wavelo-width,var(--wavelo-size,14rem));height:auto}
-.wavelo--skeleton-feed .wavelo__part:nth-child(1){width:36px;height:36px;border-radius:50%}
-.wavelo--skeleton-feed .wavelo__part:nth-child(2){width:55%;height:12px}
-.wavelo--skeleton-feed .wavelo__part:nth-child(3){grid-column:span 2;width:96%;height:10px}
-.wavelo--skeleton-feed .wavelo__part:nth-child(4){grid-column:span 2;width:100%;height:64px;border-radius:var(--wavelo-radius,6px)}
-.wavelo--skeleton-feed .wavelo__part:nth-child(5){grid-column:span 2;width:45%;height:12px;border-radius:999px}
+.wavelo--skeleton-feed{display:grid;grid-template-columns:minmax(0,1fr);gap:calc(var(--wavelo-gap,6px) * 2);width:var(--wavelo-width,var(--wavelo-size,14rem));height:auto}
+.wavelo--skeleton-feed>.wavelo__group{display:grid;grid-template-columns:36px minmax(0,1fr);gap:var(--wavelo-gap,6px) 10px;align-items:center;min-width:0}
+.wavelo--skeleton-feed>.wavelo__group>.wavelo__part:nth-child(1){width:36px;height:36px;border-radius:50%}
+.wavelo--skeleton-feed>.wavelo__group>.wavelo__part:nth-child(2){width:55%;height:12px}
+.wavelo--skeleton-feed>.wavelo__group>.wavelo__part:nth-child(3){grid-column:span 2;width:96%;height:2.5rem}
+.wavelo--skeleton-feed>.wavelo__group>.wavelo__part:nth-child(4){grid-column:span 2;width:100%;height:64px;border-radius:var(--wavelo-radius,6px)}
+.wavelo--skeleton-feed>.wavelo__group>.wavelo__part:nth-child(5){grid-column:span 2;width:45%;height:12px;border-radius:999px}
 .wavelo--skeleton-filter-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--wavelo-gap,8px);width:var(--wavelo-width,var(--wavelo-size,11rem));height:auto}
 .wavelo--skeleton-filter-panel .wavelo__part:nth-child(1){width:50%;height:14px}
 .wavelo--skeleton-filter-panel .wavelo__part:nth-child(2){width:88%;height:18px;border-radius:999px}

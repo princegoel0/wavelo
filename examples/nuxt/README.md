@@ -1,4 +1,4 @@
-# Nuxt 3
+# Nuxt 4
 
 ```sh
 npm install
@@ -15,6 +15,7 @@ npm run dev
 The loader in `app.vue` is the same component the browser would render; `ensureStyles` does
 not run during SSR, which is why the sheet comes from the config and not from the component.
 
-Wiring for Nuxt itself — the plugin hooks and the `css` entry — follows the framework's
-documented API and is not executed by this repository's suite; the library calls in these
-files are checked by `npm run verify:examples` against the built packages.
+Wiring for Nuxt itself — the plugin hooks and the `css` entry — is executed by
+`npm run verify:examples:build`, which installs packed local tarballs and runs the
+production build. The library calls in these files are also checked by
+`npm run verify:examples` against the built packages.

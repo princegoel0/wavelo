@@ -15,7 +15,7 @@ export function SaveButton() {
   };
 
   return (
-    <button className="button" onClick={save} disabled={busy} aria-busy={busy}>
+    <button type="button" className="button" onClick={save} disabled={busy} aria-busy={busy}>
       {/* `loading={false}` renders nothing at all — no element, no slice — so the slot
           collapses when idle and the label needs no second element to shift back. */}
       <span className="button__slot">

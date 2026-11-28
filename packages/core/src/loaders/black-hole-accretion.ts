@@ -5,7 +5,7 @@ import { orbitCss } from '../css/kinds/orbit.js';
 import { renderLoaderWithDefinition } from '../render.js';
 import type { LoaderConfig, LoaderDefinition } from '../types.js';
 
-const definition: LoaderDefinition = { id: "black-hole-accretion", name: "Black hole accretion", category: "creative", dimension: "3d", kind: "orbit", description: "Supermassive black hole event horizon encircled by a tilted relativistic accretion disk with Doppler beaming", options: ["className","color","data-testid","decorative","describedBy","direction","duration","height","inline","label","labelledBy","loading","paused","reducedMotion","size","speed","style","theme","width"], supportsProgress: false, stability: "stable", visualSignature: "black-hole-accretion" };
+const definition: LoaderDefinition = { id: "black-hole-accretion", name: "Black hole accretion", category: "creative", dimension: "3d", kind: "orbit", description: "Supermassive black hole event horizon encircled by a tilted relativistic accretion disk with Doppler beaming", options: ["className","data-testid","decorative","describedBy","direction","duration","height","inline","label","labelledBy","loading","paused","reducedMotion","size","speed","style","width"], supportsProgress: false, stability: "stable", visualSignature: "black-hole-accretion" };
 const styles = `${baseCss}${orbitCss}`;
 
 export const blackHoleAccretion = (config: Omit<LoaderConfig, 'type'> = {}) =>

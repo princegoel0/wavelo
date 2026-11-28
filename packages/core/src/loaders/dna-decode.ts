@@ -5,7 +5,7 @@ import { waveCss } from '../css/kinds/wave.js';
 import { renderLoaderWithDefinition } from '../render.js';
 import type { LoaderConfig, LoaderDefinition } from '../types.js';
 
-const definition: LoaderDefinition = { id: "dna-decode", name: "DNA decode", category: "creative", dimension: "3d", kind: "wave", description: "Genome sequencing scanner with traveling holographic laser beam illuminating complementary base-pair nucleotides in 3D", options: ["className","color","data-testid","decorative","describedBy","direction","duration","inline","label","labelledBy","loading","paused","reducedMotion","size","speed","strokeWidth","style","theme"], supportsProgress: false, stability: "stable", visualSignature: "dna-decode" };
+const definition: LoaderDefinition = { id: "dna-decode", name: "DNA decode", category: "creative", dimension: "3d", kind: "wave", description: "Genome sequencing scanner with traveling holographic laser beam illuminating complementary base-pair nucleotides in 3D", options: ["className","data-testid","decorative","describedBy","direction","duration","inline","label","labelledBy","loading","paused","reducedMotion","size","speed","strokeWidth","style"], supportsProgress: false, stability: "stable", visualSignature: "dna-decode" };
 const styles = `${baseCss}${waveCss}`;
 
 export const dnaDecode = (config: Omit<LoaderConfig, 'type'> = {}) =>

@@ -537,3 +537,4 @@ await browser.close();
 await writeFile(resolve(evidenceDir, 'adversarial-results.json'), JSON.stringify(results, null, 2), 'utf8');
 
 console.log(`=== Adversarial Suite Completed: ${results.totalTests} tests run, ${results.passed} passed, ${results.failed} failed, ${results.findings.length} findings recorded ===`);
+if (results.failed > 0) process.exitCode = 1;

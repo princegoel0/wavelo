@@ -10,7 +10,15 @@ import { LoaderComponent } from '@wavelo/angular';
   selector: 'app-root',
   standalone: true,
   imports: [LoaderComponent],
-  template: '<wavelo-loader type="ring" label="Loading data" [size]="48" />'
+  template: `
+    <wavelo-loader type="ring" label="Loading data" [size]="48" />
+    <wavelo-loader type="ring" [paused]="true" />
+    <wavelo-loader type="ring" [paused]="false" />
+    <wavelo-loader type="ring" [paused]="'true'" />
+    <wavelo-loader type="ring" [paused]="'false'" />
+    <wavelo-loader type="ring" [paused]="'0'" />
+    <wavelo-loader type="ring" [paused]="''" />
+  `
 })
 export class Screen {}
 

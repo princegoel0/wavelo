@@ -5,7 +5,7 @@ import { waveCss } from '../css/kinds/wave.js';
 import { renderLoaderWithDefinition } from '../render.js';
 import type { LoaderConfig, LoaderDefinition } from '../types.js';
 
-const definition: LoaderDefinition = { id: "aurora-borealis", name: "Aurora borealis", category: "creative", dimension: "3d", kind: "wave", description: "Volumetric curtains of solar wind plasma undulating slowly in 3D perspective with ethereal northern lights gradients", options: ["className","color","data-testid","decorative","describedBy","direction","duration","inline","label","labelledBy","loading","paused","reducedMotion","size","speed","style","theme"], supportsProgress: false, stability: "stable", visualSignature: "aurora-borealis" };
+const definition: LoaderDefinition = { id: "aurora-borealis", name: "Aurora borealis", category: "creative", dimension: "3d", kind: "wave", description: "Volumetric curtains of solar wind plasma undulating slowly in 3D perspective with ethereal northern lights gradients", options: ["className","data-testid","decorative","describedBy","direction","duration","inline","label","labelledBy","loading","paused","reducedMotion","size","speed","style"], supportsProgress: false, stability: "stable", visualSignature: "aurora-borealis" };
 const styles = `${baseCss}${waveCss}`;
 
 export const auroraBorealis = (config: Omit<LoaderConfig, 'type'> = {}) =>

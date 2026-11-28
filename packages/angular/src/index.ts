@@ -57,7 +57,7 @@ export class LoaderComponent implements OnInit, OnChanges, OnDestroy {
   strokeWidth?: number;
   theme?: LoaderConfig['theme'];
   direction?: LoaderConfig['direction'];
-  paused?: boolean;
+  paused?: LoaderConfig['paused'];
   label?: string;
   className?: string;
   style?: LoaderConfig['style'];

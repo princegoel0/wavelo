@@ -1,7 +1,7 @@
 <script>
   import '@wavelo/core/styles.css';
   import '../app.css';
-  import { browser } from '$app/environment';
+  import { browser } from '$app/env';
   import { afterNavigate, beforeNavigate } from '$app/navigation';
   import { createRouteProgress } from '@wavelo/core';
 

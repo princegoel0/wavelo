@@ -43,6 +43,9 @@ void allKeysListed;
 
 export const loaderConfigKeys: readonly string[] = declaredKeys;
 
+/** Behavioral `data-*` attributes that consumers may set on every loader. */
+export const behavioralDataAttributes = ['data-wavelo-state', 'data-wavelo-constellation'] as const;
+
 const kebab = (key: string) => key.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
 
 /** HTML attribute names for the same keys, used by the custom element. */

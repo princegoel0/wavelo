@@ -1,0 +1,1318 @@
+{
+  "brand-loader": {
+    "id": "brand-loader",
+    "category": "application",
+    "dimension": "2d",
+    "size": 12725,
+    "hash": "f3d954345408357f2b48b61fdc5d2e26a694a707f8ca089c078b0131ab4a2d83"
+  },
+  "brand-orbit": {
+    "id": "brand-orbit",
+    "category": "application",
+    "dimension": "2d",
+    "size": 16659,
+    "hash": "3953a6f4b51964f7abb19289e630cbf85435e39aeb184666fa6e5cc2251284df"
+  },
+  "brand-scan": {
+    "id": "brand-scan",
+    "category": "application",
+    "dimension": "2d",
+    "size": 15148,
+    "hash": "490fa56cca5ede0202db7b281dfc450f7107451878552285d2f15f49b729fc5f"
+  },
+  "brand-aurora": {
+    "id": "brand-aurora",
+    "category": "application",
+    "dimension": "2d",
+    "size": 12650,
+    "hash": "b3893dbff681b97f8cd47ef1ee3dba8e6faf86c236417e617fd42568afc657ed"
+  },
+  "circular": {
+    "id": "circular",
+    "category": "spinner",
+    "dimension": "2d",
+    "size": 9105,
+    "hash": "114844773e4417877d47b875d4d5e17b489207909ea01bae0369200acfa6b59b"
+  },
+  "ring": {
+    "id": "ring",
+    "category": "spinner",
+    "dimension": "2d",
+    "size": 9123,
+    "hash": "1424e82b3c11315967678da00f90037ed29d2fb724091f81d4142241308711fc"
+  },
+  "dual-ring": {
+    "id": "dual-ring",
+    "category": "spinner",
+    "dimension": "2d",
+    "size": 9648,
+    "hash": "eee1ffe067550fd642f65aa8a867ee491da2ed9306097fa8683a707a10fa9fa3"
+  },
+  "multi-arc": {
+    "id": "multi-arc",
+    "category": "spinner",
+    "dimension": "2d",
+    "size": 9109,
+    "hash": "b72fc128f4ff89d9e44d589dada9ff5404e1eeab6b41f1ed8d3f358f01f52407"
+  },
+  "dotted-circle": {
+    "id": "dotted-circle",
+    "category": "spinner",
+    "dimension": "2d",
+    "size": 9567,
+    "hash": "e7870894381518f87565e0844d3190e22977d2c49e6362bbb6eaaed8a651a67a"
+  },
+  "segmented-ring": {
+    "id": "segmented-ring",
+    "category": "spinner",
+    "dimension": "2d",
+    "size": 10947,
+    "hash": "c643f13d759cfd4b6dd995385e9b758be6c21b92276a91b8d2b86e445aa02eda"
+  },
+  "ellipse": {
+    "id": "ellipse",
+    "category": "spinner",
+    "dimension": "3d",
+    "size": 8897,
+    "hash": "77676e640508067a8a6f6040fd1606518d6b15b3ef2f2d6df081380eb303a8cd"
+  },
+  "rotating-square": {
+    "id": "rotating-square",
+    "category": "spinner",
+    "dimension": "3d",
+    "size": 7757,
+    "hash": "85237de9f63b1658e50fa0e1c0ade71742ef648524bb46c6a682c5657df98be3"
+  },
+  "orbiting-dots": {
+    "id": "orbiting-dots",
+    "category": "spinner",
+    "dimension": "2d",
+    "size": 7384,
+    "hash": "85c947978ae14bd95487df9b312cd599237bd208496878f2d74a52353380cdd3"
+  },
+  "comet-orbit": {
+    "id": "comet-orbit",
+    "category": "spinner",
+    "dimension": "2d",
+    "size": 9781,
+    "hash": "678e28d731081b01905685b7ca5068c420bd5ea505470ab57a2157fa3be09171"
+  },
+  "gradient-ring": {
+    "id": "gradient-ring",
+    "category": "spinner",
+    "dimension": "2d",
+    "size": 9943,
+    "hash": "3c8192fbb67133b08cc0d5de3fb73a4e0b1156cd6961f735925778a54a2cec85"
+  },
+  "neon-ring": {
+    "id": "neon-ring",
+    "category": "spinner",
+    "dimension": "2d",
+    "size": 9293,
+    "hash": "2078f9ea856be5c6ec41e36a65d9217cc7a74c6c3a74f7f69d3da6d5758b5863"
+  },
+  "rubber-band": {
+    "id": "rubber-band",
+    "category": "spinner",
+    "dimension": "2d",
+    "size": 9937,
+    "hash": "78c2bd0c27ce2f344ac3a6ddbab0ff9e303179524255bab5aa0e3c6e8f41f582"
+  },
+  "snake": {
+    "id": "snake",
+    "category": "spinner",
+    "dimension": "2d",
+    "size": 8785,
+    "hash": "decab2c59c291fd54209b39263283f10607acaa0771867e38726ef507d487a43"
+  },
+  "clock-spinner": {
+    "id": "clock-spinner",
+    "category": "spinner",
+    "dimension": "2d",
+    "size": 9816,
+    "hash": "2d394e74e23dfa7cd57fde25b49a01ae2205d3e335830ec97bdb22fbb9b90a9b"
+  },
+  "monochrome": {
+    "id": "monochrome",
+    "category": "spinner",
+    "dimension": "2d",
+    "size": 8442,
+    "hash": "79fbdaf747464e2f1bff4958c297557a88627e5a971493cbe855ea5655674cb6"
+  },
+  "svg-star": {
+    "id": "svg-star",
+    "category": "spinner",
+    "dimension": "2d",
+    "size": 8903,
+    "hash": "01ba5ce30ef7ce85c61965c4e8c6bc1159104c0e88434904e988593732dd94b0"
+  },
+  "three-dots": {
+    "id": "three-dots",
+    "category": "dots",
+    "dimension": "2d",
+    "size": 7607,
+    "hash": "d0dfeccfe14250adc75d995cc71340a708b08c8d3b8462026a8ff0167e27f83b"
+  },
+  "pulsing-dots": {
+    "id": "pulsing-dots",
+    "category": "dots",
+    "dimension": "2d",
+    "size": 8197,
+    "hash": "87b89e4aec1c9630e5d416ee26e21d18407d5c5c70047b628a759e6266f51ac5"
+  },
+  "fading-dots": {
+    "id": "fading-dots",
+    "category": "dots",
+    "dimension": "2d",
+    "size": 7894,
+    "hash": "a28e9431d36f1f8e182af1306c24ee54e96e9261b4e765a28fe1169da41282ab"
+  },
+  "rotating-dots": {
+    "id": "rotating-dots",
+    "category": "dots",
+    "dimension": "2d",
+    "size": 7469,
+    "hash": "d5fc678717e78fd4ade68aa6ecc18184b2480ae7d28865f476a6be5c2d363ee0"
+  },
+  "dot-wave": {
+    "id": "dot-wave",
+    "category": "dots",
+    "dimension": "2d",
+    "size": 7952,
+    "hash": "b3a2a5fa98120712571ccee6ea839baf75184f9035f6cf38364067e29fe6fd80"
+  },
+  "dot-matrix": {
+    "id": "dot-matrix",
+    "category": "dots",
+    "dimension": "2d",
+    "size": 9494,
+    "hash": "03bfd30cb834cea7e7c6b8e40ac6e972aafff8713d7eed8dbaab2bad3387f8c5"
+  },
+  "grid-pulse": {
+    "id": "grid-pulse",
+    "category": "dots",
+    "dimension": "2d",
+    "size": 10342,
+    "hash": "6f4baac20fdb12d00eecac96d3fca1bc8b767f26fccf612cace4ddb7ea00cf00"
+  },
+  "alternating-dots": {
+    "id": "alternating-dots",
+    "category": "dots",
+    "dimension": "2d",
+    "size": 7722,
+    "hash": "44c0e5a694aaf75b3c622af601496decea2f26ae27dbb4534e5a9812a869d02c"
+  },
+  "expanding-dot": {
+    "id": "expanding-dot",
+    "category": "dots",
+    "dimension": "2d",
+    "size": 8306,
+    "hash": "7b1244878485ff7b2201851c8b3b099a882e015ec13f5d2d7732d874bc954c92"
+  },
+  "ripple-dot": {
+    "id": "ripple-dot",
+    "category": "dots",
+    "dimension": "2d",
+    "size": 9759,
+    "hash": "691743c057cff272c352bfdafbab27b1c47067323b3515f6e8d868e40aee2475"
+  },
+  "staggered-dots": {
+    "id": "staggered-dots",
+    "category": "dots",
+    "dimension": "2d",
+    "size": 7703,
+    "hash": "7536dd3d1be02cf09735fd6b422c75bee70f69be50fc239ff02d2571204d1974"
+  },
+  "magnetic-dots": {
+    "id": "magnetic-dots",
+    "category": "dots",
+    "dimension": "2d",
+    "size": 7532,
+    "hash": "dc9056de184f5eb550fdd58c7e761c08830fa018594e6d62d3615939e8e52ba4"
+  },
+  "pendulum": {
+    "id": "pendulum",
+    "category": "dots",
+    "dimension": "2d",
+    "size": 8139,
+    "hash": "2ce06068edee03e7a5f0c4a7ecccc04bca6568f9e769afcad3766ca142409726"
+  },
+  "constellation": {
+    "id": "constellation",
+    "category": "dots",
+    "dimension": "2d",
+    "size": 10088,
+    "hash": "e8cd3b2d94516a79e578a4633979f6fb0290a086371d5b2f6a3dfc99bf0fb4a9"
+  },
+  "bubble-rise": {
+    "id": "bubble-rise",
+    "category": "dots",
+    "dimension": "2d",
+    "size": 7875,
+    "hash": "a76415ffc0f48e79a1967b4cd61c0dc8aa1563b6c63de61b47e9ccd76400da2b"
+  },
+  "fireflies": {
+    "id": "fireflies",
+    "category": "dots",
+    "dimension": "2d",
+    "size": 8323,
+    "hash": "40cbcc926dbac958e4fd3810a264c90442e21e6a7925b5546a19222b51fe0083"
+  },
+  "solar-system": {
+    "id": "solar-system",
+    "category": "dots",
+    "dimension": "3d",
+    "size": 11886,
+    "hash": "f9a32af931ba64057ca1586c8adc94664ad0a3d6077396bb68018bf81ecd55a5"
+  },
+  "equalizer": {
+    "id": "equalizer",
+    "category": "bars",
+    "dimension": "2d",
+    "size": 8218,
+    "hash": "0c29154bf87df0c33385695a430a931d3917af04e469221194b3724985aca909"
+  },
+  "horizontal-pulse-bars": {
+    "id": "horizontal-pulse-bars",
+    "category": "bars",
+    "dimension": "2d",
+    "size": 7349,
+    "hash": "638e76d8d215a78c3c61532d7d8739b4b1a199ae735f41997208abb46a2d0403"
+  },
+  "fading-bars": {
+    "id": "fading-bars",
+    "category": "bars",
+    "dimension": "2d",
+    "size": 7814,
+    "hash": "8c1c3b0cfda845f6083d823d8d78eb2273d7c6433e1e246d7c6b78f938895f77"
+  },
+  "growing-bars": {
+    "id": "growing-bars",
+    "category": "bars",
+    "dimension": "2d",
+    "size": 8321,
+    "hash": "165f9f876c27a83ead1460305c438de54a05486cd03512977008afc014de80be"
+  },
+  "alternating-bars": {
+    "id": "alternating-bars",
+    "category": "bars",
+    "dimension": "2d",
+    "size": 8332,
+    "hash": "b2514a6182a3e6d63187d232743a025280bbb2ab9e5124ede24f54022064aa0f"
+  },
+  "piano-keys": {
+    "id": "piano-keys",
+    "category": "bars",
+    "dimension": "2d",
+    "size": 7631,
+    "hash": "d3a4e85529d9c1dc901df9a4c4d22520744440022013bff5a4e312384b093b5e"
+  },
+  "fire-rise": {
+    "id": "fire-rise",
+    "category": "bars",
+    "dimension": "2d",
+    "size": 14147,
+    "hash": "32c2b3d7b7cc9fd18b392a0555aa9c2162877d37ab4b339f6d49e9c63183e7e6"
+  },
+  "heartbeat": {
+    "id": "heartbeat",
+    "category": "bars",
+    "dimension": "2d",
+    "size": 9297,
+    "hash": "91f1b7ab3c3607db23d1a58b8a3df6b40773fbd9814f17e02670ec7b693e800f"
+  },
+  "breathing": {
+    "id": "breathing",
+    "category": "bars",
+    "dimension": "2d",
+    "size": 7062,
+    "hash": "e35e202340f2a36bd1060268fa14f5bdcc7a71dadd22a6d9fd44180dd7ad4126"
+  },
+  "segmented-bar": {
+    "id": "segmented-bar",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 7331,
+    "hash": "8c7d83069d82d8e1cdcc62ed5001c50e734692bd48a64f21fd05127c42346b13"
+  },
+  "moving-stripe": {
+    "id": "moving-stripe",
+    "category": "bars",
+    "dimension": "2d",
+    "size": 8207,
+    "hash": "f094ce6ce24708b669566c862d77a53790afa56383b315fb05a10f3e38f76245"
+  },
+  "traveling-highlight": {
+    "id": "traveling-highlight",
+    "category": "bars",
+    "dimension": "2d",
+    "size": 8377,
+    "hash": "f4afc15b853e30a6ecde4b0ff99d08d911309617254a4df51cf06cc3e07c7a70"
+  },
+  "oscillating-line": {
+    "id": "oscillating-line",
+    "category": "bars",
+    "dimension": "2d",
+    "size": 9798,
+    "hash": "f138b12f903e60d486a83287b195875bfd582063358229d49b4b6cc419aecefd"
+  },
+  "multi-wave": {
+    "id": "multi-wave",
+    "category": "bars",
+    "dimension": "2d",
+    "size": 7349,
+    "hash": "638e76d8d215a78c3c61532d7d8739b4b1a199ae735f41997208abb46a2d0403"
+  },
+  "ripple-circles": {
+    "id": "ripple-circles",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 10409,
+    "hash": "3d1c397f79c5b4bc383c21e78adff458bf910077357b675be9286703f424065e"
+  },
+  "morphing-shapes": {
+    "id": "morphing-shapes",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 7698,
+    "hash": "01f418e0f2f6d1db949ba9123d4e7bc1ed1047e996ec3e5aa32747857bdfa6f3"
+  },
+  "infinity": {
+    "id": "infinity",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 13712,
+    "hash": "af153069681e657b306f05dff102835d31a59251874de9ea6e27d03690f73868"
+  },
+  "helix": {
+    "id": "helix",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 13350,
+    "hash": "53a2e55d2023e6464687bf8fd6688a6894282a6526a72998120e3791cf46fcae"
+  },
+  "cube": {
+    "id": "cube",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 9168,
+    "hash": "d0c1c124aac7252d80f81136a9e21700bca7f7c33e17eb2bc3d13d3effae6fdc"
+  },
+  "polygon": {
+    "id": "polygon",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 9716,
+    "hash": "daceaaefbf6afd222ed4a580e0337c816ffe77c80bfecb2325a4ce137deb9eb0"
+  },
+  "triangles": {
+    "id": "triangles",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 7501,
+    "hash": "4297ce0103b66b2d522faf4fe2993d35638160fed043d2291bf3747221d98b7a"
+  },
+  "folding-squares": {
+    "id": "folding-squares",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 10177,
+    "hash": "f6db19e1395229930b4c41226b72ec2a7014ef4b94a9aaeda1a32cb73dac1db7"
+  },
+  "nested-squares": {
+    "id": "nested-squares",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 9179,
+    "hash": "0f7e0264c5e0abd9ea7ca7ed9eef0cc6f49f0358e46908ae66e13badfd010447"
+  },
+  "concentric-pulse": {
+    "id": "concentric-pulse",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 10303,
+    "hash": "3926726387bbc686595b5e0d8f7b03018a2295b16b7e862be46cf1caafe2d739"
+  },
+  "trip-orbit": {
+    "id": "trip-orbit",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 7566,
+    "hash": "2f5ae289bf905a1c3b292fc2b7d4859a1962e39b60368f42818dd8b35b0be955"
+  },
+  "liquid-blob": {
+    "id": "liquid-blob",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 12434,
+    "hash": "52f877d188af119dd02d173ede8a9cc080726a4e300453081135669dabc6c935"
+  },
+  "sand-timer": {
+    "id": "sand-timer",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 8702,
+    "hash": "2bad49a5fe5e74e909e675f26e730f5311e86cca0793d421634c24490650b392"
+  },
+  "eye-blink": {
+    "id": "eye-blink",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 8909,
+    "hash": "9c656d2df0e263a3ff02a4bff06aae2972ff5d878a98f431be0030105523655a"
+  },
+  "metronome": {
+    "id": "metronome",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 7960,
+    "hash": "ac84b3cff822bb34d5e71c6f167e4f719722caa1c59a6d424e67f0d23068185a"
+  },
+  "spiral": {
+    "id": "spiral",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 9136,
+    "hash": "526322ff84ca6fe7b1a245ab7df7d6266cf0f4d7a34bc8527fadc15fae6881b1"
+  },
+  "radar": {
+    "id": "radar",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 12357,
+    "hash": "45dc27bedc1f8e2ee613a3e53b5d76b3e04a176492341ee1bf8a2e16291144a2"
+  },
+  "particle-orbit": {
+    "id": "particle-orbit",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 7673,
+    "hash": "cfc05bbd68539c4957c5330e6e38c83f2a85cf1c7b891d6d478dca202401cd82"
+  },
+  "typing-dots": {
+    "id": "typing-dots",
+    "category": "ai",
+    "dimension": "2d",
+    "size": 7440,
+    "hash": "021700d9987b1c5c8f1ff7801814af28f00e055d874480466bfc9b54ce75a707"
+  },
+  "thinking-glow": {
+    "id": "thinking-glow",
+    "category": "ai",
+    "dimension": "2d",
+    "size": 9643,
+    "hash": "be8f15a01e84fbc350471c9f81273e4be10491c07c8cd029022c0eadbf26b274"
+  },
+  "stream-cursor": {
+    "id": "stream-cursor",
+    "category": "ai",
+    "dimension": "2d",
+    "size": 7781,
+    "hash": "ca92e7236c52f13be601330f09c89f4ba878a95176336e7048943af5262461bb"
+  },
+  "token-stream": {
+    "id": "token-stream",
+    "category": "ai",
+    "dimension": "2d",
+    "size": 7379,
+    "hash": "14b490caec5c0f9c9091e4877e8530420667725469f10585baf9c9a5b7aada95"
+  },
+  "ai-shimmer": {
+    "id": "ai-shimmer",
+    "category": "ai",
+    "dimension": "2d",
+    "size": 8958,
+    "hash": "eb3d4798a4b5ca1274f4e334bd58ce486722f21192066de232376a69eb480b84"
+  },
+  "neural-grid": {
+    "id": "neural-grid",
+    "category": "ai",
+    "dimension": "2d",
+    "size": 16099,
+    "hash": "42bc75b58347eae3cf413e9bbd96485e517e33515dcf670479ee68b6400ad48e"
+  },
+  "skeleton-line": {
+    "id": "skeleton-line",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 7245,
+    "hash": "a7ae936bbe0f43aeb284f10b15981ab994303d551d20145c982b56b7127fdff6"
+  },
+  "skeleton-card": {
+    "id": "skeleton-card",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 9130,
+    "hash": "9d9daf7cdd0f99eeedf499afbb236db1515c00c9b15686d197dbaae533a735bb"
+  },
+  "skeleton-avatar": {
+    "id": "skeleton-avatar",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 8566,
+    "hash": "e63864d4e58a1f8ad67184196e987f4c7fcdbc81dda2e8096bcaad8d11967150"
+  },
+  "skeleton-table": {
+    "id": "skeleton-table",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 9122,
+    "hash": "25cb0876b46eda07398b335f3a85c966a31629a1a21dfd3b21a2d8dbdf2702b8"
+  },
+  "skeleton-inbox": {
+    "id": "skeleton-inbox",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 11446,
+    "hash": "811a014a6342565a4f2c0b5f2af4997e6a5f7c09eee4c0ae2e4b304d5d3a3c0d"
+  },
+  "skeleton-chat": {
+    "id": "skeleton-chat",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 10116,
+    "hash": "6c3304b95379a3e75e73e00780e99478fdaa9648c7023e4b65ea59c9569b75bb"
+  },
+  "skeleton-code": {
+    "id": "skeleton-code",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 9973,
+    "hash": "b92f336435f59c584337e5358add6254189c4a580c83035c29a53c1e4c87d6f9"
+  },
+  "skeleton-metric": {
+    "id": "skeleton-metric",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 8827,
+    "hash": "8ae44c3c53ce029284601de16dfb970b37851a8955cdaca813c30c016060b2d4"
+  },
+  "skeleton-dashboard": {
+    "id": "skeleton-dashboard",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 8951,
+    "hash": "d0824a086ef5df1db21423ce62f52ca9e03bb3089f97bfe8181ebb2b38c01ea9"
+  },
+  "skeleton-product-card": {
+    "id": "skeleton-product-card",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 10193,
+    "hash": "b1ce909890d758bf0c250a19f7058a7bf9956831fa2c0beb1a49ea2402c07920"
+  },
+  "skeleton-product-page": {
+    "id": "skeleton-product-page",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 10074,
+    "hash": "040e0257f7e0a4c552be4fca101005f8513ccceda467b28eccab7b97bb40ab3d"
+  },
+  "skeleton-cart": {
+    "id": "skeleton-cart",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 8869,
+    "hash": "0062b864f3ba2b792f454bcd332fe775a9b36fa7a0b45cd5d658f19d1e001a73"
+  },
+  "skeleton-review": {
+    "id": "skeleton-review",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 8762,
+    "hash": "a068b91408ca9fb3226fb3cdc5755b31f664e8f9655e0fbd303a88153007900f"
+  },
+  "skeleton-chart-bar": {
+    "id": "skeleton-chart-bar",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 8983,
+    "hash": "39ce840b610b0439de131989712df784ab20002f2e70dc7f4a51acf707a0b86f"
+  },
+  "skeleton-chart-line": {
+    "id": "skeleton-chart-line",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 8690,
+    "hash": "6ac067b1feec34c20ce7ca1db8c6422aca1fce15f0f98dd3048029afa52df0a5"
+  },
+  "skeleton-chart-donut": {
+    "id": "skeleton-chart-donut",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 9469,
+    "hash": "b12af23abf6e9438d53fd92603a61b4cbcbf2b4a968008015d19868e96ad3330"
+  },
+  "skeleton-data-table": {
+    "id": "skeleton-data-table",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 9411,
+    "hash": "a16f1ede7fd8f53f7d1e7d20e11b0636bca33852fb2fb7a7ed6987b0e2f8396b"
+  },
+  "skeleton-kanban": {
+    "id": "skeleton-kanban",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 10082,
+    "hash": "cfc207b713e121ba96115bf4a196571f48191c8acf4bfae04def336750fe7b26"
+  },
+  "skeleton-timeline": {
+    "id": "skeleton-timeline",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 8383,
+    "hash": "06652196b2f9b9d0e607abf920672c210b861bad8e2cbbe5775300ed6c2c68a6"
+  },
+  "skeleton-calendar": {
+    "id": "skeleton-calendar",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 8074,
+    "hash": "47f8be5dbe8c235b35056521c1c7ea37318835b835bfaf642b4cbeb477183634"
+  },
+  "skeleton-sidebar": {
+    "id": "skeleton-sidebar",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 10072,
+    "hash": "65e741ab6dc1c7f5c94aa6ed6f36a836a1ab4039726f9f3c9ba6c387d321a61c"
+  },
+  "skeleton-notification": {
+    "id": "skeleton-notification",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 9016,
+    "hash": "39cf6894452f4aa4ed4243666e320dae80574829c9480bac2b5a29169d0cb3ec"
+  },
+  "skeleton-command": {
+    "id": "skeleton-command",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 11303,
+    "hash": "b9772fc70dfaf0ba54568b6f391cc6891145804ad49d80e86a4884b68c27ba15"
+  },
+  "skeleton-feed": {
+    "id": "skeleton-feed",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 11996,
+    "hash": "72fb8b883022a9570bef781d61c67e7eacd2f9d23854abf34c34d636706b3f7a"
+  },
+  "skeleton-filter-panel": {
+    "id": "skeleton-filter-panel",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 9790,
+    "hash": "4df8ae32c62fa6ce6ae27288c1c361da8d204dfa58aba84d9337b8a0ba36b56e"
+  },
+  "skeleton-map": {
+    "id": "skeleton-map",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 10662,
+    "hash": "df1619704597b0e6c5c5e5733ab8e587dc41263621d0bad836c682b8baf9dbde"
+  },
+  "skeleton-video-player": {
+    "id": "skeleton-video-player",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 9955,
+    "hash": "d8596f799a27b7d6d712ec05b4dfc933f4be10259914e71d2841a5529959145b"
+  },
+  "skeleton-document-viewer": {
+    "id": "skeleton-document-viewer",
+    "category": "skeleton",
+    "dimension": "2d",
+    "size": 11184,
+    "hash": "a9e33b70043c0b022d4e631aab223b97ff96e66e992c3adf3ad16be7ac81b160"
+  },
+  "progress-bar": {
+    "id": "progress-bar",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 7705,
+    "hash": "527b553adc6a3e405426f14342adadeb3daad71456f65b4a828209d341f0d98c"
+  },
+  "progress-ring": {
+    "id": "progress-ring",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 8900,
+    "hash": "e0cc21b12938a98616df901952bfc6b0de4f5537a081645aa2f8090e01f13f3f"
+  },
+  "progress-steps": {
+    "id": "progress-steps",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 7493,
+    "hash": "a17c1743937fbdb9086d4950c2220645b074c420b4a5d3aca702fc413896a450"
+  },
+  "progress-top": {
+    "id": "progress-top",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 7151,
+    "hash": "45da962d4d6556c78e750cff6c3c5ec8e8ae77980400d2e927f31a51fef09f9c"
+  },
+  "progress-upload": {
+    "id": "progress-upload",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 7957,
+    "hash": "958b7560aaf037204a4fe50bf6ad0fc4fd1862d75a3c7c5b499d93d3eee1fd6d"
+  },
+  "progress-scroll": {
+    "id": "progress-scroll",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 8212,
+    "hash": "ab270026629bf09c831180f22841d84da8800385991c8da57cae05a39b5cb3b6"
+  },
+  "progress-view": {
+    "id": "progress-view",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 8489,
+    "hash": "cbae8009bb4a08cfe53e582f4285bc513f9c0f6917a1b64b8f2c1db5a4cd1073"
+  },
+  "scroll-horizontal": {
+    "id": "scroll-horizontal",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 7985,
+    "hash": "13eee8ef4757ed8414b058d761947d69bfc7173d823e883eebed4f2936e0a82e"
+  },
+  "scroll-chapters": {
+    "id": "scroll-chapters",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 7829,
+    "hash": "1f667783736282ab5166d74a680b675020245dc8599cbc29cf1d39902cdae847"
+  },
+  "progress-battery": {
+    "id": "progress-battery",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 9000,
+    "hash": "fa90d17f8f1a24a9e4af66908e53859e664bba219b364a17afa32d1f247d223b"
+  },
+  "progress-half-ring": {
+    "id": "progress-half-ring",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 9730,
+    "hash": "98dab206c577f1f8f2f5a951f63bfee934b1c82095e110332af156f496de33e7"
+  },
+  "progress-wave-fill": {
+    "id": "progress-wave-fill",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 15413,
+    "hash": "65c48b3181db544c9b397fe17a9216bc5e176586a404287768756a5de6a2e282"
+  },
+  "progress-count": {
+    "id": "progress-count",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 9119,
+    "hash": "216d759ae5afbb31e305820fbcc6165f5fb3d4829769f07bd44465930c12aefe"
+  },
+  "progress-dots-fill": {
+    "id": "progress-dots-fill",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 9078,
+    "hash": "22caf6bdea1cf220233de0f53a23fa7b023c400ea150cd5f0d69875a69f2400d"
+  },
+  "progress-label-inline": {
+    "id": "progress-label-inline",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 9135,
+    "hash": "ba5e8ae022117956f966b2d7092ba8d878dd8fad32a13c410feeb1a3b9938483"
+  },
+  "progress-multi-step": {
+    "id": "progress-multi-step",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 8665,
+    "hash": "f3d51f596a52ed2485b9c3086ebaa94fadb2b7b7a34a03cfd31c237d1718c43a"
+  },
+  "progress-upload-multi": {
+    "id": "progress-upload-multi",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 7446,
+    "hash": "2e17f694c49350ca5c7cebbf1c882384a50243780319bdf5666c57492bccd5ad"
+  },
+  "progress-ai-generate": {
+    "id": "progress-ai-generate",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 8384,
+    "hash": "81bf5bf21f290dceb095e937d583251261cfdf92b751ef52347478508ebdddcd"
+  },
+  "progress-skill": {
+    "id": "progress-skill",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 8365,
+    "hash": "f9d8725f8dd2c0c3c0efa5b36cfea13a3c4c0f27b3d6e667f55ff6378020cd44"
+  },
+  "progress-orbit-fill": {
+    "id": "progress-orbit-fill",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 8786,
+    "hash": "ca35eb64c7329842ee9d2be57c1f93ff84f5a3b98eb6ce4fb2d703c40ee9ed7d"
+  },
+  "progress-signal": {
+    "id": "progress-signal",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 8440,
+    "hash": "89c0aabf2b527d038c36f38d0c833dbf042f3ea6ebfb0aa50eb74dac5f780433"
+  },
+  "progress-path": {
+    "id": "progress-path",
+    "category": "progress",
+    "dimension": "2d",
+    "size": 10063,
+    "hash": "bef1007e7305fc9ef74a0606969cb29581385ff3d8678549a77126c8a78670e6"
+  },
+  "inline": {
+    "id": "inline",
+    "category": "application",
+    "dimension": "2d",
+    "size": 7740,
+    "hash": "0b32c0656909b08288eaf43fb337204bbcadd41af4d17452b088a3c9db0f21f2"
+  },
+  "button": {
+    "id": "button",
+    "category": "application",
+    "dimension": "2d",
+    "size": 7863,
+    "hash": "6a97fa45f447b8a6a03e3cae36de751f1c0176d912019125351e14a4b9a90bbf"
+  },
+  "overlay": {
+    "id": "overlay",
+    "category": "application",
+    "dimension": "2d",
+    "size": 9718,
+    "hash": "d35ec6c9728e55eb02d2d4767831e220f82ccdff5c7845ee8c478616ce49c03f"
+  },
+  "fullscreen": {
+    "id": "fullscreen",
+    "category": "application",
+    "dimension": "2d",
+    "size": 2585,
+    "hash": "ab10083ffbfeaf206a430519bb468ad997c03015e8d896f027acb08b4d931db0"
+  },
+  "page-transition": {
+    "id": "page-transition",
+    "category": "application",
+    "dimension": "2d",
+    "size": 7516,
+    "hash": "ffc07d9774e1823827450efe50d7dd39377f53a3afbbeacfadad90216ad22f9e"
+  },
+  "image-placeholder": {
+    "id": "image-placeholder",
+    "category": "application",
+    "dimension": "2d",
+    "size": 8792,
+    "hash": "7fc2668d5a97b39d9613f25d63604f945134081c061d38cd36279701ae54cb2f"
+  },
+  "infinite-scroll": {
+    "id": "infinite-scroll",
+    "category": "application",
+    "dimension": "2d",
+    "size": 7397,
+    "hash": "017c6ea971076133846e68e713fa3b915f733776de23e7584f204d6df22fab47"
+  },
+  "background-operation": {
+    "id": "background-operation",
+    "category": "application",
+    "dimension": "2d",
+    "size": 8169,
+    "hash": "d49c8d41ac888c77c369efc98bd38afe8bc5747c55e6ee2b4249bc08510bff37"
+  },
+  "success-ring": {
+    "id": "success-ring",
+    "category": "application",
+    "dimension": "2d",
+    "size": 9655,
+    "hash": "2d4e5d6ef15c784a61eff34bd21330f18f58b69b9201880ed7edc7947528bc80"
+  },
+  "error-shake": {
+    "id": "error-shake",
+    "category": "application",
+    "dimension": "2d",
+    "size": 10556,
+    "hash": "98ff0ceec8725261d6cbf4c1ee4a13639be62594c26f7eca43daf2ade1456185"
+  },
+  "button-confirm": {
+    "id": "button-confirm",
+    "category": "application",
+    "dimension": "2d",
+    "size": 8044,
+    "hash": "8f058242fab5ded78388866168afe9c93a9c2d4ae7609bec084cc552cf06de3c"
+  },
+  "toast-loading": {
+    "id": "toast-loading",
+    "category": "application",
+    "dimension": "2d",
+    "size": 9227,
+    "hash": "e0de8466b76a4059216269b8c7fca0b4a886e1724b9e265261a21ef109598546"
+  },
+  "drag-drop-pulse": {
+    "id": "drag-drop-pulse",
+    "category": "application",
+    "dimension": "2d",
+    "size": 11962,
+    "hash": "a6c21d703791fb6abc2a42a4d34c4414297530685c2a12e9baa2eb879c5aad13"
+  },
+  "page-skeleton": {
+    "id": "page-skeleton",
+    "category": "application",
+    "dimension": "2d",
+    "size": 10988,
+    "hash": "a3246e8c1ababdab56f69e5affdaa57b95e3201155de3e4b46e2980acf11b295"
+  },
+  "offline-dot": {
+    "id": "offline-dot",
+    "category": "application",
+    "dimension": "2d",
+    "size": 8041,
+    "hash": "20331c0d4e2a50ab62b5df61848621af5b790c18a61de1aca052bb6a0065e8d5"
+  },
+  "save-indicator": {
+    "id": "save-indicator",
+    "category": "application",
+    "dimension": "2d",
+    "size": 9697,
+    "hash": "d9c2e2f25280169d71da6f3b4092ead8a6ac51cbc6ecdac632304776f0ad5765"
+  },
+  "undo-progress": {
+    "id": "undo-progress",
+    "category": "application",
+    "dimension": "2d",
+    "size": 7683,
+    "hash": "9795c7b8b31d5a280f60215c3e14219b838c102163e6de7708b38a78850f52c4"
+  },
+  "gyroscope": {
+    "id": "gyroscope",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 11479,
+    "hash": "94fba115c19f0b211c727303fa53bc2ec4651500dcb8056277fadb027a6981e4"
+  },
+  "tesseract": {
+    "id": "tesseract",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 9583,
+    "hash": "b68c54e4e34cbcf8787a6479a5d7322b97f4fa146efcedfdfeaf29a780daae76"
+  },
+  "sphere-lattice": {
+    "id": "sphere-lattice",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 13181,
+    "hash": "f8f5e8bf07d458496969e617f80554ffedd2c5aee20c207560f0483cc700edc1"
+  },
+  "prism-refraction": {
+    "id": "prism-refraction",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 10183,
+    "hash": "47e4fb678ac1c27ace7f756dc082d2b4f123a838a3b2550bf6a527d665c10a10"
+  },
+  "atom-orbital": {
+    "id": "atom-orbital",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 14236,
+    "hash": "4a54ce9681d376115edb0d819a5a9e8e845ffbac64731f36db3b1adf46266422"
+  },
+  "dna-double-helix": {
+    "id": "dna-double-helix",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 19426,
+    "hash": "ac4798ed3c2965bdaf8d0896f325fa8f44ba6550df41b369a8459bc03c117dee"
+  },
+  "hologram-pyramid": {
+    "id": "hologram-pyramid",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 12414,
+    "hash": "17fcfb13d365162bce6341eddb13cfb6566a4f12c92fb8058a7d0eaacd68665f"
+  },
+  "black-hole-accretion": {
+    "id": "black-hole-accretion",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 16608,
+    "hash": "3c7bf9e0406e30ac4143f27c5f6e576871665d4e6893b3915acccf9ec7536848"
+  },
+  "crystal-cluster": {
+    "id": "crystal-cluster",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 11395,
+    "hash": "a1ecc1af7dce6331bc88a93334f6f6e729070865f2e424b0759e7f4923da6b2e"
+  },
+  "mobius-band": {
+    "id": "mobius-band",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 9903,
+    "hash": "3d2db5c8c1bc8fae5319fe08907bd8eebb48f4a02b13e4005136ff6d304a1e81"
+  },
+  "vortex-tunnel": {
+    "id": "vortex-tunnel",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 11442,
+    "hash": "502d5be4eb09a517630cd8bc4f423bca995625763924e14ef238dde345ab4caf"
+  },
+  "isometric-deck": {
+    "id": "isometric-deck",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 9987,
+    "hash": "87b40e02e8f8292f9b3c5d06b6d7e1c60b718bd293d6a1dbf7d8f78076690540"
+  },
+  "voxel-cluster": {
+    "id": "voxel-cluster",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 8722,
+    "hash": "6e02614f7693c76f3b6a9e5e767bd138d16deadb1cdb4665d6c01c575f6d8363"
+  },
+  "torus-ring": {
+    "id": "torus-ring",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 10228,
+    "hash": "df1c2b91bd4b40056dd4227b6c6905a5645ca1ee6e35adc03e5ab39865c9b8da"
+  },
+  "cylindrical-wave": {
+    "id": "cylindrical-wave",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 9766,
+    "hash": "05b75d4d85189abbff1762eadabeb13076f42030ff4d0a562d4da3fcab16387d"
+  },
+  "liquid-mercury": {
+    "id": "liquid-mercury",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 10706,
+    "hash": "4c4b071b8e2ddc9bbcdd023ab88043e2b9eda1cfd48709ae75dc8143d10e5620"
+  },
+  "dna-decode": {
+    "id": "dna-decode",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 14882,
+    "hash": "62fc53857416741d2bc5c3d5751179f8c2f6ac4506ed0fa053cd770eb5c21a58"
+  },
+  "quantum-superposition": {
+    "id": "quantum-superposition",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 10980,
+    "hash": "ea07895754b8275161f2da298a603e9ee5ea468b84abe106d13c61c2dd5d28a3"
+  },
+  "magnetic-field": {
+    "id": "magnetic-field",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 11068,
+    "hash": "51c09d7e00c5f32c9b81a0fa413de934d9f88abb87abb08ca6d6960ac0b179b8"
+  },
+  "aurora-borealis": {
+    "id": "aurora-borealis",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 15427,
+    "hash": "862c96077996e4d0b120a1612fde2471f919864a9671471b8b5cec399c43014b"
+  },
+  "agent-tree": {
+    "id": "agent-tree",
+    "category": "ai",
+    "dimension": "2d",
+    "size": 11933,
+    "hash": "f86f2da5b74adb53240477e52c78a07622bd7513d8726acb5822a3d938d74489"
+  },
+  "aurora-ribbon": {
+    "id": "aurora-ribbon",
+    "category": "ai",
+    "dimension": "2d",
+    "size": 9364,
+    "hash": "9672b8315414b6255ba62e89c47f2d0f20a41c35e248c48f2db35a70e914c782"
+  },
+  "glyph-matrix": {
+    "id": "glyph-matrix",
+    "category": "ai",
+    "dimension": "2d",
+    "size": 12320,
+    "hash": "d41ce423760831e930fe9bf817564bb5bd568c5a5a13e459dfc093707d07b65d"
+  },
+  "ai-tool-handoff": {
+    "id": "ai-tool-handoff",
+    "category": "ai",
+    "dimension": "2d",
+    "size": 9596,
+    "hash": "99a487ebbe94a4bd03d2d1087d524a97e70b51ecde75fbb81883605c253705fb"
+  },
+  "ai-image-develop": {
+    "id": "ai-image-develop",
+    "category": "ai",
+    "dimension": "2d",
+    "size": 10920,
+    "hash": "77ee4796b8158fed15dd1926cd1a746a48cf0634595abe0ece899b6360ebfd87"
+  },
+  "document-extract": {
+    "id": "document-extract",
+    "category": "ai",
+    "dimension": "2d",
+    "size": 9925,
+    "hash": "1534099e40bd56e40cc56f33416001f8a02e627e04deaa4582a6f5b095790e1f"
+  },
+  "coin-flip": {
+    "id": "coin-flip",
+    "category": "creative",
+    "dimension": "3d",
+    "size": 16245,
+    "hash": "5af7e251f02dff61626d59a1772f43ab2e80e4f7bcf9bd17fb3fb3f5c8edd1c9"
+  },
+  "biometric-reticle": {
+    "id": "biometric-reticle",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 12595,
+    "hash": "80142dcb24fd19cf6ecfb4512f547ce8c60d9281e9900917cb2ac526745297d0"
+  },
+  "vault-tumbler": {
+    "id": "vault-tumbler",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 12323,
+    "hash": "ec11baa9c7509b97c8fdd31e2a25a793a56bbde72c732416e840cb8e68f5e45c"
+  },
+  "git-rebase": {
+    "id": "git-rebase",
+    "category": "application",
+    "dimension": "2d",
+    "size": 10615,
+    "hash": "cfba19053f81e79f20bbf53a674f561dce14b31a140064d64259c6d633dc2048"
+  },
+  "packet-pipeline": {
+    "id": "packet-pipeline",
+    "category": "application",
+    "dimension": "2d",
+    "size": 10918,
+    "hash": "9ef5107852bd21fff61cb9f394610a395d06b63d4d05ad028c6ca34cd17b63f3"
+  },
+  "media-transcode": {
+    "id": "media-transcode",
+    "category": "application",
+    "dimension": "2d",
+    "size": 9697,
+    "hash": "ff562a7c66c97c00a69a9d77df2bb0d928fe2d0d42eb826ca4468a87e61defb4"
+  },
+  "eclipse-corona": {
+    "id": "eclipse-corona",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 11824,
+    "hash": "0ca2ee3199c3f5ab0ee2648bae56586c08e2d01569856974216e7eea932f7750"
+  },
+  "spiral-galaxy": {
+    "id": "spiral-galaxy",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 12568,
+    "hash": "721f938cf6e0ea463e994198584ef098e89cdc92a8c65f69107dea6ba2004a97"
+  },
+  "nebula-drift": {
+    "id": "nebula-drift",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 11932,
+    "hash": "ddad1be70f72dbd70122f496f110bed0fbb1a7cc45500aaefff291bf0d62644e"
+  },
+  "crt-scanline": {
+    "id": "crt-scanline",
+    "category": "application",
+    "dimension": "2d",
+    "size": 11047,
+    "hash": "791234fde1c9f9e50c1120bf38f65f10d5a080ccc3e1c8aeff1b977a381acc3b"
+  },
+  "gooey-metaballs": {
+    "id": "gooey-metaballs",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 9026,
+    "hash": "615b1788c0162920bf152b6121de21c214c56d365a33ec7a8916b92d343908cf"
+  },
+  "camera-iris": {
+    "id": "camera-iris",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 12891,
+    "hash": "d1f593c5a2599eb496d5c0dfebe851047b9fb7805a5eada83d83f5bff4799da8"
+  },
+  "newton-cradle": {
+    "id": "newton-cradle",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 11347,
+    "hash": "f55193460011457efc4cc8c619445d70c7857affd89d9674f3827e411a71f022"
+  },
+  "lotus-bloom": {
+    "id": "lotus-bloom",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 8969,
+    "hash": "3b65a2287b1a547fb157536e109d701f6a71630d107f9f1aed387b68393c49ee"
+  },
+  "signal-beacon": {
+    "id": "signal-beacon",
+    "category": "application",
+    "dimension": "2d",
+    "size": 8569,
+    "hash": "3a1ef33784cbdd2d053a1fc37d79495d7c7e184a21a2536a62c0a24b7ca767d0"
+  },
+  "conveyor-belt": {
+    "id": "conveyor-belt",
+    "category": "application",
+    "dimension": "2d",
+    "size": 7603,
+    "hash": "20dc5dcea596f3ada658ea47975d10376006ac1b6ae28f2327a7d5b1d211dc7c"
+  },
+  "zipper-flow": {
+    "id": "zipper-flow",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 8333,
+    "hash": "a4bc3d2a3b1b88c044f7f3292fbf90a2f384f69238ed0202eca48264619fdcc6"
+  },
+  "book-pages": {
+    "id": "book-pages",
+    "category": "application",
+    "dimension": "2d",
+    "size": 9284,
+    "hash": "405a6d13c16107f40781f8fdc4a0240252d738e3ae96c80eda5eb6d80d99a837"
+  },
+  "pixel-weave": {
+    "id": "pixel-weave",
+    "category": "creative",
+    "dimension": "2d",
+    "size": 8740,
+    "hash": "d49e2e0d52d17d23de0e594b6de8e0235060fff3d420b838c06af80cfde579c2"
+  }
+}

@@ -141,12 +141,13 @@ test('every design paints something visible in Gecko', async () => {
 
 test('the custom element defines and renders in Gecko', async () => {
   await setContentPage('<wavelo-loader id="element" type="three-dots" label="Loading" paused></wavelo-loader>');
-  const read = await page.evaluate(() => {
+  const read = await page.evaluate(async () => {
     window.Wavelo.defineWaveloElements();
     const element = document.getElementById('element');
     const loader = element.querySelector('.wavelo');
     const before = loader.className;
     element.setAttribute('type', 'ring');
+    await new Promise((resolve) => queueMicrotask(resolve));
     return { before, after: element.querySelector('.wavelo').className, paused: getComputedStyle(element.querySelector('.wavelo')).animationPlayState, sheets: document.querySelectorAll('style[data-wavelo-style]').length };
   });
   assert.match(read.before, /wavelo--three-dots/);

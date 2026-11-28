@@ -11,6 +11,7 @@
 // prop tables inherit a list that is true, and `npm run audit:customization`
 // re-measures it in CI.
 import { readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { chromium } from 'playwright';
 import { loaderRegistry, renderLoader } from '../packages/core/dist/index.js';
 import { allStyles } from '../packages/core/dist/css/index.js';
@@ -20,6 +21,7 @@ const generatedPath = new URL('../packages/core/src/honoured-options.ts', import
 /** Keys judged by how the design animates rather than by a style difference. */
 const TIME_KEYS = ['duration', 'speed'];
 const CONTROL_KEYS = ['paused', 'direction'];
+const VISUAL_KEYS = new Set(['color', 'secondaryColor', 'backgroundColor', 'theme']);
 /**
  * Keys that change markup or select the design, not a visual property, so they
  * are true for every design and are not measured: `label` writes `aria-label`,
@@ -184,7 +186,17 @@ const SELF_CHECKS = [
   ['metronome', 'width', true],
   ['breathing', 'width', true],
   ['pendulum', 'count', false],
-  ['fireflies', 'count', false]
+  ['fireflies', 'count', false],
+  ['fire-rise', 'color', false],
+  ['skeleton-line', 'color', false],
+  ['prism-refraction', 'color', false],
+  ['dot-matrix', 'secondaryColor', false],
+  ['typing-dots', 'secondaryColor', false],
+  ['image-placeholder', 'backgroundColor', false],
+  ['coin-flip', 'secondaryColor', true],
+  ['constellation', 'secondaryColor', true],
+  ['ring', 'color', true],
+  ['skeleton-line', 'theme', true]
 ];
 
 async function fingerprintPage(browser, overrides) {
@@ -197,7 +209,7 @@ async function fingerprintPage(browser, overrides) {
         return `<div data-id="${design.id}">${renderLoader(config).html}</div>`;
       })
       .join('');
-    await page.setContent(`<!doctype html><html><head><style>${allStyles}</style></head><body>${body}</body></html>`);
+    await page.setContent(`<!doctype html><html><head><style>${allStyles}body{margin:0}</style></head><body>${body}</body></html>`);
     // A scroll- or view-driven animation is sampled while frames render, so reading in
     // the task that set the content catches some loads before the first sample and
     // others after it. The frozen transform then differs between two identical pages,
@@ -210,7 +222,7 @@ async function fingerprintPage(browser, overrides) {
           requestAnimationFrame(() => requestAnimationFrame(settle));
         })
     );
-    return await page.evaluate((propertyList) => {
+    const cells = await page.evaluate((propertyList) => {
       // A scroll-driven animation takes its progress from its timeline, and
       // assigning it a numeric currentTime throws, so only document-timeline
       // animations are wound back; pausing already holds the scroll-driven one.
@@ -253,9 +265,49 @@ async function fingerprintPage(browser, overrides) {
       }
       return cells;
     }, PROPS);
+    return cells;
   } finally {
     await page.close();
   }
+}
+
+async function measureVisualKey(browser, overrides) {
+  const baseline = {};
+  const variant = {};
+  for (const design of loaderRegistry) {
+    const page = await browser.newPage({ viewport: { width: 400, height: 400 } });
+    try {
+      const baseConfig = { type: design.id, label: design.name };
+      const variantConfig = { ...baseConfig, ...overrides };
+      const wrap = (kind, config) => `<div data-kind="${kind}" style="position:fixed;left:0;top:0;width:400px;height:400px;visibility:hidden">${renderLoader(config).html}</div>`;
+      await page.setContent(`<!doctype html><html><head><style>${allStyles}body{margin:0}</style></head><body>${wrap('baseline', baseConfig)}${wrap('variant', variantConfig)}</body></html>`);
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const baselineFrames = [];
+      const variantFrames = [];
+      for (const phase of [0, .37, .73]) {
+        await page.evaluate((fraction) => {
+          for (const animation of document.getAnimations()) {
+            animation.pause();
+            const duration = animation.effect?.getComputedTiming().duration;
+            if (typeof duration === 'number' && Number.isFinite(duration)) animation.currentTime = duration * fraction;
+          }
+        }, phase);
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        // Both instances share one document and timeline, so a phase cannot drift between them.
+        for (const [kind, frames] of [['baseline', baselineFrames], ['variant', variantFrames]]) {
+          await page.evaluate((visible) => {
+            for (const element of document.querySelectorAll('[data-kind]')) element.style.visibility = element.dataset.kind === visible ? 'visible' : 'hidden';
+          }, kind);
+          frames.push(await page.screenshot());
+        }
+      }
+      baseline[design.id] = createHash('sha256').update(Buffer.concat(baselineFrames)).digest('hex');
+      variant[design.id] = createHash('sha256').update(Buffer.concat(variantFrames)).digest('hex');
+    } finally {
+      await page.close();
+    }
+  }
+  return { baseline, variant };
 }
 
 /** Maps design id to the configuration keys that measurably change its render. */
@@ -264,16 +316,24 @@ export async function measureHonouredKeys(browser) {
   const table = Object.fromEntries(loaderRegistry.map((design) => [design.id, new Set(STRUCTURAL)]));
 
   for (const [key, overrides] of Object.entries(PROBES)) {
-    const measured = await fingerprintPage(browser, overrides);
+    const visual = VISUAL_KEYS.has(key);
+    const measured = visual ? await measureVisualKey(browser, overrides) : await fingerprintPage(browser, overrides);
     for (const design of loaderRegistry) {
+      if (visual) {
+        if (measured.baseline[design.id] !== measured.variant[design.id]) table[design.id].add(key);
+        continue;
+      }
       const before = baseline[design.id];
       const after = measured[design.id];
-      const differs = before.render !== after.render || before.attributes !== after.attributes;
-      let honoured;
-      if (TIME_KEYS.includes(key)) honoured = before.animates && !before.scrollDriven && differs;
-      else if (CONTROL_KEYS.includes(key)) honoured = before.animates && differs;
-      else honoured = differs;
-      if (honoured) table[design.id].add(key);
+      if (TIME_KEYS.includes(key)) {
+        const changed = before.render !== after.render || before.attributes !== after.attributes;
+        if (before.animates && !before.scrollDriven && changed) table[design.id].add(key);
+      } else if (CONTROL_KEYS.includes(key)) {
+        const changed = before.render !== after.render || before.attributes !== after.attributes;
+        if (before.animates && changed) table[design.id].add(key);
+      } else if (before.render !== after.render || before.attributes !== after.attributes) {
+        table[design.id].add(key);
+      }
     }
   }
 
@@ -324,7 +384,17 @@ export async function checkHonouredOptions(browser) {
   const committed = await readFile(generatedPath, 'utf8').catch(() => undefined);
   if (committed === undefined) throw new Error('packages/core/src/honoured-options.ts is missing; run npm run catalog:generate');
   const normalize = (text) => text.replace(/\r\n/g, '\n');
-  return { matches: normalize(committed) === normalize(serialize(table)), table };
+  const matches = normalize(committed) === normalize(serialize(table));
+  const drift = [];
+  const names = JSON.parse(committed.match(/honouredKeyNames[^=]*=\s*(\[[^\]]*\])/)?.[1] ?? '[]');
+  const encoded = JSON.parse(committed.match(/honouredOptions[^=]*=\s*(\{[\s\S]*?\});/)?.[1] ?? '{}');
+  for (const [id, keys] of Object.entries(table)) {
+    const previous = names.filter((_, index) => (Number.parseInt(encoded[id], 16) & (2 ** index)) !== 0);
+    const added = keys.filter((key) => !previous.includes(key));
+    const removed = previous.filter((key) => !keys.includes(key));
+    if (added.length || removed.length) drift.push({ id, added, removed });
+  }
+  return { matches, table, drift };
 }
 
 const isCli = process.argv[1]?.replace(/\\/g, '/').endsWith('scripts/honoured-options.mjs');
@@ -335,6 +405,9 @@ if (isCli) {
       const result = await checkHonouredOptions(browser);
       if (!result.matches) {
         console.error('honoured-options.ts does not match what Chromium renders; run npm run catalog:generate');
+        for (const row of result.drift.slice(0, 20)) {
+          console.error(`  ${row.id}: +[${row.added.join(', ')}] -[${row.removed.join(', ')}]`);
+        }
         process.exitCode = 1;
       } else {
         console.log(`honoured options match the render: ${Object.keys(result.table).length} designs`);

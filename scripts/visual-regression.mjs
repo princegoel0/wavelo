@@ -2,12 +2,16 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
+import { validateVisualBaseline } from './visual-baseline.mjs';
 import { loaderRegistry } from '@wavelo/core';
 import { chromium } from 'playwright';
 
 const isUpdate = process.argv.includes('--update-baselines');
 const baselineDir = resolve('tests', 'visual-baselines');
-const baselinePath = resolve(baselineDir, 'catalog-baselines.json');
+const platform = process.platform;
+const baselineName = platform === 'win32' ? 'catalog-baselines.json' : `catalog-baselines.${platform}.json`;
+const baselinePath = resolve(baselineDir, baselineName);
+const candidatePath = resolve('release-audit', `visual-baselines.${platform}.json`);
 const diffDir = resolve('release-audit', 'visual-diffs');
 
 await mkdir(baselineDir, { recursive: true });
@@ -35,25 +39,13 @@ const page = await browser.newPage({
 try {
   await page.goto(`http://127.0.0.1:${address.port}`, { waitUntil: 'load' });
 
-  // Disable content-visibility so all cards instantiate their geometry immediately
+  // Disable content-visibility so all cards instantiate their geometry immediately.
+  // Baselines cover static geometry; the browser suites separately verify motion.
   await page.addStyleTag({
     content: `
       .card { content-visibility: visible !important; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     `
-  });
-
-  // Wake all animations and freeze them deterministically at 250ms
-  await page.evaluate(async () => {
-    window.scrollTo(0, document.body.scrollHeight);
-    await new Promise((r) => requestAnimationFrame(r));
-    window.scrollTo(0, 0);
-    await new Promise((r) => requestAnimationFrame(r));
-    for (const anim of document.getAnimations()) {
-      try {
-        anim.currentTime = 250;
-        anim.pause();
-      } catch (_) {}
-    }
   });
 
   const currentResults = {};
@@ -78,44 +70,32 @@ try {
   }
 
   const elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
+  const serialized = Object.fromEntries(Object.entries(currentResults).map(([id, data]) => [id, {
+    id: data.id,
+    category: data.category,
+    dimension: data.dimension,
+    size: data.size,
+    hash: data.hash
+  }]));
 
   if (isUpdate) {
-    const serialized = {};
-    for (const [id, data] of Object.entries(currentResults)) {
-      serialized[id] = {
-        id: data.id,
-        category: data.category,
-        dimension: data.dimension,
-        size: data.size,
-        hash: data.hash
-      };
-    }
     await writeFile(baselinePath, JSON.stringify(serialized, null, 2), 'utf8');
     console.log(`✔ Successfully updated golden baselines for ${loaderRegistry.length} designs in ${elapsed}s.`);
     console.log(`Saved: ${baselinePath}`);
     process.exit(0);
   }
 
-  // Verification mode
+  // Verification mode never creates or repairs baselines. A missing, corrupt, incomplete,
+  // or metadata-stale baseline is a failed gate; only --update-baselines may write them.
   let baselineData;
   try {
     baselineData = JSON.parse(await readFile(baselinePath, 'utf8'));
-  } catch (err) {
-    console.warn(`No existing baseline found at ${baselinePath}. Creating initial baselines now...`);
-    const serialized = {};
-    for (const [id, data] of Object.entries(currentResults)) {
-      serialized[id] = {
-        id: data.id,
-        category: data.category,
-        dimension: data.dimension,
-        size: data.size,
-        hash: data.hash
-      };
-    }
-    await writeFile(baselinePath, JSON.stringify(serialized, null, 2), 'utf8');
-    console.log(`✔ Generated initial golden baselines for ${loaderRegistry.length} designs in ${elapsed}s.`);
-    process.exit(0);
+  } catch (error) {
+    await mkdir(resolve('release-audit'), { recursive: true });
+    await writeFile(candidatePath, JSON.stringify(serialized, null, 2), 'utf8');
+    throw new Error(`Visual baselines are missing or corrupt: ${baselinePath}. Candidate written to ${candidatePath}; run npm run test:visual:update intentionally.`, { cause: error });
   }
+  validateVisualBaseline(baselineData, loaderRegistry);
 
   const regressions = [];
   for (const loader of loaderRegistry) {
@@ -138,6 +118,8 @@ try {
   }
 
   if (regressions.length > 0) {
+    await mkdir(resolve('release-audit'), { recursive: true });
+    await writeFile(candidatePath, JSON.stringify(serialized, null, 2), 'utf8');
     console.error(`\n❌ Visual regression detected across ${regressions.length} design(s):`);
     for (const reg of regressions) {
       console.error(`  - ${reg.id}: expected hash ${reg.expectedHash?.slice(0, 10)}... got ${reg.actualHash?.slice(0, 10)}... (diff saved to release-audit/visual-diffs/${reg.id}-regression.png)`);

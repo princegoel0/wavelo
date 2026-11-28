@@ -513,7 +513,7 @@ A thorough UX, visual, and kinesthetic audit across the active catalog identifie
 | `snake` | 5-segment perimeter chase — excellent. | The head's two-dot "eyes" are tiny. Make them **flash/blink** using a micro-pulse animation so the snake reads as alive even at small sizes. | 🟢 |
 | `clock-spinner` | Dial face + two hands — good. | The four hour-markers are just gradient dots. Replace them with **actual tick marks** (short radial lines via `linear-gradient` at four corners) for authentic clock geometry. | 🟡 |
 | `monochrome` | Half-opaque conic gradient — too simple. | Transform into a **fluid mercury drop** — the dark half sweeps faster through the bottom half and slows at the top, simulating viscous fluid inertia. | 🟡 |
-| `radar` | ✅ Range rings, HUD crosshairs, a rotating phosphor-afterglow sweep and three staggered pings. | Resolved in v1.0.0; the swept trail fades through layered conic stops and each ping decays independently. | 🟢 |
+| `radar` | ✅ Range rings, HUD crosshairs, a rotating phosphor-afterglow sweep and three staggered pings. | Resolved in v0.8.0; the swept trail fades through layered conic stops and each ping decays independently. | 🟢 |
 | `spiral` | Multi-arc conic — static. | The "spiral" should actually **tighten and loosen** — animate the conic stops so the arcs converge inward then expand outward, creating a breathing vortex. | 🟡 |
 | `svg-star` | Rotating star shape. | Add a **scale pulse** synced to the rotation so the star pulses large at 4 cardinal points and small at 45° — like a twinkling star with radial symmetry. | 🟡 |
 
@@ -527,9 +527,9 @@ A thorough UX, visual, and kinesthetic audit across the active catalog identifie
 | `pulsing-dots` | Scale pulse in place. | Add **color depth** — each dot warms from `color` at its smallest to `secondaryColor` at its largest, making the pulse feel like a heartbeat rather than just scaling. | 🟢 |
 | `fading-dots` | Opacity wave. | Combine opacity fade with a **micro-scale reduction** — dots should shrink by 15% as they fade, like particles dissolving rather than just dimming. | 🟢 |
 | `dot-wave` | 5 circular dots undulating — good. | Add **depth shading** — the dot at the crest of the sine wave (at peak height) lightens to `secondaryColor`, the dot at the trough darkens. Creates an illusion of a physical wave catching light. | 🟡 |
-| `dot-matrix` | ✅ Nine nodes with centre-origin node pulses and expanding fading ripple rings. | Resolved in v1.0.0; centre, edge and corner phases propagate outward. | 🟢 |
+| `dot-matrix` | ✅ Nine nodes with centre-origin node pulses and expanding fading ripple rings. | Resolved in v0.8.0; centre, edge and corner phases propagate outward. | 🟢 |
 | `grid-pulse` | Similar to dot-matrix. | Differentiate: make this a **scanning line** — a bright horizontal row sweeps from top to bottom through the matrix (like a progress scanner). Makes it distinct from dot-matrix. | 🟡 |
-| `alternating-dots` | ✅ Odd/even groups translate apart and together horizontally in counter-phase. | Resolved in v1.0.0; measured inter-group separation grows and contracts. | 🟢 |
+| `alternating-dots` | ✅ Odd/even groups translate apart and together horizontally in counter-phase. | Resolved in v0.8.0; measured inter-group separation grows and contracts. | 🟢 |
 | `expanding-dot` | Single dot expanding. | Add **concentric ring echoes** — as the dot expands, it leaves a fading ring at each pulse peak, like sonar echoes. Currently just a single scale animation. | 🟡 |
 | `ripple-dot` | ✅ Already good. | Ensure the ring echoes **stagger** rather than all emanating simultaneously — sequential launch creates a more naturalistic water-drop feel. | 🟢 |
 | `staggered-dots` | ✅ Good phase stagger. | Add a **color cascade** — each dot progressively shifts hue across the group (`color-mix` interpolation) so the wave isn't just kinetic but chromatic. | 🟢 |
@@ -538,7 +538,7 @@ A thorough UX, visual, and kinesthetic audit across the active catalog identifie
 | `constellation` | Star patterns + lines — excellent. | The connecting lines should **animate sequentially** — drawing themselves link by link rather than appearing all at once, like a starmap being traced. | 🟡 |
 | `bubble-rise` | 8 buoyant bubbles — great. | Bubbles should **accelerate toward the top** (realistic buoyancy physics: slower at the bottom, faster at the surface). Currently they use linear timing. | 🟡 |
 | `fireflies` | 10 bioluminescent motes. | Add **pulse synchronization events** — occasionally (every 3s) 3-4 fireflies should flare simultaneously before diverging, like real Photinus pyralis synchronous flashing. | 🟢 |
-| `solar-system` | ✅ Radiant Sun, five planets and a perspectival orbital plane animated around a 60° tilt. | Resolved in v1.0.0; the five periods increase monotonically outward. | 🟢 |
+| `solar-system` | ✅ Radiant Sun, five planets and a perspectival orbital plane animated around a 60° tilt. | Resolved in v0.8.0; the five periods increase monotonically outward. | 🟢 |
 | `rotating-dots` | 5 dots orbiting in formation. | Add **size depth perspective** — dots at the bottom of the orbit (notionally "closer") are larger; dots at the top are smaller. Creates illusion of a circular 3D orbit. | 🟡 |
 
 ---
@@ -553,7 +553,7 @@ A thorough UX, visual, and kinesthetic audit across the active catalog identifie
 | `growing-bars` | Sequential bar growth. | Add a **spring overshoot** on the max-height arrival — the bar overshoots 15% then snaps back. One `cubic-bezier(0.34, 1.56, 0.64, 1)` timing on scaleY achieves this. | 🟢 |
 | `alternating-bars` | Every-other bar counter-phase. | Make bars **cross the center line** — instead of `scaleY(0.2)` at minimum, they compress and immediately flip to grow from the opposite side. Like an audio peak-flip visualization. | 🟡 |
 | `piano-keys` | Keys pressing down. | Add **individual key release spring** — after each key presses (scaleY shrinks), it bounces back with a slight overshoot before settling. Real piano keys do this. | 🟡 |
-| `fire-rise` | ✅ Five flames rise, stretch and burn out from deep-orange bases through yellow to white tips. | Resolved in v1.0.0; the gradient and bottom transform origin match the named behavior. | 🟢 |
+| `fire-rise` | ✅ Five flames rise, stretch and burn out from deep-orange bases through yellow to white tips. | Resolved in v0.8.0; the gradient and bottom transform origin match the named behavior. | 🟢 |
 | `heartbeat` | Clinical ECG waveform — excellent. | Add a **scanning cursor line** — a faint vertical line sweeps left-to-right across the monitor width in sync with the waveform, like a real oscilloscope CRT beam. | 🟡 |
 | `breathing` | Slow scale oscillation. | The breathing should follow the **human respiratory curve**: rapid sharp inhalation, long plateau hold, controlled slow exhalation. Currently uniform sinusoidal which feels robotic. | 🟡 |
 | `moving-stripe` | Diagonal stripe translation. | Add **depth chevron** — alternate strips in slightly different shades (alternating `color` / `color-mix(color 80%, white)`) for a 3D depth-banding optical illusion. | 🟢 |
@@ -579,11 +579,11 @@ A thorough UX, visual, and kinesthetic audit across the active catalog identifie
 | `concentric-pulse` | Pulsing rings. | The rings should pulse **in sequence inward** (outermost pulses first, then the inner rings cascade inward one by one), like a radar ping propagating inward. | 🟡 |
 | `trip-orbit` | 3 arc spinners on one ring. | Give each arc a **unique color** (`color`, `secondaryColor`, and an auto-derived third via `hue-rotate(120deg)`) — three-arc RGB triad is visually stunning. | 🟡 |
 | `liquid-blob` | Organic squircle morphing. | Add a **surface tension ripple** — when the blob transitions between two corner-radius states, a tiny circular ripple pulse (`:before` pseudo) emanates from the morph pivot point. | 🟢 |
-| `sand-timer` | ✅ Glass chambers drain and fill around a visible 2px particle stream. | Resolved in v1.0.0; the stream animates with scaleY while the timer retains its 180° turnover. | 🟢 |
+| `sand-timer` | ✅ Glass chambers drain and fill around a visible 2px particle stream. | Resolved in v0.8.0; the stream animates with scaleY while the timer retains its 180° turnover. | 🟢 |
 | `eye-blink` | Almond eye with iris and lid. | Add **micro-saccade** — the iris should drift slightly left/right (small `translateX` motion) between blinks, like an eye glancing around rather than staring straight ahead. | 🟡 |
 | `metronome` | Swinging arm. | Add a **tick sound visualization** — at the extreme left and right swing positions, a brief bright flash (opacity spike on the arm) to represent the audible "tick" of a real metronome. | 🟢 |
 | `spiral` | Multi-band conic gradient. | The arms should **tighten inward** over time (like a contracting galaxy) before snapping back out — periodic tighten/release cycle rather than continuous uniform spin. | 🟡 |
-| `radar` | ✅ Concentric range rings, HUD crosshairs, phosphor persistence and staggered ping blips. | Resolved in v1.0.0; browser regressions assert the sweep, ping decay and layered geometry. | 🟢 |
+| `radar` | ✅ Concentric range rings, HUD crosshairs, phosphor persistence and staggered ping blips. | Resolved in v0.8.0; browser regressions assert the sweep, ping decay and layered geometry. | 🟢 |
 | `particle-orbit` | Small dots on orbital paths. | Give particles **size variation by orbital position** — particles appear larger at orbital perigee (closest approach to the center) and smaller at apogee, like Keplerian objects. | 🟡 |
 
 ---
@@ -633,8 +633,8 @@ A thorough UX, visual, and kinesthetic audit across the active catalog identifie
 | `thinking-glow` | Breathing orb with halo. | Add a **second pulsing halo ring** that breathes at a lower, slower frequency — the two desynchronized breathing rings create a meditative, alive quality. | 🟡 |
 | `stream-cursor` | Blinking block cursor. | Add **insertion-point flicker** — the cursor doesn't uniformly blink but occasionally flickers (shorter dark intervals) like a real terminal cursor in a live environment. | 🟢 |
 | `token-stream` | Left-to-right dash flow. | Add **variable dash velocity** — dashes should accelerate and decelerate in bursts to match real LLM token generation patterns (tokens arrive in irregular rhythm, not uniform flow). | 🟡 |
-| `ai-shimmer` | ✅ A rounded response card with three text lines shimmering in sequence. | Resolved in v1.0.0; ordered delays simulate line-by-line token arrival. | 🟢 |
-| `neural-grid` | ✅ Nine nodes carry directional waves through twelve briefly illuminated synapses. | Resolved in v1.0.0; horizontal and vertical links draw and fade on staggered phases. | 🟢 |
+| `ai-shimmer` | ✅ A rounded response card with three text lines shimmering in sequence. | Resolved in v0.8.0; ordered delays simulate line-by-line token arrival. | 🟢 |
+| `neural-grid` | ✅ Nine nodes carry directional waves through twelve briefly illuminated synapses. | Resolved in v0.8.0; horizontal and vertical links draw and fade on staggered phases. | 🟢 |
 
 ---
 
@@ -642,7 +642,7 @@ A thorough UX, visual, and kinesthetic audit across the active catalog identifie
 
 To establish Wavelo as the most innovative, visually captivating, and popular loading library in the open-source ecosystem, Wavelo introduces a dedicated suite of **Zero-Runtime-Dependency Pure-CSS 3D Loaders**. 
 
-While other animation libraries require massive 500KB–2MB WebGL engines (Three.js, Babylon, Spline) that introduce canvas mounting latency, memory leaks, and mobile GPU battery drain, Wavelo harnesses the unexploited power of the **GPU Compositor with Pure CSS 3D transforms** (`transform-style: preserve-3d; perspective; rotate3d(); translateZ()`). This yields buttery 60/120fps motion with zero layout shifts, native dark/light theme adaptation, and tiny sub-2.5KB bundle sizes.
+While other animation libraries require massive 500KB–2MB WebGL engines (Three.js, Babylon, Spline) that introduce canvas mounting latency, memory leaks, and mobile GPU battery drain, Wavelo harnesses the unexploited power of the **GPU Compositor with Pure CSS 3D transforms** (`transform-style: preserve-3d; perspective; rotate3d(); translateZ()`). The implementation targets smooth display-refresh-rate motion without guaranteeing a frame rate, minimizes layout work, supports native dark/light themes, and publishes the measured bundle costs in `docs/BUNDLE_SIZE.md`.
 
 The 3D portfolio is structured across three deliberate tiers:
 - **Tier 1 — Viral Flagships (Phase 4B/4C):** Highly original, shareable designs designed to capture developer mindshare on Twitter/X, GitHub trending, and Product Hunt.
@@ -650,7 +650,7 @@ The 3D portfolio is structured across three deliberate tiers:
 - **Tier 3 — Experimental Innovations (Phase 4E):** Unprecedented CSS-only physical and scientific simulations pushing the frontier of what web standards can animate without canvas.
 
 > All designs: Pure CSS 3D (`transform-style: preserve-3d`, `perspective`, `rotate3d`, `translateZ`)  
-> **Zero runtime dependencies** · **< 2.5 KB gzipped** · **0 layout recalculations**
+> **Zero runtime dependencies** · **Measured bundle budgets** · **Documented layout exceptions**
 
 ---
 
@@ -994,7 +994,7 @@ All 3D designs developed for Wavelo must adhere to four strict non-negotiable ar
 
 1. **Zero Runtime Dependencies:** No Three.js, Babylon.js, Spline, or heavy WebGL canvas runtimes. All 3D scenes must execute strictly via standards-based CSS 3D transforms (`preserve-3d`, `perspective`, `rotate3d`, `translateZ`) and SVG spatial projections.
 2. **Compositor-Only Execution (0 Layout Recalculations):** Every 3D transform must run exclusively on the GPU compositor thread using `transform` and `opacity`. Animated properties must never trigger DOM reflows or style recalculations (verified by `npm run audit:layout`).
-3. **Modular Bundle Budget (<2.5 KB Gzipped):** Individual 3D loader slices must remain lightweight, compact, and fully tree-shakable. Importing a single 3D loader must never bloat consumer application bundles.
+3. **Measured Modular Bundle Budget:** Individual loader imports must stay compact and tree-shakable. The current enforced ceilings are 12,800 B gzipped for the sampled build-time loader and 17,920 B for the busiest kind; the full runtime renderer is capped at 67,584 B (68,096 B for Angular). These numbers come from `npm run measure`, not a per-design estimate.
 4. **Accessible Graceful Degradation:** When `prefers-reduced-motion: reduce` is detected, 3D rotations must freeze at an aesthetically pleasing isometric angle or decelerate smoothly to an ultra-slow drift (0.05Hz) to prevent vestibular discomfort.
 
 ## 5.12 Catalog Registry
@@ -1540,10 +1540,13 @@ Documentation must never drift from the underlying codebase. The following autom
    - Enforces exact matches across code and docs for catalog counts (188 active designs, 308 named presets, 120 pattern presets), token counts (23 custom properties), configuration keys (28 keys), and measured bundle sizes. Any drift fails the build.
 2. **Accessibility & Gallery Verification (`npm run docs:verify`):**
    - Validates that all 188 preview cards render without markup errors and asserts zero accessibility violations using `axe-core`.
-3. **Automated Continuous Deployment (`.github/workflows/pages.yml`):**
-   - Automatically builds `apps/docs` into `apps/docs/dist/index.html` and deploys to GitHub Pages on every merge to `main`.
-4. **Atomic Release Synchronization (`.github/workflows/release.yml`):**
-   - Releases are triggered on `main` when `RELEASE_ENABLED` is true. The release pipeline packages updated READMEs into publishable tarballs and deploys documentation simultaneously, ensuring that npm package pages and live web docs update atomically with every new version.
+3. **Release-Gated Continuous Deployment (`.github/workflows/pages.yml`):**
+   - Builds `apps/docs` into `apps/docs/dist/index.html`. A push to `main` never deploys it.
+   - A release-triggered deployment requires the release workflow's `Registry postflight` job to succeed and checks out that run's released head SHA. Manual dispatch is the only other deployment path.
+4. **Verified Atomic Package Family Release (`.github/workflows/release.yml`):**
+   - Releases run on `main` only when `RELEASE_ENABLED` is exactly `true` and the `npm` environment is approved.
+   - GitHub OIDC trusted publishing publishes the canonical package family without a stored registry token. A checksum manifest identifies the exact tarballs and commit.
+   - Stable versions move `latest`; prereleases move `next`. Registry postflight verifies exact versions, tarball integrity, internal dependency pins, provenance and dist-tags before documentation deployment is eligible.
 
 ---
 
@@ -1617,8 +1620,8 @@ Initial proposed targets:
 These are initial targets, not guaranteed measurements.
 
 > **How they turned out.** The budgets `scripts/bundle.mjs` enforces today are 12,800 B for a
-> single design chosen at build time (measured 12,310 B gzipped), 17,920 B for the busiest
-> kind, and 67,584 B for the runtime renderer (measured 61,871 B; Angular's ceiling is
+> single design chosen at build time (measured 12,401 B gzipped), 17,920 B for the busiest
+> kind, and 67,584 B for the runtime renderer (measured 62,049 B; Angular's ceiling is
 > 68,096 B). The 5 KB loader target is met at the small end of the catalog
 > and missed by designs that share a crowded render kind, because a design imports its whole
 > kind's rules; the 10 KB core target is missed by design — a runtime-selected renderer has to
@@ -1652,7 +1655,7 @@ Performance must be evaluated against the intended use case rather than making u
 Animations must prioritize compositor-only properties (`transform`, `opacity`). Box-model mutations (`height`, `width`, `top`, `left`, `margin`, `padding`) trigger synchronous layout recalculations and are strictly disallowed unless mathematically and visually essential.
 
 - **Automated Gate:** `npm run audit:layout` renders 150 instances of every loader in Chromium across two seconds, reads the browser's own layout counter, and fails on any design that costs a layout without a recorded reason.
-- **Accounted Exemptions:** Any layout recalculation must be justified and recorded in `docs/PERFORMANCE.md` (currently `progress-scroll` and `multi-wave`).
+- **Accounted Exemptions:** Any layout recalculation must be justified and recorded in `docs/PERFORMANCE.md` (currently `progress-scroll`).
 
 ---
 
@@ -1867,13 +1870,11 @@ Follow semantic versioning.
 
 Use prereleases for integration testing.
 
-Until `1.0.0` the whole surface is still being found, so a minor version (`0.x`) may
-change configuration keys, option meanings or entry points, and each such change is
-recorded in `CHANGELOG.md` under a `Breaking` line and in the migration guide. What
-`0.x` never does is leave a caller guessing: an option that stops applying is
-removed and reported, never silently ignored. From `1.0.0` the rules above apply in
-full, and the measured option table plus the browser suites are what make a
-"compatible" claim checkable.
+From `1.0.0`, semantic versioning applies in full: backward-compatible fixes ship as
+patches, backward-compatible functionality as minors, and public API breaks as majors.
+Every public change is recorded in `CHANGELOG.md`; a breaking change is marked and has a
+migration path. The measured option table and browser suites make compatibility claims
+checkable rather than aspirational.
 
 Each package must have an accurate version, dependency declaration, changelog and compatibility statement.
 
@@ -1883,14 +1884,14 @@ Automated publishing must occur only through an authorized release workflow.
 
 Requirements:
 
-- Protected credentials.
-- Validated package metadata.
-- Passing quality gates.
-- Release notes.
-- Version tags.
-- Correct package access settings.
-- Verification of published artifacts.
-- A documented rollback or deprecation procedure.
+- Protected publishing identity: GitHub OIDC trusted publishing, with no long-lived npm token.
+- Canonical package list and SHA-256/SHA-512 checksum manifest for immutable tarballs.
+- Validated package metadata and exact internal dependency pins.
+- Passing quality, security, browser, documentation, packed-package and example gates.
+- Automatic npm provenance, verified against the released commit during registry postflight.
+- Stable `latest` and prerelease `next` dist-tags verified after publication.
+- Release notes and version tags created from the verified source commit.
+- A documented checksum-aware recovery and deprecation procedure.
 
 Unreviewed pull requests must not publish packages automatically.
 
@@ -2160,9 +2161,9 @@ A release is complete only when all mandatory release gates pass.
 
 ---
 
-# 20. Version 1.0.0 Acceptance Criteria
+# 20. Version 0.8.0 Acceptance Criteria
 
-The stable release must satisfy all mandatory criteria:
+This release must satisfy all mandatory criteria:
 
 - At least 60 distinct animation designs (Current tree: 188 active designs).
 - At least 100 total named presets and loading patterns (Current tree: 308 named presets).
@@ -2196,13 +2197,13 @@ The product succeeds when developers can solve common loading problems quickly, 
 
 **The defining principle is simple: maximum useful variety, minimum developer friction.**
 
-**End of PRD — Wavelo Version 1.0.0**
+**End of PRD — Wavelo Version 0.8.0**
 
 ---
 
 # 22. Implementation Clarifications
 
-The following clarifications are part of the v1 specification and resolve
+The following clarifications are part of the 0.8.0 specification and resolve
 implementation ambiguities discovered during technical review:
 
 - The framework-independent core exposes a serializable rendering contract. DOM
@@ -2235,7 +2236,7 @@ implementation ambiguities discovered during technical review:
 # 10. Versioned Release Plan
 
 The ordering rule: anything that touches the public API surface ships before
-`1.0.0`; catalog volume is additive and may continue after it.
+`0.8.0`; catalog volume is additive and may continue after it.
 
 ## 0.6.0 — API parity and the adoption surface
 
@@ -2252,10 +2253,11 @@ The ordering rule: anything that touches the public API surface ships before
 - Additive catalog growth: further determinate and scroll-driven designs and a
   `brand-loader` variant family.
 
-## 1.0.0 — the freeze
+## 0.8.0 — the freeze
 
-- The public surface is declared complete and the breaking-change policy
-  applies in full.
+- The public surface is declared complete, with its alias/preset freeze and
+  deprecation policy applied from 0.8.0; full semantic-versioning guarantees
+  begin at 1.0.0.
 - The component families (charts, modals, buttons) arrive afterwards as new
   packages under the family-first naming rule, without restructuring the
   existing seven.

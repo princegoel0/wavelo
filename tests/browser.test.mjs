@@ -443,7 +443,7 @@ test('a design keeps its own fill, display and duration when another kind shares
   await setContentPage(hosts, '');
   const measured = await page.evaluate(() => {
     const types = ['sand-timer', 'ring', 'three-dots', 'constellation', 'metronome', 'progress-bar'];
-    types.forEach((type, index) => window.Wavelo.mountLoader(document.getElementById(`host-${index}`), { type }));
+    types.forEach((type, index) => { window.Wavelo.mountLoader(document.getElementById(`host-${index}`), { type }); });
     const pick = (type) => {
       const element = [...document.querySelectorAll('.wavelo')].find((node) => node.classList.contains(`wavelo--${type}`));
       const style = getComputedStyle(element);
@@ -1354,13 +1354,13 @@ test('documentation gallery renders and has no axe violations', async () => {
       if (message.type() === 'error') consoleErrors.push(message.text());
     });
     galleryPage.on('pageerror', (error) => pageErrors.push(error.message));
+    await galleryPage.emulateMedia({ reducedMotion: 'reduce' });
     await galleryPage.goto(`http://127.0.0.1:${address.port}`);
     assert.equal(await galleryPage.locator('.card').count(), loaderRegistry.length);
     // The playground stages a live clone of the selected design, so the page holds one
     // loader more than the catalog has cards.
     assert.equal(await galleryPage.locator('.card .wavelo').count(), loaderRegistry.length);
     assert.equal(await galleryPage.locator('.wavelo').count(), loaderRegistry.length + 1);
-    await galleryPage.emulateMedia({ reducedMotion: 'reduce' });
     const reducedDuration = await galleryPage.locator('.card .wavelo').first().evaluate((element) => getComputedStyle(element).animationDuration);
     assert.ok(Number.parseFloat(reducedDuration) <= 0.000001, `unexpected reduced-motion duration: ${reducedDuration}`);
     await galleryPage.emulateMedia({ reducedMotion: 'no-preference' });
@@ -1450,9 +1450,10 @@ test('a bad attribute value keeps the last good loader on screen', async () => {
   });
   assert.match(first, /wavelo--ring/, 'the element must render before the bad value arrives');
 
-  const after = await scoped.evaluate(() => {
+  const after = await scoped.evaluate(async () => {
     const element = document.getElementById('el');
     element.setAttribute('size', 'giant');
+    await Promise.resolve();
     return {
       rendered: Boolean(element.querySelector('.wavelo')),
       className: element.querySelector('.wavelo')?.className ?? null,
@@ -1467,9 +1468,10 @@ test('a bad attribute value keeps the last good loader on screen', async () => {
   assert.match(consoleErrors[0], /Invalid dimension/);
 
   // And it recovers: a corrected value replaces the diagnostic.
-  const recovered = await scoped.evaluate(() => {
+  const recovered = await scoped.evaluate(async () => {
     const element = document.getElementById('el');
     element.setAttribute('size', '48');
+    await Promise.resolve();
     return { style: element.querySelector('.wavelo').getAttribute('style'), error: element.getAttribute('data-wavelo-error') };
   });
   assert.match(recovered.style, /--wavelo-size:48px/);
@@ -1631,7 +1633,7 @@ test('a loader that is not loading adds nothing to the document', async () => {
 
 test('the custom element reads loading, count and inline from attributes', async () => {
   await setContentPage('<wavelo-loader id="line" type="skeleton-line" count="4" inline></wavelo-loader>');
-  const read = await page.evaluate(() => {
+  const read = await page.evaluate(async () => {
     window.Wavelo.defineWaveloElements();
     const element = document.getElementById('line');
     const tracks = () => element.querySelectorAll('.wavelo__part').length;
@@ -1641,8 +1643,10 @@ test('the custom element reads loading, count and inline from attributes', async
       display: getComputedStyle(element.querySelector('.wavelo')).display
     };
     element.setAttribute('loading', 'false');
+    await new Promise((resolve) => queueMicrotask(resolve));
     const hidden = { tracks: tracks(), html: element.innerHTML, emptySlices: document.querySelectorAll('style[data-wavelo-style="811c9dc5"]').length };
     element.removeAttribute('loading');
+    await new Promise((resolve) => queueMicrotask(resolve));
     return { shown, hidden, restored: tracks() };
   });
   assert.equal(read.shown.tracks, 4, 'the count attribute must set the track count');
@@ -1677,7 +1681,7 @@ test('a configured size is kept, and the new tokens reach the rules that read th
         ease: style.animationTimingFunction,
         z: style.zIndex,
         color: style.color,
-        paint: style.backgroundImage + '|' + style.backgroundColor,
+        paint: `${style.backgroundImage}|${style.backgroundColor}`,
         fill: part ? Math.round(part.getBoundingClientRect().width) : null
       };
     };
@@ -1701,7 +1705,7 @@ const nextFrame = () => page.evaluate(() => new Promise((resolveFrame) => reques
 test('progress-view fills as its own element travels through the viewport', async () => {
   const bar = renderLoader({ type: 'progress-view', label: 'Section progress' }).html;
   await setContentPage(
-    '<div style="height:300vh"></div>' + `<section style="height:120vh">${bar}</section>` + '<div style="height:300vh"></div>'
+    `<div style="height:300vh"></div><section style="height:120vh">${bar}</section><div style="height:300vh"></div>`
   );
   const read = () =>
     page.evaluate(() => {
@@ -2041,7 +2045,6 @@ test('specialized skeletons and micro-interactions render distinct geometry and 
     const shakeLoadingColor = getComputedStyle(document.querySelector('#shake-loading .wavelo')).backgroundColor;
     const shakeErrorColor = getComputedStyle(document.querySelector('#shake-error .wavelo')).backgroundColor;
 
-    const buttonLoadingParts = document.querySelector('#button-loading .wavelo__part');
     const buttonSuccessParts = document.querySelector('#button-success .wavelo__part');
     const buttonSuccessDisplay = getComputedStyle(buttonSuccessParts).display;
 

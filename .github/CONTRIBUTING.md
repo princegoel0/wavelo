@@ -44,12 +44,15 @@ Three rules follow from that layout:
 
 | When | Run |
 | --- | --- |
-| always | `npm run check` — build, typecheck, the unit and adapter tests, `verify:angular`, `verify:react`, `verify:examples`, catalog drift, package metadata, docs sync, bundle budgets |
+| always | `npm run check` — build, typecheck, unit and adapter tests, framework and example verification, catalog drift, package metadata, docs sync and bundle budgets; `npm run lint` and `npm run audit:dependencies` |
 | a public option or entry point | `npm run verify:examples` — the five projects are compiled against the built packages, so a surface change that breaks how an app uses it fails here |
 | the renderer or any CSS | `npm run test:browser` (Chromium: computed styles, slice injection and isolation, axe) |
-| a keyframe or a transform | `npm run audit:layout` — a design that costs layout per frame needs its reason recorded in `scripts/layout-cost.mjs` |
-| a design's geometry | `npm run docs:build && npm run test:visual`; `test:visual:update` rewrites `tests/visual-baselines/catalog-baselines.json`, so review that diff |
-| package metadata, exports, build scripts | `npm run pack:verify` — installs the tarballs into a clean project and renders from them. It reaches the registry, so it is a release gate rather than a fast loop |
+| a keyframe or a transform | `npm run audit:layout` — a design that costs layout per frame needs its reason recorded in `scripts/layout-cost.mjs`; `npm run audit:runtime` profiles the runtime contract |
+| a design's geometry | `npm run docs:build && npm run test:visual`; `test:visual:update` rewrites the current platform's `tests/visual-baselines/catalog-baselines*.json`, so review that diff |
+| documentation | `npm run docs:build && npm run docs:verify` — the generated gallery must be complete and stamped from the root package version |
+| validation or escaping | `npm run test:adversarial` |
+| package metadata, exports or build scripts | `npm run pack:verify` — installs the tarballs into a clean project and renders from them |
+| an example's dependencies or build | `npm run verify:examples:build` — installs packed local tarballs and runs each real production build |
 | Firefox or Safari behaviour | `npm run test:browser:firefox`, `npm run test:browser:webkit` |
 
 A guard that has never failed is not evidence. When you add one, break it on purpose once
@@ -68,9 +71,9 @@ say why in the layout audit.
 - TypeScript strict, `type: module`, no runtime dependency in `@wavelo/core` — a guard
   refuses one.
 - Comments explain a constraint or a workaround, not what the next line does.
-- A public change gets a `CHANGELOG.md` line; a breaking one also gets
-  [docs/MIGRATION.md](../docs/MIGRATION.md) and a `Breaking` line, because `0.x` minors
-  may move the surface.
+- A public change gets a `CHANGELOG.md` line under `[Unreleased]`; a breaking one also
+  gets [docs/MIGRATION.md](../docs/MIGRATION.md) and a `Breaking:` line under the 1.0
+  compatibility policy.
 - Commit subjects are imperative and say what changed and why, in one clause.
 
 ## Questions

@@ -2,8 +2,8 @@ examples/
   README.md                    what each project demonstrates and how to run it
   react-vite/                  Vite + React 19 SPA
   next-app-router/             Next.js App Router: server shell, client island
-  nuxt/                        Nuxt 3 with the sheet in global CSS
-  sveltekit/                   SvelteKit with runes
+  nuxt/                        Nuxt 4 with the sheet in global CSS
+  sveltekit/                   SvelteKit 3 with runes
   angular-standalone/          Angular 22 standalone component, AOT
 
 Each project is its own npm package on purpose: no workspace linking, no shared
@@ -26,7 +26,7 @@ built packages — it compiles the Svelte and Vue sources, type checks the React
 Angular ones, and refuses any `@wavelo/*` import the shipped declarations do not
 export. Run it after changing the library surface; an example that no longer
 compiles is a bug in the library or in the example, never a documentation detail.
-`npm run verify:examples:build` additionally packs the local 1.0.0 tarballs, installs
+`npm run verify:examples:build` additionally packs the local 0.8.0 tarballs, installs
 each project in a temporary directory, and runs its real production build.
 
 ## The four patterns the examples cover

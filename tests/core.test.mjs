@@ -533,6 +533,12 @@ test('pattern presets render the design they name', () => {
   }
 });
 
+test('preset freeze snapshot keeps every public id mapped to its 1.0 design', async () => {
+  const expected = JSON.parse(await readFile(new URL('./fixtures/preset-freeze.json', import.meta.url), 'utf8'));
+  const actual = Object.fromEntries(presetRegistry.map((preset) => [preset.id, preset.type]));
+  assert.deepEqual(actual, expected);
+  assert.ok(presetRegistry.every(Object.isFrozen));
+});
 test('constellation supports astronomical patterns via preset or data attribute', () => {
   const defaultConst = renderLoader({ type: 'constellation', label: 'Loading' });
   assert.match(defaultConst.html, /data-wavelo-constellation="ursa-major"/);

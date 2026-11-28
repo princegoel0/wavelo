@@ -1,4 +1,4 @@
-import { computed, defineComponent, h, inject, provide, useAttrs, watchEffect, type ComponentOptionsMixin, type DefineComponent, type InjectionKey, type PropType } from 'vue';
+import { computed, defineComponent, h, inject, provide, watchEffect, type ComponentOptionsMixin, type DefineComponent, type InjectionKey, type PropType } from 'vue';
 import { ensureStyles, loaderConfigKeys, mergeWaveloConfig, renderLoader } from '@wavelo/core';
 import type { LoaderConfig, RenderResult, WaveloDefaults } from '@wavelo/core';
 
@@ -48,8 +48,7 @@ function defineLoader(name: string, bound: LoaderConfig): WaveloComponent {
     name,
     props,
     inheritAttrs: false,
-    setup(source) {
-      const attrs = useAttrs();
+    setup(source, { attrs }) {
       const defaults = inject(waveloDefaultsKey, null);
       const result = computed(() => {
         const dataAttributes: Record<string, string> = {};

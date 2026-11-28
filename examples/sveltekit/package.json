@@ -3,6 +3,10 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "imports": {
+    "#lib": "./src/lib/index.js",
+    "#lib/*": "./src/lib/*"
+  },
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
@@ -10,16 +14,16 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
-    "@wavelo/core": "1.0.0",
-    "@wavelo/svelte": "1.0.0"
+    "@wavelo/core": "0.8.0",
+    "@wavelo/svelte": "0.8.0"
   },
   "devDependencies": {
-    "@sveltejs/adapter-auto": "^4.0.0",
-    "@sveltejs/kit": "^2.16.0",
-    "@sveltejs/vite-plugin-svelte": "^5.0.0",
-    "svelte": "^5.0.0",
+    "@sveltejs/adapter-auto": "^9.0.0",
+    "@sveltejs/kit": "^3.0.0",
+    "@sveltejs/vite-plugin-svelte": "^7.0.0",
+    "svelte": "^5.57.1",
     "svelte-check": "^4.1.0",
-    "typescript": "^5.7.0",
-    "vite": "^6.0.0"
+    "typescript": "^6.0.0",
+    "vite": "^8.0.12"
   }
 }

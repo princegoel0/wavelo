@@ -1,13 +1,18 @@
 import { buildSync } from 'esbuild';
 // The documentation generator runs in Node; the library's TS config stays DOM-only.
-declare const process: { cwd(): string };
+declare const process: {
+  cwd(): string;
+  getBuiltinModule(id: 'node:fs'): { readFileSync(path: string, encoding: 'utf8'): string };
+};
 import { brandVariantDefaults, loaderRegistry, renderLoader } from '@wavelo/core';
 import { allStyles } from '@wavelo/core/css';
 import { stylesheetMarkup } from '@wavelo/core/styles';
 
 const brandPreviewScript = buildSync({ stdin: { contents: "import { renderLoader } from '@wavelo/core'; window.waveloBrand = renderLoader;", resolveDir: process.cwd() }, bundle: true, format: 'iife', minify: true, write: false }).outputFiles[0].text;
 
-const version = '1.0.0';
+// Workspace builds run from apps/docs; the root manifest is the release version source.
+const { readFileSync } = process.getBuiltinModule('node:fs');
+const { version } = JSON.parse(readFileSync(`${process.cwd()}/../../package.json`, 'utf8'));
 
 const totalCount = loaderRegistry.length;
 const categoryCounts = loaderRegistry.reduce((acc, l) => {
