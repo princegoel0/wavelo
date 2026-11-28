@@ -3,505 +3,505 @@
     "id": "brand-loader",
     "category": "application",
     "dimension": "2d",
-    "size": 13263,
-    "hash": "e0ee9e3f174ed83b7f55d3d697f7bebfe26417e1a7303ed7d8cf840076d82daa"
+    "size": 12725,
+    "hash": "f3d954345408357f2b48b61fdc5d2e26a694a707f8ca089c078b0131ab4a2d83"
   },
   "brand-orbit": {
     "id": "brand-orbit",
     "category": "application",
     "dimension": "2d",
-    "size": 16274,
-    "hash": "7757266e212fd2d25540b2f3c24d61825bcf959ff79c35c06b7686eefd6543eb"
+    "size": 16659,
+    "hash": "3953a6f4b51964f7abb19289e630cbf85435e39aeb184666fa6e5cc2251284df"
   },
   "brand-scan": {
     "id": "brand-scan",
     "category": "application",
     "dimension": "2d",
-    "size": 14393,
-    "hash": "a5127b0c4614cac57f8dddd10e17fa804b1f9bdc03f5d15f62a3475bac1b6bfd"
+    "size": 15148,
+    "hash": "490fa56cca5ede0202db7b281dfc450f7107451878552285d2f15f49b729fc5f"
   },
   "brand-aurora": {
     "id": "brand-aurora",
     "category": "application",
     "dimension": "2d",
-    "size": 12489,
-    "hash": "3b3863779c97fda750a4e5062dd983ba912b697d693ab8c584a0112a7e1a61cf"
+    "size": 12650,
+    "hash": "b3893dbff681b97f8cd47ef1ee3dba8e6faf86c236417e617fd42568afc657ed"
   },
   "circular": {
     "id": "circular",
     "category": "spinner",
     "dimension": "2d",
-    "size": 9219,
-    "hash": "094a9812b829f147eb3a49bd4eac45dcfddeee79e42246d9b67902027a2d9dc8"
+    "size": 9105,
+    "hash": "114844773e4417877d47b875d4d5e17b489207909ea01bae0369200acfa6b59b"
   },
   "ring": {
     "id": "ring",
     "category": "spinner",
     "dimension": "2d",
-    "size": 8831,
-    "hash": "5c14cd9ec6e7dc3b57643484eb9b2d23660f7418b95e95cd20bbc36b29617a01"
+    "size": 9123,
+    "hash": "1424e82b3c11315967678da00f90037ed29d2fb724091f81d4142241308711fc"
   },
   "dual-ring": {
     "id": "dual-ring",
     "category": "spinner",
     "dimension": "2d",
-    "size": 9268,
-    "hash": "c1ca381fa3a56a0c1be369e6e537f251c714be0d28772373a3ce1ee50fea2763"
+    "size": 9648,
+    "hash": "eee1ffe067550fd642f65aa8a867ee491da2ed9306097fa8683a707a10fa9fa3"
   },
   "multi-arc": {
     "id": "multi-arc",
     "category": "spinner",
     "dimension": "2d",
-    "size": 8896,
-    "hash": "56b5251a42da8b39c4d126cdf3dad6b297e688e34b1be89f1ab20c4f9e675c75"
+    "size": 9109,
+    "hash": "b72fc128f4ff89d9e44d589dada9ff5404e1eeab6b41f1ed8d3f358f01f52407"
   },
   "dotted-circle": {
     "id": "dotted-circle",
     "category": "spinner",
     "dimension": "2d",
-    "size": 9201,
-    "hash": "70a2b981c252ef8129d9264bf2d0dd72faebca0539c297b72f87d3d4aa729764"
+    "size": 9567,
+    "hash": "e7870894381518f87565e0844d3190e22977d2c49e6362bbb6eaaed8a651a67a"
   },
   "segmented-ring": {
     "id": "segmented-ring",
     "category": "spinner",
     "dimension": "2d",
-    "size": 11374,
-    "hash": "6962702c346bea6af8e8324757adb0c33cf21bbae81825bfbda600fa09434a89"
+    "size": 10947,
+    "hash": "c643f13d759cfd4b6dd995385e9b758be6c21b92276a91b8d2b86e445aa02eda"
   },
   "ellipse": {
     "id": "ellipse",
     "category": "spinner",
     "dimension": "3d",
-    "size": 8384,
-    "hash": "7c85f5404858a742fa4454138a9dfcaf9c5d813b448c2699d84faf3b38468b78"
+    "size": 8897,
+    "hash": "77676e640508067a8a6f6040fd1606518d6b15b3ef2f2d6df081380eb303a8cd"
   },
   "rotating-square": {
     "id": "rotating-square",
     "category": "spinner",
     "dimension": "3d",
-    "size": 8246,
-    "hash": "6f6e421c647d5c7d507ecfcfd80f3bf619100d51efd5992e8e5f5becb53b1d1a"
+    "size": 7757,
+    "hash": "85237de9f63b1658e50fa0e1c0ade71742ef648524bb46c6a682c5657df98be3"
   },
   "orbiting-dots": {
     "id": "orbiting-dots",
     "category": "spinner",
     "dimension": "2d",
-    "size": 8484,
-    "hash": "58c647d63e771565ec7e80847c1bbeda30d6142613d6d4c6f3fc98bfa238dca4"
+    "size": 7384,
+    "hash": "85c947978ae14bd95487df9b312cd599237bd208496878f2d74a52353380cdd3"
   },
   "comet-orbit": {
     "id": "comet-orbit",
     "category": "spinner",
     "dimension": "2d",
-    "size": 7903,
-    "hash": "b146d21cbc3b547803123deeb673e30dc86418cffdaacfd13f91f74ba12abf0f"
+    "size": 9781,
+    "hash": "678e28d731081b01905685b7ca5068c420bd5ea505470ab57a2157fa3be09171"
   },
   "gradient-ring": {
     "id": "gradient-ring",
     "category": "spinner",
     "dimension": "2d",
-    "size": 9142,
-    "hash": "a06947f63422449b175dc6a9633fe0a45ac34e74120fa3455c27f1033ea71986"
+    "size": 9943,
+    "hash": "3c8192fbb67133b08cc0d5de3fb73a4e0b1156cd6961f735925778a54a2cec85"
   },
   "neon-ring": {
     "id": "neon-ring",
     "category": "spinner",
     "dimension": "2d",
-    "size": 8705,
-    "hash": "c3d2657503c66e10b3ba36fd9fc99d57483969f178193b26ef2c3afd1e320de2"
+    "size": 9293,
+    "hash": "2078f9ea856be5c6ec41e36a65d9217cc7a74c6c3a74f7f69d3da6d5758b5863"
   },
   "rubber-band": {
     "id": "rubber-band",
     "category": "spinner",
     "dimension": "2d",
-    "size": 10287,
-    "hash": "58ed42ddae2b7dc61cca6df6dad1690c30bf8ded9b8d13869e1a396d954099c9"
+    "size": 9937,
+    "hash": "78c2bd0c27ce2f344ac3a6ddbab0ff9e303179524255bab5aa0e3c6e8f41f582"
   },
   "snake": {
     "id": "snake",
     "category": "spinner",
     "dimension": "2d",
-    "size": 8911,
-    "hash": "56b47c60c07c85335134618584e0d3951d26b1cbf197f29e2642a8b31899e909"
+    "size": 8785,
+    "hash": "decab2c59c291fd54209b39263283f10607acaa0771867e38726ef507d487a43"
   },
   "clock-spinner": {
     "id": "clock-spinner",
     "category": "spinner",
     "dimension": "2d",
-    "size": 9121,
-    "hash": "250c374779db146570f3eeaec0a4a4a2c67daff12751e592ca912ac953a74a27"
+    "size": 9816,
+    "hash": "2d394e74e23dfa7cd57fde25b49a01ae2205d3e335830ec97bdb22fbb9b90a9b"
   },
   "monochrome": {
     "id": "monochrome",
     "category": "spinner",
     "dimension": "2d",
-    "size": 7274,
-    "hash": "66527e459a2d0402e5c6eb03fa5e91deab4307d2af5408954d33e4ea2a821529"
+    "size": 8442,
+    "hash": "79fbdaf747464e2f1bff4958c297557a88627e5a971493cbe855ea5655674cb6"
   },
   "svg-star": {
     "id": "svg-star",
     "category": "spinner",
     "dimension": "2d",
-    "size": 8786,
-    "hash": "f4dfef0069bf4d59b39bfdbfdc020ec55b028d8a06c4d62b2c019234bdd00ef5"
+    "size": 8903,
+    "hash": "01ba5ce30ef7ce85c61965c4e8c6bc1159104c0e88434904e988593732dd94b0"
   },
   "three-dots": {
     "id": "three-dots",
     "category": "dots",
     "dimension": "2d",
-    "size": 7259,
-    "hash": "ebc6d534504ba58deb5a210e8a85db459e0b550008038ebeb2270c2f53569c6d"
+    "size": 7607,
+    "hash": "d0dfeccfe14250adc75d995cc71340a708b08c8d3b8462026a8ff0167e27f83b"
   },
   "pulsing-dots": {
     "id": "pulsing-dots",
     "category": "dots",
     "dimension": "2d",
-    "size": 7777,
-    "hash": "0ae76153f44346b66acd4875ab70b0a53b14d19d9b2c65f93ef84615e5d08971"
+    "size": 8197,
+    "hash": "87b89e4aec1c9630e5d416ee26e21d18407d5c5c70047b628a759e6266f51ac5"
   },
   "fading-dots": {
     "id": "fading-dots",
     "category": "dots",
     "dimension": "2d",
-    "size": 7460,
-    "hash": "f50ea36d724922b984d7a94c4c03ae7b330172ff4e0bbf349638406e2bd28b50"
+    "size": 7894,
+    "hash": "a28e9431d36f1f8e182af1306c24ee54e96e9261b4e765a28fe1169da41282ab"
   },
   "rotating-dots": {
     "id": "rotating-dots",
     "category": "dots",
     "dimension": "2d",
-    "size": 8393,
-    "hash": "e4ebc3067365efb0589bc1fac4540e37728f00c20219ec6d740e8e1e18332101"
+    "size": 7469,
+    "hash": "d5fc678717e78fd4ade68aa6ecc18184b2480ae7d28865f476a6be5c2d363ee0"
   },
   "dot-wave": {
     "id": "dot-wave",
     "category": "dots",
     "dimension": "2d",
-    "size": 7937,
-    "hash": "19ca7d041d5dd6091363d3ee5d4be9d35d22390012ffb290969efc92b89491a7"
+    "size": 7952,
+    "hash": "b3a2a5fa98120712571ccee6ea839baf75184f9035f6cf38364067e29fe6fd80"
   },
   "dot-matrix": {
     "id": "dot-matrix",
     "category": "dots",
     "dimension": "2d",
-    "size": 9312,
-    "hash": "704a90ea49287c2f9b947ff8071d2f00a379c915dabd3d12fe20ce1b31b9c4f3"
+    "size": 9485,
+    "hash": "1ac594843b8cd91209e42c1ce48e258e30c1076de8d0b997b7ba2119ada24e03"
   },
   "grid-pulse": {
     "id": "grid-pulse",
     "category": "dots",
     "dimension": "2d",
-    "size": 9641,
-    "hash": "d8a61c2957ddb938778f660860bed84391dc4426d8e9c8dbae8baa0fbdb1d579"
+    "size": 9985,
+    "hash": "759bfb7e6f87c9856a9deafc650169a8ddf86b45d76e21a2fda3cba13dafa6c8"
   },
   "alternating-dots": {
     "id": "alternating-dots",
     "category": "dots",
     "dimension": "2d",
-    "size": 7489,
-    "hash": "1d7c684451ac0f7eda0311c49e344aac466498f447bcf8485dd0c2e71a8804e8"
+    "size": 7722,
+    "hash": "44c0e5a694aaf75b3c622af601496decea2f26ae27dbb4534e5a9812a869d02c"
   },
   "expanding-dot": {
     "id": "expanding-dot",
     "category": "dots",
     "dimension": "2d",
-    "size": 8319,
-    "hash": "984f134b76318340a2e90b1e18751694dd7c5bb9398b0a653b06f61ab8f84484"
+    "size": 8306,
+    "hash": "7b1244878485ff7b2201851c8b3b099a882e015ec13f5d2d7732d874bc954c92"
   },
   "ripple-dot": {
     "id": "ripple-dot",
     "category": "dots",
     "dimension": "2d",
-    "size": 8770,
-    "hash": "b9ce6332cdba40d11aa8d60345e3324df887f336c38e029fe193f1ae60ca7572"
+    "size": 10107,
+    "hash": "af27e6e494674212bf1a61c5d5a60f304fd9e5250a5085cb639bff2b8cd10cb5"
   },
   "staggered-dots": {
     "id": "staggered-dots",
     "category": "dots",
     "dimension": "2d",
-    "size": 7664,
-    "hash": "400f0956e9b72e1bb00fa92cf459fdf44770781470d9eaa965999a825be2ffdf"
+    "size": 7750,
+    "hash": "61775a9411edda2f73f50fa8e2c11698f96706065aa88c631d863868a89446c7"
   },
   "magnetic-dots": {
     "id": "magnetic-dots",
     "category": "dots",
     "dimension": "2d",
-    "size": 7388,
-    "hash": "f1fcb1afcac7c29f24fcfb5d48d7f0c85637d18504eeb6d0d486f6e35701d2fa"
+    "size": 7532,
+    "hash": "dc9056de184f5eb550fdd58c7e761c08830fa018594e6d62d3615939e8e52ba4"
   },
   "pendulum": {
     "id": "pendulum",
     "category": "dots",
     "dimension": "2d",
-    "size": 7983,
-    "hash": "4418263ddb1edce641a41844deeeda0e1a10163550f9c144407b8f67acbca4e8"
+    "size": 8464,
+    "hash": "dcb3e872977945ade8cbcc661f7177cdd0432351fdf7b177c5bf377dd398e713"
   },
   "constellation": {
     "id": "constellation",
     "category": "dots",
     "dimension": "2d",
-    "size": 8688,
-    "hash": "387c106d22d2bd01d6668f3d13ff488898b76a3801debbd72550fcafec20ef94"
+    "size": 10232,
+    "hash": "6d9b442056cfb36ebadb7045a8f0149d4b7ded2b2030cf0ace918928a255717b"
   },
   "bubble-rise": {
     "id": "bubble-rise",
     "category": "dots",
     "dimension": "2d",
-    "size": 7903,
-    "hash": "0ceeff266295412ffdd2d81c02732aa2ca740c4a1bc3ad4c1d13fba839690179"
+    "size": 8462,
+    "hash": "fb6aee1d50cab5a7eb6107e242468c34177ef3358c0e1b1edae08da745632e7f"
   },
   "fireflies": {
     "id": "fireflies",
     "category": "dots",
     "dimension": "2d",
-    "size": 8604,
-    "hash": "ca338a7eb97c712c87cc23890ab44d5515daa10241f6ecf5fc1e1bfcd1f78917"
+    "size": 7972,
+    "hash": "7a452589627b579ab93ae413e76d4b6d58d46a47acd73f2dd2cfd4abb27acfc3"
   },
   "solar-system": {
     "id": "solar-system",
     "category": "dots",
     "dimension": "3d",
-    "size": 9929,
-    "hash": "80eb031325594d50918153f31bb76195e5a6e423a027445c3f4e4522f6074c95"
+    "size": 11638,
+    "hash": "c286cea000f26d74ab9c5d7e2c93c206c9924e9ace97a881bc2beb6655dae379"
   },
   "equalizer": {
     "id": "equalizer",
     "category": "bars",
     "dimension": "2d",
-    "size": 8000,
-    "hash": "85a3790e4c8ecb4d065ddfe13c5715fdc93598cfc457f5eca9eeb7885ca1953b"
+    "size": 7893,
+    "hash": "bfa78a8df166b3bd8fcc51160fc8442919a1f9b431a48f235206b3c3048d7e8d"
   },
   "horizontal-pulse-bars": {
     "id": "horizontal-pulse-bars",
     "category": "bars",
     "dimension": "2d",
-    "size": 7222,
-    "hash": "87d648876f9921db51c1ae583474d1576fcc13e6c3252387e75f5880550b4768"
+    "size": 7765,
+    "hash": "d85cc06f5a7fc0d96516cd75f316a21bf020eb8da1e957dbfe1e1bff5adb1736"
   },
   "fading-bars": {
     "id": "fading-bars",
     "category": "bars",
     "dimension": "2d",
-    "size": 8263,
-    "hash": "0dc80e595908854f0bebd9086893018fe620b99861f1ee1129fa6a2236f48b05"
+    "size": 7845,
+    "hash": "544972272d1b2c997663be3aaa1d956366367b2af0979967a9df45196fb71ff0"
   },
   "growing-bars": {
     "id": "growing-bars",
     "category": "bars",
     "dimension": "2d",
-    "size": 8659,
-    "hash": "0d48ddb00aa5f8b3c2ded54100045a6e0f1a6fc3d0f51925106ed2dc0dbc54ad"
+    "size": 7903,
+    "hash": "228ff103cfa2fbd1c7a6a42ec462e7a81cf17c98dff0a59ef662eb991273a0d0"
   },
   "alternating-bars": {
     "id": "alternating-bars",
     "category": "bars",
     "dimension": "2d",
-    "size": 8392,
-    "hash": "8f54e37cc3208c18d06b99507f2557c67aa9d78fac854c77a6dbac6b98ceb0da"
+    "size": 7775,
+    "hash": "9f62c60072bbcd444c6e3155a8ecfc23e889263ed8c14be24cf804c1e3d788bc"
   },
   "piano-keys": {
     "id": "piano-keys",
     "category": "bars",
     "dimension": "2d",
-    "size": 8420,
-    "hash": "1003e37c3826c9bb9ce123eec990230c570d1ed3b00934529e991199cb3e4d7f"
+    "size": 7791,
+    "hash": "0a59776b923561bd39d5028a2fa7d66456d682f9cc666b23cf10d443d64a52f8"
   },
   "fire-rise": {
     "id": "fire-rise",
     "category": "bars",
     "dimension": "2d",
-    "size": 14288,
-    "hash": "a8998c989d195c25ed56b05ed47e41b7b98b6c38b80be6a6e8e07d796b4486d5"
+    "size": 14242,
+    "hash": "593c88ffc63774f41e3fef5fa306ddd75d5a45bd8371957f624813d56e5f830e"
   },
   "heartbeat": {
     "id": "heartbeat",
     "category": "bars",
     "dimension": "2d",
-    "size": 9513,
-    "hash": "288fb82448b9e5125585c63ee1e78edabe8fcaed2acd35369f88f4c2a8602c3b"
+    "size": 9326,
+    "hash": "3f78ff9c5e5f20edf23b7e23a0b7c09ac6faf61b4ad86dc2b592e51a9509e078"
   },
   "breathing": {
     "id": "breathing",
     "category": "bars",
     "dimension": "2d",
-    "size": 7440,
-    "hash": "b865fae68940c09762fc45dc30573445d824ff24744af1a72dc6b21fe097b346"
+    "size": 7599,
+    "hash": "b2cf7b80b2cb18d1604abb60ab71184cd4c77f2629a2bd2464253b402d46676d"
   },
   "segmented-bar": {
     "id": "segmented-bar",
     "category": "progress",
     "dimension": "2d",
-    "size": 7561,
-    "hash": "6a320f3f5bb44f843689d8572721dee0ca616161f7ccc837d044e4d26bb9c75a"
+    "size": 7320,
+    "hash": "f1f80a79b80d5a2cab396797afd9359b94e13f4afe63818ea17aedc54f00efdb"
   },
   "moving-stripe": {
     "id": "moving-stripe",
     "category": "bars",
     "dimension": "2d",
-    "size": 8029,
-    "hash": "1bbf59754a210a5a29c482d0da405f5d7340458bacc080d7f4ccbc12286c4be6"
+    "size": 7928,
+    "hash": "8eee5eec036493aa9ab76255ed9ec13c4faa6e6b29308325f1fd9a205698ed55"
   },
   "traveling-highlight": {
     "id": "traveling-highlight",
     "category": "bars",
     "dimension": "2d",
-    "size": 8179,
-    "hash": "8b3d90133de0f8a0af8b5d29a1a7d9d5db428f648b985659aef77fc8775a6a7d"
+    "size": 7962,
+    "hash": "ce7744a659a773827587fb12e9f847df3af0f250517a910070bad620c7d5c838"
   },
   "oscillating-line": {
     "id": "oscillating-line",
     "category": "bars",
     "dimension": "2d",
-    "size": 10250,
-    "hash": "fd32d740c126e80532127722e54866558914e9d9913d7f63f9f000e99129b5bb"
+    "size": 10155,
+    "hash": "e17b77341e2cb26f3d698920edb49b352072b0f64b58f242735c9c5a972702a7"
   },
   "multi-wave": {
     "id": "multi-wave",
     "category": "bars",
     "dimension": "2d",
-    "size": 7689,
-    "hash": "e061488040b58bc2eddb0cf5c503766f97436ce82eb6de150be7c95357c40ea4"
+    "size": 7765,
+    "hash": "d85cc06f5a7fc0d96516cd75f316a21bf020eb8da1e957dbfe1e1bff5adb1736"
   },
   "ripple-circles": {
     "id": "ripple-circles",
     "category": "creative",
     "dimension": "2d",
-    "size": 7524,
-    "hash": "5dc691bad5214ee521a62f3cc88d250626f4d174feef21c203779ca4dba141c5"
+    "size": 10183,
+    "hash": "7ba09e04fe0ff00bb39d0c1bee0c46026f6a5b629ec22b86df93cc84f4aaed26"
   },
   "morphing-shapes": {
     "id": "morphing-shapes",
     "category": "creative",
     "dimension": "2d",
-    "size": 8637,
-    "hash": "094e815407081a143fe2135b3af0f2deee970d72e23cdb343a3b8c796fb90183"
+    "size": 7445,
+    "hash": "e3f56ac723eb0a1eca036e80dfdd831e62c165e3a1947f8e54537ccd0b1ece5d"
   },
   "infinity": {
     "id": "infinity",
     "category": "creative",
     "dimension": "2d",
-    "size": 15205,
-    "hash": "21e7058235bcd3e9aa49efa164494364338fc59d7745d92eac880d1870c72bcb"
+    "size": 13411,
+    "hash": "f978c13d7874ee77ced167bdc82b2de35cbc92c6b25eefc67f967098ffc3154e"
   },
   "helix": {
     "id": "helix",
     "category": "creative",
     "dimension": "3d",
-    "size": 17914,
-    "hash": "8de98c98717992fdbdc10fa2b38e4f95d2b81f2bfcc061be60ea0c437f79ba8b"
+    "size": 13507,
+    "hash": "c0a2add1bd8ceb23c58f1ca29319ceb63eea5a5ed5e1bcae23630e1e0111774f"
   },
   "cube": {
     "id": "cube",
     "category": "creative",
     "dimension": "3d",
-    "size": 9517,
-    "hash": "3d936ee2409b1cbc99a0ce1f1048624b8759847fd2c3a02a738578147fe79852"
+    "size": 8952,
+    "hash": "8c41ba32f4b58f8a090b98d56dcc20b3863ab6161f2a24fb0d757ad3a1fb54bd"
   },
   "polygon": {
     "id": "polygon",
     "category": "creative",
     "dimension": "2d",
-    "size": 9593,
-    "hash": "7b3162ea5b39614563758b76333225cde5029a531e56099d2b52c0412301dfc1"
+    "size": 9847,
+    "hash": "8f083e7bf3e284510eba3259c9404991d0b43ffbace3d3789098b25c9717fc25"
   },
   "triangles": {
     "id": "triangles",
     "category": "creative",
     "dimension": "2d",
-    "size": 8626,
-    "hash": "eddca0e0be8b37b766bc3c805c74a4ff984a6e1f54820153290d90833e51cd85"
+    "size": 7539,
+    "hash": "3cad405c240d7670994428f339612626efc09a56d496d573f48364fa8fdb3532"
   },
   "folding-squares": {
     "id": "folding-squares",
     "category": "creative",
     "dimension": "3d",
-    "size": 10067,
-    "hash": "7b821d94e8ce550f7aad67f99d6805ef9beaf61431b2962bea68b1c921d62e5d"
+    "size": 10175,
+    "hash": "583cfe337fa51a5c3b8354843655ce7e76302b23f2f98dbe157ed418b5b96b5f"
   },
   "nested-squares": {
     "id": "nested-squares",
     "category": "creative",
     "dimension": "2d",
-    "size": 9155,
-    "hash": "a612f3ace1e4911a9e98663a9d0ff541e1fe6cabe46f3081ec6e43e8bc77cabb"
+    "size": 8987,
+    "hash": "bdc960630c2ddd068de21388007794b65f2a08678996282c48b895a735961ec3"
   },
   "concentric-pulse": {
     "id": "concentric-pulse",
     "category": "creative",
     "dimension": "2d",
-    "size": 9526,
-    "hash": "18a88dbf7da93715988393fdcbe34b715da9ce2b16523d471151b4c938dd8902"
+    "size": 9855,
+    "hash": "9d589f021f3e2abd0816b404026edbf0605584b26f1f8c0815eda15b3f25bba6"
   },
   "trip-orbit": {
     "id": "trip-orbit",
     "category": "creative",
     "dimension": "2d",
-    "size": 7994,
-    "hash": "6e5a5fa569b59ce149864c64eee9b3f21c2efdcf5614a20cd7eb4c510c513c45"
+    "size": 7605,
+    "hash": "57a98225c525521f79c8794279c037ef56a6261777a3c6f402fa539cf48fe511"
   },
   "liquid-blob": {
     "id": "liquid-blob",
     "category": "creative",
     "dimension": "2d",
-    "size": 12754,
-    "hash": "1e2c40f77127bd948710105e3ad09c00690457f398925a6d6d53fc0d679b6037"
+    "size": 13043,
+    "hash": "6193ba266ad7ede1343a652df8bc0869f06e9df7101bb3dc81a4c77e81ed3f79"
   },
   "sand-timer": {
     "id": "sand-timer",
     "category": "creative",
     "dimension": "2d",
-    "size": 8351,
-    "hash": "670beafe61b6249a8170e9cb5cdc99bf79bbccee34b2880198202394e2595f12"
+    "size": 8702,
+    "hash": "95ee9a6c221bea6050ae180f6dd1b48ad5ae498969c6562e7b24be9446cad1c2"
   },
   "eye-blink": {
     "id": "eye-blink",
     "category": "creative",
     "dimension": "2d",
-    "size": 8364,
-    "hash": "4b3371cb729a5209229bbde3597cebd479e21102d65f5756ac9433361c630734"
+    "size": 8585,
+    "hash": "bd2700908f9fc0b64ed706ee1b0df50e4fe508b7f3140d25b33f8172a5283608"
   },
   "metronome": {
     "id": "metronome",
     "category": "creative",
     "dimension": "2d",
-    "size": 8744,
-    "hash": "5cf647c0b56cdfad62e70f20ca7fc0d3bb6eff3f16c9c2b5c5d8dfda35fdca8f"
+    "size": 7569,
+    "hash": "b6e2724d0b5b85ac1a271598cc6d941e21d3a899990870ca9695e8d8887c52e5"
   },
   "spiral": {
     "id": "spiral",
     "category": "creative",
     "dimension": "2d",
-    "size": 9401,
-    "hash": "21a40f6356782c89421e3a09cb80f3100539d4aae0e5f33206bdf0cbc08e77c4"
+    "size": 9514,
+    "hash": "94192e48027e5ea14bb438ef56e05b425cd471da58932f0b31140242172a300c"
   },
   "radar": {
     "id": "radar",
     "category": "creative",
     "dimension": "2d",
-    "size": 12462,
-    "hash": "7cbc18a2d8c3311bfbc1403afe9b37a49c1ea70c22312f3f3571bd5ac2a4a565"
+    "size": 12493,
+    "hash": "40a3034f2690ea530414dc4d3ebb5902c9cd67a95a48b61790ce07a43dab54ed"
   },
   "particle-orbit": {
     "id": "particle-orbit",
     "category": "creative",
     "dimension": "2d",
-    "size": 9220,
-    "hash": "88ca7f4ac6e5d57790d4de0d5550b9d6940296d30668753580e6498936ad4d43"
+    "size": 7583,
+    "hash": "75d3d8821aa0131062b95125317fa37970f953733327ae385e5cde2b03ff91aa"
   },
   "typing-dots": {
     "id": "typing-dots",
     "category": "ai",
     "dimension": "2d",
-    "size": 7644,
-    "hash": "7e1a8eecc436dfbdf584609748de1e10b479b3e8f14d66f5a3d3584fe6f5c376"
+    "size": 7874,
+    "hash": "cf72ab910240f8e8617eb605ed2a719629bc97abc529bfbbe2efec3fb9b83dd1"
   },
   "thinking-glow": {
     "id": "thinking-glow",
     "category": "ai",
     "dimension": "2d",
-    "size": 8511,
-    "hash": "b9610e24ea4f38e1dd3cb84b95496f1cf5528093519a6ccd43b93934321f9267"
+    "size": 9012,
+    "hash": "ac671112d0a8055ee71c8bf46cdd98533d1db8ba55d7725dd3577b53bbfd07ef"
   },
   "stream-cursor": {
     "id": "stream-cursor",
@@ -514,218 +514,218 @@
     "id": "token-stream",
     "category": "ai",
     "dimension": "2d",
-    "size": 7452,
-    "hash": "b05795a396437360cadfa5e7b77e745bbccb11aa1f84239d35e0bad7b41abb2d"
+    "size": 7194,
+    "hash": "77283b8f382cf3c9bb5cbc88e43be1bbe774e299cee8346b4d89de10f085f9c2"
   },
   "ai-shimmer": {
     "id": "ai-shimmer",
     "category": "ai",
     "dimension": "2d",
-    "size": 8877,
-    "hash": "91e4e8b4b0138333947d62c099b2df8c7ec0fc6530ad0b41987fefc619561733"
+    "size": 8986,
+    "hash": "09574c81d0a830a3e5d5094917874a4ef2f1d9ff91af82b535cf8bef62d4b066"
   },
   "neural-grid": {
     "id": "neural-grid",
     "category": "ai",
     "dimension": "2d",
-    "size": 14291,
-    "hash": "a799c9f76bdb4ff7c9828725837cc8186701b5215aa76312846e99d36a1f658d"
+    "size": 16061,
+    "hash": "2fea60a8d6cbe6d93d7e3a95bf5f4dd5c7955236995791ca6dcc2fd6b83efe5e"
   },
   "skeleton-line": {
     "id": "skeleton-line",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 7680,
-    "hash": "db9814076e2c2a738a9e54b5b13c1a67537765e5c00ae990ec8a8b04fc6a061f"
+    "size": 7643,
+    "hash": "28624374a1afe079739464e526457b5a9b45e11f58057a04517298b8901c1fc4"
   },
   "skeleton-card": {
     "id": "skeleton-card",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 9461,
-    "hash": "d36297c1d723398d938f0236386f4a9728726dcd9ab1c20d178b83325f96606c"
+    "size": 9334,
+    "hash": "694e15551237d55d9ed4d7facf54822033d410ca46070f6644e298eb67148a57"
   },
   "skeleton-avatar": {
     "id": "skeleton-avatar",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 8153,
-    "hash": "78799cbd06c7f938e04312bc639fccd3b202b08fa408339ed268fd8fd6a79e7e"
+    "size": 8183,
+    "hash": "612c44cc5f672525124938496f902242aed73156697ddeefe9752dfc8662124c"
   },
   "skeleton-table": {
     "id": "skeleton-table",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 8331,
-    "hash": "46f2fc31a580f7cdf9a6bc0c8e228322135875cb1b8166cb02a1322b06a49a3e"
+    "size": 8961,
+    "hash": "a2d79555ff0538d7ee9de9de220b2ebe0dfc23d80e2782d0464d602ff8e013b1"
   },
   "skeleton-inbox": {
     "id": "skeleton-inbox",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 10811,
-    "hash": "9de27452fc44fa21efb7f1acbf8d10f94c4dc1932278c575d149323be8a11a8d"
+    "size": 11681,
+    "hash": "a4daeefac9194e850341f005a4df9e7464f1b4b822e7fd963cf48e4f83bb9a89"
   },
   "skeleton-chat": {
     "id": "skeleton-chat",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 10575,
-    "hash": "1e91a23bdafb8db78052a610e722968c0374e8a633d248330e02befae94f179b"
+    "size": 10178,
+    "hash": "44f3c1d3d0bd968c5837150bc8205270045c27d663e15c5cfcb64433bb360aac"
   },
   "skeleton-code": {
     "id": "skeleton-code",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 9434,
-    "hash": "50fa4c07f6a12ab0efb7bb23417d6961b339367b831a39e648b4c9dffd46374f"
+    "size": 10328,
+    "hash": "e5c14ac9f4da071d6604f1eb1c362945988d15db0342d8eacb3f5c21dc490adb"
   },
   "skeleton-metric": {
     "id": "skeleton-metric",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 9184,
-    "hash": "707465af1b8c17c3f0909a68f319a38e13965455de032c95842595d88a9a7c5b"
+    "size": 8795,
+    "hash": "9452d6892bc910e8e7c8be5ad4f296bae111b1bba9e341bf13a54ea75c2da703"
   },
   "skeleton-dashboard": {
     "id": "skeleton-dashboard",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 8743,
-    "hash": "1c2db19a5f724d40cd900e251c2b7a716c8760bfbbe2eddb63844c2118b17801"
+    "size": 9436,
+    "hash": "515222a58a82cde9a4cbc8a65bd399b73de77d575b1023567e102ebaf4569612"
   },
   "skeleton-product-card": {
     "id": "skeleton-product-card",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 8719,
-    "hash": "eedca06fa80fa130247716d94d667ede2fe16a83d918b96b5c65ef4f576d749f"
+    "size": 10053,
+    "hash": "ec558d65c3fc6f67d2c5b53f500b943cbff8e60a9d94bf614540f8d6d47d32ca"
   },
   "skeleton-product-page": {
     "id": "skeleton-product-page",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 9789,
-    "hash": "2ff14301b823074f243036e97742403353c308afdc1e8e0fe1defa4fa88a5c0b"
+    "size": 9885,
+    "hash": "2c046922e728506fd18759057e7d63be2e297a961c276d7be12491c5bd57cd1e"
   },
   "skeleton-cart": {
     "id": "skeleton-cart",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 8508,
-    "hash": "7b5bac92f193686256efda4ee4832aa9805ba5ee84c1ae02cfc3b5bb4d68f666"
+    "size": 8856,
+    "hash": "4b992df994af8f2b58c7e33af9328bd9d98ae59b4ba7d0135ab483ca56da943e"
   },
   "skeleton-review": {
     "id": "skeleton-review",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 9237,
-    "hash": "b0373e8883b93959e4d373a7b12ac1e8c29ca242c669186355c0320d07da53ce"
+    "size": 9175,
+    "hash": "ee0158ba49fd546d7158865c31a5cffe3faf864fc6a460b58f0d57ee361f010d"
   },
   "skeleton-chart-bar": {
     "id": "skeleton-chart-bar",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 8932,
-    "hash": "f97c838146970b898a6ea74cd58466778b715d2d4017fffc7935a42032a3f06e"
+    "size": 9444,
+    "hash": "ef6e76d6b62df20693da8a822ed34d1e57b4b4fbabd1c8e98b6a8c7da4fc984c"
   },
   "skeleton-chart-line": {
     "id": "skeleton-chart-line",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 8204,
-    "hash": "cee0a44cd630c85e8bc22dd15b0e7df4c346920316e99c8fc7472fd2a9810758"
+    "size": 8396,
+    "hash": "e45be06320f1949bdf80332b15b80b57e6a102935b9695f6a3bdbb644f535cef"
   },
   "skeleton-chart-donut": {
     "id": "skeleton-chart-donut",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 9293,
-    "hash": "5bb02e279e62d5fdc1263d65f83de4be1476bbd6da8ac4498177c0eacf2c02d9"
+    "size": 9343,
+    "hash": "5165e919c2e5216f7325d185ade44e9f9fc01721b930a6644a89e750312d8f48"
   },
   "skeleton-data-table": {
     "id": "skeleton-data-table",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 8916,
-    "hash": "ec9bba5529d0ca6239fe321598ecf3129798cc90e528ea49e6a728eef87f2042"
+    "size": 9575,
+    "hash": "1246a483047ffde8103fa53389304b225552c989e7100709e4f7c97ab50eae41"
   },
   "skeleton-kanban": {
     "id": "skeleton-kanban",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 9881,
-    "hash": "78e41ca46d63862b6a162756f14c5ecf02ec018447455878c142abfcc69f7ac4"
+    "size": 10388,
+    "hash": "c89a5b2004fc37973e28f22db56466d4cab306a8fb7e48d23ec70c063fc70c17"
   },
   "skeleton-timeline": {
     "id": "skeleton-timeline",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 8626,
-    "hash": "befde54fe8c6cc2a15bcece72802a9075e987c89bc2ab6ed85a79d470cc2d88c"
+    "size": 8635,
+    "hash": "f52ef95f3590db86d15836b9bdf9fc42d56532b7e13c22559b3a18efc07ac174"
   },
   "skeleton-calendar": {
     "id": "skeleton-calendar",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 7979,
-    "hash": "9b5e1b3f236f75d367897aa09ebed5acb9ccd4b07ea0ba8bead380bad0c05c6b"
+    "size": 8187,
+    "hash": "a58bc2e5f79282ff46382f316f7b64b8ac01a1dfbe9dc4fd863be914cfda9884"
   },
   "skeleton-sidebar": {
     "id": "skeleton-sidebar",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 10303,
-    "hash": "e858cc6966acba1eebba31d46ac49f4ab9e398c29e0226e4bc856faee48fb645"
+    "size": 10606,
+    "hash": "efd8ef2d38ef0bfec4d59e427a73ac13d2e50b3749782d385722b75aab2b3185"
   },
   "skeleton-notification": {
     "id": "skeleton-notification",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 9084,
-    "hash": "cea4ec3a93e5f282600c8b8199c3f3b011800d272b61c9f497743d372954bb34"
+    "size": 9338,
+    "hash": "5ed0f0784c0426af87bf386d2dce9786d3e6e3356753389fee6dea3ae22fd181"
   },
   "skeleton-command": {
     "id": "skeleton-command",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 10625,
-    "hash": "8dd3058228d204d80f48a866e625d22847bf9f0dc81929470a82c0359d3700c5"
+    "size": 11273,
+    "hash": "caed9ada67f31921458b52d7f1f137257c022748ada3bdd0080a7bf88a01954d"
   },
   "skeleton-feed": {
     "id": "skeleton-feed",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 9937,
-    "hash": "915a14218b555c38a08aa78a68d09d6544eb55d8aa112053cbbd570dae67b74e"
+    "size": 11531,
+    "hash": "0a5fa3c503fa75e8d48d50fab6254b9301ffd084f0be8da55b02c286efc4e75b"
   },
   "skeleton-filter-panel": {
     "id": "skeleton-filter-panel",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 9637,
-    "hash": "7dc236b7691995d96657dec4ca08b591b7aacc97cd94031c35bef2fe56251f15"
+    "size": 9919,
+    "hash": "50891e70e19d03ca41f4f85b68146a900a15466bb77155a215e9ac808ae1772f"
   },
   "skeleton-map": {
     "id": "skeleton-map",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 10649,
-    "hash": "625c3bc7cb1cc92fedade46800016384fd10610177126cfd04c93bfdb6057d34"
+    "size": 10594,
+    "hash": "1c30b0b255e341d5b7ad4992fd1f1c48bd0dc52daef91ca7a495df28644b46bc"
   },
   "skeleton-video-player": {
     "id": "skeleton-video-player",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 8077,
-    "hash": "d76da5ff86f5e4531d4fad7316fcb1bbb3d6f3c7ad4b3fbf0100eac456d6066d"
+    "size": 9636,
+    "hash": "adc84e6ac795bf30db37f89a61102495860fd00bb06712ae9ee3f1bc4975d58f"
   },
   "skeleton-document-viewer": {
     "id": "skeleton-document-viewer",
     "category": "skeleton",
     "dimension": "2d",
-    "size": 9387,
-    "hash": "229b583c238c30976edae2b50501d8abbc34ee56f0c3225207a6847bb33ce98d"
+    "size": 10651,
+    "hash": "cd04bc962a9ed905e75ffc664f63e1a6a7769958a367dc335a7759eba0ad7128"
   },
   "progress-bar": {
     "id": "progress-bar",
@@ -759,57 +759,57 @@
     "id": "progress-upload",
     "category": "progress",
     "dimension": "2d",
-    "size": 7472,
-    "hash": "e9dd2b4663fa35c31652e44964c15bbf68021430937858ba921b3d7db749bd58"
+    "size": 7580,
+    "hash": "c6ffaeac269b38ad2bad1ab4133b31f108fbbe8c4a7a437aa8eaa27926798037"
   },
   "progress-scroll": {
     "id": "progress-scroll",
     "category": "progress",
     "dimension": "2d",
-    "size": 8543,
-    "hash": "957c8267395349b6ae7ebc24b47e23d5f32e227de0a2dd6328f48354ad0f7fdd"
+    "size": 7720,
+    "hash": "cc84c0ea134ab149f8c4f4120dc7c4ef9859da3627791eb1e3b173da5b7889f1"
   },
   "progress-view": {
     "id": "progress-view",
     "category": "progress",
     "dimension": "2d",
-    "size": 8414,
-    "hash": "31572be6b07a60cac3938cdefdcca038b0f70e6acedbe154c111f2d030487b0c"
+    "size": 8518,
+    "hash": "e0f1ec1a726942d1c14bedb228e26ecad90bd1dbbf16736ea63ecdd8b26dd0e1"
   },
   "scroll-horizontal": {
     "id": "scroll-horizontal",
     "category": "progress",
     "dimension": "2d",
-    "size": 7846,
-    "hash": "9e7bc143817e821ac3598ea0231f8c5871e64d96da429ed7e04da60043d4dff5"
+    "size": 8513,
+    "hash": "dc3d85661724e76aea280d7ccc07ee5b9bb988f53806e85559e9f769305811d8"
   },
   "scroll-chapters": {
     "id": "scroll-chapters",
     "category": "progress",
     "dimension": "2d",
-    "size": 6592,
-    "hash": "0484bbe28a989921001c897af91674cd5f475149a1e9252bd5904d4eef62b482"
+    "size": 7197,
+    "hash": "71c2277e353a97e98925afb91652263ff9432eefb55412465deb1d5babdda331"
   },
   "progress-battery": {
     "id": "progress-battery",
     "category": "progress",
     "dimension": "2d",
-    "size": 8336,
-    "hash": "6ee18f14551a6728f08de4d5e886683d01d33b0284f2c3db1269c0f286795cff"
+    "size": 8299,
+    "hash": "cae8ba1ac4fc38f324615241625b42e3db452598fb7494a7c3763721588bedc4"
   },
   "progress-half-ring": {
     "id": "progress-half-ring",
     "category": "progress",
     "dimension": "2d",
-    "size": 9360,
-    "hash": "3728b40bdee7dacd8171797727d338416e96aa58aee38d6ccf8a6c59de2800a8"
+    "size": 9486,
+    "hash": "0c94717bc72e9630aafd0a9b545db538c8ed9288298b8ba90439ec6c3c283f39"
   },
   "progress-wave-fill": {
     "id": "progress-wave-fill",
     "category": "progress",
     "dimension": "2d",
-    "size": 15587,
-    "hash": "fca669f296b144f4b13bf158fa2dd49124a325e867f73bf08979397b09077cc2"
+    "size": 15721,
+    "hash": "33bda99bbf6f3db6b178b726fc6da4908f90ca20383375cd124d2b0b5e45186f"
   },
   "progress-count": {
     "id": "progress-count",
@@ -850,8 +850,8 @@
     "id": "progress-ai-generate",
     "category": "progress",
     "dimension": "2d",
-    "size": 7819,
-    "hash": "7b5df6f187dd5e1ec2da5a0c022e5e51d3dbe24f25dd30286c06ca5e84064bd0"
+    "size": 8021,
+    "hash": "b0dfd9afa67c30f3a1ad441bf5586559a92679d1c4b376820e2ff45aa97995b6"
   },
   "progress-skill": {
     "id": "progress-skill",
@@ -885,434 +885,434 @@
     "id": "inline",
     "category": "application",
     "dimension": "2d",
-    "size": 8032,
-    "hash": "4856c6a74c2133c91b0c3beeeec4c5114bd47005ef118ca92f842613a52b2236"
+    "size": 7797,
+    "hash": "975dfc2a7ed9da2a3d90e6f89acb0d4cb7d4b6b5da127f762888011f4abf3ae1"
   },
   "button": {
     "id": "button",
     "category": "application",
     "dimension": "2d",
-    "size": 7191,
-    "hash": "df3c8223976f58c465b92acdb0c54d5669975c807944284b4d78eba419a38da5"
+    "size": 7763,
+    "hash": "0c8b14c623d826614bf5b51bd2b8e747e2d4a5d3cf49482517b0ee2295f40760"
   },
   "overlay": {
     "id": "overlay",
     "category": "application",
     "dimension": "2d",
-    "size": 9601,
-    "hash": "6248ceadbc1084f610151615433bff3168bc2f4662f2960087fec15a867bf67d"
+    "size": 9718,
+    "hash": "d35ec6c9728e55eb02d2d4767831e220f82ccdff5c7845ee8c478616ce49c03f"
   },
   "fullscreen": {
     "id": "fullscreen",
     "category": "application",
     "dimension": "2d",
-    "size": 2540,
-    "hash": "9fda31bad1e328378d0dbab0a3c09a9bfc7f6537d843f122ae40963e1aeec395"
+    "size": 2585,
+    "hash": "ab10083ffbfeaf206a430519bb468ad997c03015e8d896f027acb08b4d931db0"
   },
   "page-transition": {
     "id": "page-transition",
     "category": "application",
     "dimension": "2d",
-    "size": 7672,
-    "hash": "efe76153e385d7e07b726f5d12c88c4f706800fc81c89abf6350851eeefe7dee"
+    "size": 7516,
+    "hash": "ffc07d9774e1823827450efe50d7dd39377f53a3afbbeacfadad90216ad22f9e"
   },
   "image-placeholder": {
     "id": "image-placeholder",
     "category": "application",
     "dimension": "2d",
-    "size": 7440,
-    "hash": "c5b95c41ba8cbd83270fcedc361de9566791d38df8f2e515328c856dd724cee6"
+    "size": 8792,
+    "hash": "7fc2668d5a97b39d9613f25d63604f945134081c061d38cd36279701ae54cb2f"
   },
   "infinite-scroll": {
     "id": "infinite-scroll",
     "category": "application",
     "dimension": "2d",
-    "size": 7661,
-    "hash": "a1b6f4c4ba1bf3cd887db07135d34d25e83ec4e29b6fc999949b37d08939ecbe"
+    "size": 7397,
+    "hash": "017c6ea971076133846e68e713fa3b915f733776de23e7584f204d6df22fab47"
   },
   "background-operation": {
     "id": "background-operation",
     "category": "application",
     "dimension": "2d",
-    "size": 7591,
-    "hash": "3873cfcee6bf5d7e367969e95e34d6c348904ffcf32af41653a7f19d72fe423b"
+    "size": 8169,
+    "hash": "d49c8d41ac888c77c369efc98bd38afe8bc5747c55e6ee2b4249bc08510bff37"
   },
   "success-ring": {
     "id": "success-ring",
     "category": "application",
     "dimension": "2d",
-    "size": 9391,
-    "hash": "97cbe1c838358f6718008bacf7f0a45445ead2fda5b82fca2c7fa700c41c86aa"
+    "size": 9655,
+    "hash": "2d4e5d6ef15c784a61eff34bd21330f18f58b69b9201880ed7edc7947528bc80"
   },
   "error-shake": {
     "id": "error-shake",
     "category": "application",
     "dimension": "2d",
-    "size": 10698,
-    "hash": "489050fcbc3021b66707a87f4104e111495656c579a8dd1a0c2626859d4078e9"
+    "size": 10556,
+    "hash": "98ff0ceec8725261d6cbf4c1ee4a13639be62594c26f7eca43daf2ade1456185"
   },
   "button-confirm": {
     "id": "button-confirm",
     "category": "application",
     "dimension": "2d",
-    "size": 7903,
-    "hash": "1cfa6dfbb9e7721369d5da4d6b3a9a9658af8eaab72e067092b29ffaa92ea3ed"
+    "size": 8044,
+    "hash": "8f058242fab5ded78388866168afe9c93a9c2d4ae7609bec084cc552cf06de3c"
   },
   "toast-loading": {
     "id": "toast-loading",
     "category": "application",
     "dimension": "2d",
-    "size": 8845,
-    "hash": "1f1c95d45f250cb2bf38d75f2249bc2802470f48121ac8dc8b3b4371b7c4dd13"
+    "size": 9227,
+    "hash": "e0de8466b76a4059216269b8c7fca0b4a886e1724b9e265261a21ef109598546"
   },
   "drag-drop-pulse": {
     "id": "drag-drop-pulse",
     "category": "application",
     "dimension": "2d",
-    "size": 13183,
-    "hash": "c698dd3ec2bca6f05a0bb5e3bebeca5b0dbeaf4ac0f027c98ec8244a7ece0deb"
+    "size": 11962,
+    "hash": "a6c21d703791fb6abc2a42a4d34c4414297530685c2a12e9baa2eb879c5aad13"
   },
   "page-skeleton": {
     "id": "page-skeleton",
     "category": "application",
     "dimension": "2d",
-    "size": 10484,
-    "hash": "3475fde3c49d799973c279786f0fb7f51caeee990546b39850231456b8e7f017"
+    "size": 10988,
+    "hash": "a3246e8c1ababdab56f69e5affdaa57b95e3201155de3e4b46e2980acf11b295"
   },
   "offline-dot": {
     "id": "offline-dot",
     "category": "application",
     "dimension": "2d",
-    "size": 7726,
-    "hash": "7a99c52d4d02db93998fc53b3e5bd398c7895bb9c006af54fdeb0cb52f2f20aa"
+    "size": 8041,
+    "hash": "20331c0d4e2a50ab62b5df61848621af5b790c18a61de1aca052bb6a0065e8d5"
   },
   "save-indicator": {
     "id": "save-indicator",
     "category": "application",
     "dimension": "2d",
-    "size": 9391,
-    "hash": "97cbe1c838358f6718008bacf7f0a45445ead2fda5b82fca2c7fa700c41c86aa"
+    "size": 9697,
+    "hash": "d9c2e2f25280169d71da6f3b4092ead8a6ac51cbc6ecdac632304776f0ad5765"
   },
   "undo-progress": {
     "id": "undo-progress",
     "category": "application",
     "dimension": "2d",
-    "size": 7312,
-    "hash": "0419c910cce880151cd3c8b568514695acb68963a7fc2b4b74dba1f0341fad6b"
+    "size": 7796,
+    "hash": "850a878de00c98b7946d6268162e9cb2cad3874bbf7a0fd488806c53fa1c36e2"
   },
   "gyroscope": {
     "id": "gyroscope",
     "category": "creative",
     "dimension": "3d",
-    "size": 11221,
-    "hash": "ca60e1b2495ceb09b6065c90f3e12fe8eb0454331cad981fc07149d9591ef7cd"
+    "size": 11479,
+    "hash": "94fba115c19f0b211c727303fa53bc2ec4651500dcb8056277fadb027a6981e4"
   },
   "tesseract": {
     "id": "tesseract",
     "category": "creative",
     "dimension": "3d",
-    "size": 10714,
-    "hash": "539ca6d55da63edfad08afc523e1833988db793a61ff448ce98d5e5ee197073c"
+    "size": 9583,
+    "hash": "b68c54e4e34cbcf8787a6479a5d7322b97f4fa146efcedfdfeaf29a780daae76"
   },
   "sphere-lattice": {
     "id": "sphere-lattice",
     "category": "creative",
     "dimension": "3d",
-    "size": 13593,
-    "hash": "b4e7683d58a22f1ae50bd7eb3bf797edc252bf500b66e1ff45f07dfc61ffc570"
+    "size": 13392,
+    "hash": "52b65317c10f253095c279a078374a30c100e60e0c9864d1b5959798cb464f19"
   },
   "prism-refraction": {
     "id": "prism-refraction",
     "category": "creative",
     "dimension": "3d",
-    "size": 9880,
-    "hash": "5f52d2ef00e633ac1914aeea5fa400428e775f38b5f55010b9a2dd4fe42f83b7"
+    "size": 10183,
+    "hash": "47e4fb678ac1c27ace7f756dc082d2b4f123a838a3b2550bf6a527d665c10a10"
   },
   "atom-orbital": {
     "id": "atom-orbital",
     "category": "creative",
     "dimension": "3d",
-    "size": 14880,
-    "hash": "c1453d79bfa829d2564fd89c9840bee05b3e7225331723419b3a1c764816b712"
+    "size": 14236,
+    "hash": "4a54ce9681d376115edb0d819a5a9e8e845ffbac64731f36db3b1adf46266422"
   },
   "dna-double-helix": {
     "id": "dna-double-helix",
     "category": "creative",
     "dimension": "3d",
-    "size": 19193,
-    "hash": "12d80a54ad44749bb0a44bafdbf156ed4672490740af9ef53bdee93e20d79a27"
+    "size": 19435,
+    "hash": "8375035b35ba2164055ab9beab180854a15d0afeab2e8dfb2f8351d56df10e26"
   },
   "hologram-pyramid": {
     "id": "hologram-pyramid",
     "category": "creative",
     "dimension": "3d",
-    "size": 10901,
-    "hash": "c77a5224d93f252edf8f2cb4707516c02c4b88c4b37e3c58478ecefb2f18a9fb"
+    "size": 12414,
+    "hash": "17fcfb13d365162bce6341eddb13cfb6566a4f12c92fb8058a7d0eaacd68665f"
   },
   "black-hole-accretion": {
     "id": "black-hole-accretion",
     "category": "creative",
     "dimension": "3d",
-    "size": 13916,
-    "hash": "a8837e6d67332361883d405dadcf3b6ad61f32fa34b92e11f1e5026d443f76b0"
+    "size": 16608,
+    "hash": "3c7bf9e0406e30ac4143f27c5f6e576871665d4e6893b3915acccf9ec7536848"
   },
   "crystal-cluster": {
     "id": "crystal-cluster",
     "category": "creative",
     "dimension": "3d",
-    "size": 11146,
-    "hash": "287d362ac0cf74cfaaa89f361e000a99ed175769573d236f677ac088fa56c0e8"
+    "size": 11395,
+    "hash": "a1ecc1af7dce6331bc88a93334f6f6e729070865f2e424b0759e7f4923da6b2e"
   },
   "mobius-band": {
     "id": "mobius-band",
     "category": "creative",
     "dimension": "3d",
-    "size": 9767,
-    "hash": "edf24086e6aa5621e761fbccf2793098e7ce229261a207d3604ad309d85a8967"
+    "size": 9903,
+    "hash": "3d2db5c8c1bc8fae5319fe08907bd8eebb48f4a02b13e4005136ff6d304a1e81"
   },
   "vortex-tunnel": {
     "id": "vortex-tunnel",
     "category": "creative",
     "dimension": "3d",
-    "size": 12590,
-    "hash": "04d8e5525ece84f1d0d15268470ea4dfab6e01ef8c4063e93aeadc29f155ca9a"
+    "size": 11442,
+    "hash": "502d5be4eb09a517630cd8bc4f423bca995625763924e14ef238dde345ab4caf"
   },
   "isometric-deck": {
     "id": "isometric-deck",
     "category": "creative",
     "dimension": "3d",
-    "size": 10131,
-    "hash": "51ae0bf2b276d7dc038f237587a98039a7d19c0714958d998f607fbf298e2e52"
+    "size": 9987,
+    "hash": "87b40e02e8f8292f9b3c5d06b6d7e1c60b718bd293d6a1dbf7d8f78076690540"
   },
   "voxel-cluster": {
     "id": "voxel-cluster",
     "category": "creative",
     "dimension": "3d",
-    "size": 12098,
-    "hash": "0ae6a5b5d6232bbd7ff8fd99a18e5cf3a7f60ad92b784959cd57592725f1d426"
+    "size": 8722,
+    "hash": "6e02614f7693c76f3b6a9e5e767bd138d16deadb1cdb4665d6c01c575f6d8363"
   },
   "torus-ring": {
     "id": "torus-ring",
     "category": "creative",
     "dimension": "3d",
-    "size": 10254,
-    "hash": "58b1d26b44a588141d130421a401bb09fc614890f19747efd9ebd6e9dd96f7f4"
+    "size": 10228,
+    "hash": "df1c2b91bd4b40056dd4227b6c6905a5645ca1ee6e35adc03e5ab39865c9b8da"
   },
   "cylindrical-wave": {
     "id": "cylindrical-wave",
     "category": "creative",
     "dimension": "3d",
-    "size": 10680,
-    "hash": "ad1edf35c182927d8838f07cb913107aa2e544887f724682dc54ed74054a5783"
+    "size": 9766,
+    "hash": "05b75d4d85189abbff1762eadabeb13076f42030ff4d0a562d4da3fcab16387d"
   },
   "liquid-mercury": {
     "id": "liquid-mercury",
     "category": "creative",
     "dimension": "3d",
-    "size": 10270,
-    "hash": "5e81e004190e4f5b165488c430a8de1c63c15584db66af0e9dab5c8f467eb389"
+    "size": 10706,
+    "hash": "4c4b071b8e2ddc9bbcdd023ab88043e2b9eda1cfd48709ae75dc8143d10e5620"
   },
   "dna-decode": {
     "id": "dna-decode",
     "category": "creative",
     "dimension": "3d",
-    "size": 13792,
-    "hash": "e47330a78528d33e3bfc6311eca0c81e825a15011b8d4964ebd7e074342bbb1d"
+    "size": 14882,
+    "hash": "62fc53857416741d2bc5c3d5751179f8c2f6ac4506ed0fa053cd770eb5c21a58"
   },
   "quantum-superposition": {
     "id": "quantum-superposition",
     "category": "creative",
     "dimension": "3d",
-    "size": 15619,
-    "hash": "b64a38c6d17e24ef2ebf0d0ab46121bbf75dd8a8fae671d1a35c55db71d0338a"
+    "size": 10980,
+    "hash": "ea07895754b8275161f2da298a603e9ee5ea468b84abe106d13c61c2dd5d28a3"
   },
   "magnetic-field": {
     "id": "magnetic-field",
     "category": "creative",
     "dimension": "3d",
-    "size": 10977,
-    "hash": "ad384a0ab58766d3f2426d617e17cb251f666060342a811477130cd8ed35027d"
+    "size": 11018,
+    "hash": "df554973ffa1ceb549cd64276d0800e9608593b1ead7e0a7ed55f7c3c5e3f4dc"
   },
   "aurora-borealis": {
     "id": "aurora-borealis",
     "category": "creative",
     "dimension": "3d",
-    "size": 15755,
-    "hash": "06254fec4068601cec91e3cf92bd32dd605a7e316bc749a0846761e4c71df44c"
+    "size": 15427,
+    "hash": "862c96077996e4d0b120a1612fde2471f919864a9671471b8b5cec399c43014b"
   },
   "agent-tree": {
     "id": "agent-tree",
     "category": "ai",
     "dimension": "2d",
-    "size": 10966,
-    "hash": "c574c88d3554544caf5ac410edb506a755e45cd17307505b366730620a9859b9"
+    "size": 12024,
+    "hash": "2e19227d321fc47d1eee5159e0c3f8b73f423423cdc646c5665694447a14701c"
   },
   "aurora-ribbon": {
     "id": "aurora-ribbon",
     "category": "ai",
     "dimension": "2d",
-    "size": 9446,
-    "hash": "ab843b01ef388bc00f55200768f1e1e37e78b35db6aca82518d2fdac267c961e"
+    "size": 9364,
+    "hash": "9672b8315414b6255ba62e89c47f2d0f20a41c35e248c48f2db35a70e914c782"
   },
   "glyph-matrix": {
     "id": "glyph-matrix",
     "category": "ai",
     "dimension": "2d",
-    "size": 10221,
-    "hash": "5fedfb8f0851b4d3579b36dde5d16d73b1f596f258a6f7b3800697ae16b22856"
+    "size": 12320,
+    "hash": "d41ce423760831e930fe9bf817564bb5bd568c5a5a13e459dfc093707d07b65d"
   },
   "ai-tool-handoff": {
     "id": "ai-tool-handoff",
     "category": "ai",
     "dimension": "2d",
-    "size": 8158,
-    "hash": "db5fc43fe70aa4db5e240d6d096c8ed3c3dad307f68e85bc9eee1c2a9a2c858e"
+    "size": 9596,
+    "hash": "99a487ebbe94a4bd03d2d1087d524a97e70b51ecde75fbb81883605c253705fb"
   },
   "ai-image-develop": {
     "id": "ai-image-develop",
     "category": "ai",
     "dimension": "2d",
-    "size": 11054,
-    "hash": "37a5d49bfefc7193de0912be5f2fa48426f29a30ca97239c38c47841d1d55100"
+    "size": 10920,
+    "hash": "77ee4796b8158fed15dd1926cd1a746a48cf0634595abe0ece899b6360ebfd87"
   },
   "document-extract": {
     "id": "document-extract",
     "category": "ai",
     "dimension": "2d",
-    "size": 9638,
-    "hash": "64627ebfa8b7a23a6d0ab1fc1efdb909fdfe11c71778af9bcb3a690ea3523721"
+    "size": 9925,
+    "hash": "1534099e40bd56e40cc56f33416001f8a02e627e04deaa4582a6f5b095790e1f"
   },
   "coin-flip": {
     "id": "coin-flip",
     "category": "creative",
     "dimension": "3d",
-    "size": 9884,
-    "hash": "b826dd27abc416f6f6326066b6eab01537f9d7055d690c1396c05e6ff4592e9c"
+    "size": 16245,
+    "hash": "5af7e251f02dff61626d59a1772f43ab2e80e4f7bcf9bd17fb3fb3f5c8edd1c9"
   },
   "biometric-reticle": {
     "id": "biometric-reticle",
     "category": "creative",
     "dimension": "2d",
     "size": 12595,
-    "hash": "330757b7782d8635ac1cbbb290cc9e4b4ad388884fff8f67f8df973a18b064b3"
+    "hash": "80142dcb24fd19cf6ecfb4512f547ce8c60d9281e9900917cb2ac526745297d0"
   },
   "vault-tumbler": {
     "id": "vault-tumbler",
     "category": "creative",
     "dimension": "2d",
-    "size": 12626,
-    "hash": "1278fc5352fe7a2fbf968e6d75aa1b3316d6590b48842ae76447380acd2b4690"
+    "size": 12323,
+    "hash": "ec11baa9c7509b97c8fdd31e2a25a793a56bbde72c732416e840cb8e68f5e45c"
   },
   "git-rebase": {
     "id": "git-rebase",
     "category": "application",
     "dimension": "2d",
-    "size": 9509,
-    "hash": "ec12bd11daf6d78385a1eb377498f35bc7f29f855c38704d171fea2651ffdcfd"
+    "size": 10615,
+    "hash": "cfba19053f81e79f20bbf53a674f561dce14b31a140064d64259c6d633dc2048"
   },
   "packet-pipeline": {
     "id": "packet-pipeline",
     "category": "application",
     "dimension": "2d",
-    "size": 9876,
-    "hash": "5f7d95df08078dacf585cfb237ce63b223578b53b8ff43c356671f7e5cd9297a"
+    "size": 10918,
+    "hash": "9ef5107852bd21fff61cb9f394610a395d06b63d4d05ad028c6ca34cd17b63f3"
   },
   "media-transcode": {
     "id": "media-transcode",
     "category": "application",
     "dimension": "2d",
-    "size": 8883,
-    "hash": "ac3bf326098914a6277ac641fd6d1d5cf52f27446f4da81e0f452c51ceee1230"
+    "size": 9697,
+    "hash": "ff562a7c66c97c00a69a9d77df2bb0d928fe2d0d42eb826ca4468a87e61defb4"
   },
   "eclipse-corona": {
     "id": "eclipse-corona",
     "category": "creative",
     "dimension": "2d",
-    "size": 11227,
-    "hash": "17d7e080e41259b613f5883bfc6624baa7189f81936dceb2109b0c0bf588ae55"
+    "size": 11824,
+    "hash": "0ca2ee3199c3f5ab0ee2648bae56586c08e2d01569856974216e7eea932f7750"
   },
   "spiral-galaxy": {
     "id": "spiral-galaxy",
     "category": "creative",
     "dimension": "2d",
-    "size": 12559,
-    "hash": "d04330e7cf86e3611473aed4deadcbc4fa7d6f7e52f00aa197f3110b507e9d7a"
+    "size": 12568,
+    "hash": "721f938cf6e0ea463e994198584ef098e89cdc92a8c65f69107dea6ba2004a97"
   },
   "nebula-drift": {
     "id": "nebula-drift",
     "category": "creative",
     "dimension": "2d",
-    "size": 11467,
-    "hash": "5564c20d77195445edc73696bcf47a566984f4108e66b68008ab380293993311"
+    "size": 11932,
+    "hash": "ddad1be70f72dbd70122f496f110bed0fbb1a7cc45500aaefff291bf0d62644e"
   },
   "crt-scanline": {
     "id": "crt-scanline",
     "category": "application",
     "dimension": "2d",
-    "size": 9733,
-    "hash": "2a903e7917aa5471d8bd2ed2acc0792a936a8c4ea83413f2518b654a96f11815"
+    "size": 11047,
+    "hash": "791234fde1c9f9e50c1120bf38f65f10d5a080ccc3e1c8aeff1b977a381acc3b"
   },
   "gooey-metaballs": {
     "id": "gooey-metaballs",
     "category": "creative",
     "dimension": "2d",
-    "size": 9170,
-    "hash": "1734da0c67ae05a3d418d92c83e5aeec1f2e91ab7d64c654bc7d5df4c86d2ce9"
+    "size": 9026,
+    "hash": "615b1788c0162920bf152b6121de21c214c56d365a33ec7a8916b92d343908cf"
   },
   "camera-iris": {
     "id": "camera-iris",
     "category": "creative",
     "dimension": "2d",
-    "size": 14333,
-    "hash": "96242dbab76efb4eeeb4897888618e5d599ecb80c734d532a1258d123b0a93e8"
+    "size": 12891,
+    "hash": "d1f593c5a2599eb496d5c0dfebe851047b9fb7805a5eada83d83f5bff4799da8"
   },
   "newton-cradle": {
     "id": "newton-cradle",
     "category": "creative",
     "dimension": "2d",
-    "size": 11558,
-    "hash": "12325741b857c4fe7953a1c72b0a18dbb9f5ac4242388b00ee643bfe898819c4"
+    "size": 11347,
+    "hash": "f55193460011457efc4cc8c619445d70c7857affd89d9674f3827e411a71f022"
   },
   "lotus-bloom": {
     "id": "lotus-bloom",
     "category": "creative",
     "dimension": "2d",
-    "size": 8599,
-    "hash": "31a50623f696c148c1fed095c0ec8c9d29becfb31ad41ab410d1137d83a2681b"
+    "size": 8969,
+    "hash": "3b65a2287b1a547fb157536e109d701f6a71630d107f9f1aed387b68393c49ee"
   },
   "signal-beacon": {
     "id": "signal-beacon",
     "category": "application",
     "dimension": "2d",
-    "size": 7965,
-    "hash": "3286f0461f968eeec6019cd30f8ae4c52160282bf792c437a28c1385ca577736"
+    "size": 8569,
+    "hash": "3a1ef33784cbdd2d053a1fc37d79495d7c7e184a21a2536a62c0a24b7ca767d0"
   },
   "conveyor-belt": {
     "id": "conveyor-belt",
     "category": "application",
     "dimension": "2d",
-    "size": 8368,
-    "hash": "b21a3a3b7651cad0e781ce2ee648bbd69337164226173600c21de25d6e1d0397"
+    "size": 7603,
+    "hash": "20dc5dcea596f3ada658ea47975d10376006ac1b6ae28f2327a7d5b1d211dc7c"
   },
   "zipper-flow": {
     "id": "zipper-flow",
     "category": "creative",
     "dimension": "2d",
-    "size": 8802,
-    "hash": "3bd015495c6f8f337511eb93bbc25598f4716a284cff5872590c3e44d10a5f62"
+    "size": 8333,
+    "hash": "a4bc3d2a3b1b88c044f7f3292fbf90a2f384f69238ed0202eca48264619fdcc6"
   },
   "book-pages": {
     "id": "book-pages",
     "category": "application",
     "dimension": "2d",
-    "size": 9152,
-    "hash": "977b5ec654a316311e3e0c7aa462bb55ebb107ed4e285899c43f6f931abea7d2"
+    "size": 9284,
+    "hash": "405a6d13c16107f40781f8fdc4a0240252d738e3ae96c80eda5eb6d80d99a837"
   },
   "pixel-weave": {
     "id": "pixel-weave",
     "category": "creative",
     "dimension": "2d",
-    "size": 8622,
-    "hash": "6a6fca6ba7687f0d42516d5fa67ac2af8d696ea3c6b811c31797ce2e97b28f11"
+    "size": 8740,
+    "hash": "d49e2e0d52d17d23de0e594b6de8e0235060fff3d420b838c06af80cfde579c2"
   }
 }
