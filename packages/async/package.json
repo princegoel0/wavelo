@@ -108,6 +108,18 @@
       "types": "./dist/testing.d.ts",
       "import": "./dist/testing.js"
     },
+    "./innovation-ui": {
+      "types": "./dist/innovation-ui.d.ts",
+      "import": "./dist/innovation-ui.js"
+    },
+    "./innovation-progress": {
+      "types": "./dist/innovation-progress.d.ts",
+      "import": "./dist/innovation-progress.js"
+    },
+    "./innovation-session": {
+      "types": "./dist/innovation-session.d.ts",
+      "import": "./dist/innovation-session.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

@@ -68,3 +68,40 @@ export function exportLoaderBundle(
     }
   };
 }
+
+export interface StaticCspConfigEntry {
+  className: string;
+  type: string;
+  size?: string;
+  color?: string;
+}
+
+/**
+ * Strict-CSP static export mode (F41).
+ * Emits external CSS classes for a bounded config allowlist so consumers running
+ * `style-src-attr 'none'` need zero inline `style="..."` attributes.
+ */
+export function exportStaticStrictCsp(entries: readonly StaticCspConfigEntry[]) {
+  const base = exportLoaderBundle(entries.map((e) => e.type));
+  const rules: string[] = [];
+  const diagnostics: string[] = [];
+
+  for (const entry of entries) {
+    if (!/^[a-zA-Z0-9_-]+$/.test(entry.className)) {
+      diagnostics.push(`Invalid className "${entry.className}" skipped.`);
+      continue;
+    }
+    const decls: string[] = [];
+    if (entry.size) decls.push(`--wavelo-size:${entry.size}`);
+    if (entry.color) decls.push(`--wavelo-color:${entry.color}`);
+    if (decls.length > 0) rules.push(`.${entry.className}{${decls.join(';')}}`);
+  }
+
+  const css = `${base.css}\n${rules.join('\n')}`.trim();
+  return {
+    css,
+    classCount: entries.length,
+    cssBytes: new TextEncoder().encode(css).byteLength,
+    diagnostics
+  };
+}

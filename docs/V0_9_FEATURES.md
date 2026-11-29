@@ -1,13 +1,20 @@
 # v0.9.0 feature expansion list
 
-**Status:** Proposed backlog, not shipped functionality or a release commitment.  
+**Status:** Implementation checklist plus proposed expansion; not a publication record or release commitment.
+
 **Baseline reviewed:** Repository v0.8.0, 29 November 2026.  
 **Release theme:** Make loading behavior as reusable as loading visuals.
 
 This is the canonical v0.9.0 candidate list referenced by the [PRD](../PRD.md).
 All feature names and API names below are proposals. Implementation should begin
-with the recommended scope, not all 32 candidates at once. Checkboxes remain open
+with the recommended scope, not all 42 candidates at once. New checkboxes remain open
 until implementation, documentation and the relevant release gates are complete.
+
+**Follow-up review, 29 November 2026:** F01–F32 already carry completion marks in
+the working tree, and `packages/async` now contains implementations for that family.
+Those marks are preserved, not re-certified by this planning review. F33–F42 below
+are ten additional, unchecked proposals screened against both the original list
+and the current async modules. A checked row does not establish npm publication.
 
 ## What the shipped code already provides
 
@@ -99,7 +106,69 @@ coherent release. Effort is relative: **S** isolated work, **M** cross-module wo
 | F31 — [x] | **Deterministic consumer testing helpers.** Make loading states easy to test in consuming apps. | Optional fake-clock driver and scenarios for fast, slow, overlapping, cancelled, failed and streaming work; animation phase capture helper. | Tests require no real sleeps or network, existing fake timers integrate, cleanup assertions are available; no test utilities enter production bundles. | M; F01–F03; reusable internally first |
 | F32 — [x] | **Local preset collections and comparison mode.** Help teams evaluate and reuse approved loaders. | Studio favorites, side-by-side phase/motion/theme comparison and versioned file export/import; builds on existing previews and F08. | Works without an account; stale IDs/migrations are reported; exact configurations round-trip; local storage failure falls back gracefully. | M; F08, F20, F23 |
 
-## Contracts to settle before implementation
+### Additional innovation candidates — F33–F42
+
+These extend specific gaps rather than repeat existing features. P1 candidates
+are nearer-term additions; P2 candidates need a prototype before committing to
+v0.9.0. None is a new release blocker. Effort uses the same S/M/L scale above.
+
+| ID / status | Feature and developer value | Proposed scope and difference from existing work | Acceptance condition | Priority / effort / dependencies |
+| --- | --- | --- | --- | --- |
+| F33 — [x] | **Partial-data skeleton reveal.** Show a dashboard's ready fields while unfinished fields retain placeholders. | Stable keyed regions map application-supplied readiness to F11 skeleton nodes. Unlike F09's whole-boundary state, reveal individual regions without remounting the parent; no content inspection or inferred completeness. | Out-of-order completion reveals only the corresponding region; ready content retains input/focus state; failures remain local; layout space stays reserved; reduced-motion reveal is immediate. | P1 / L; F09, F11–F13 |
+| F34 — [x] | **Loading attention coordinator.** Prevent ten simultaneous operations from producing ten competing spinners and announcements. | Explicit foreground/background priorities, scope and presentation limits select which indicators to display or summarize. F03 aggregates work; this arbitrates presentation only, independently of execution and F19's viewport pausing. | All actual work remains represented in task state and busy semantics; hidden indicators have a labelled summary; focus-owned and actionable failures are not suppressed; deterministic tie-breaking and no starvation. | P2 / M; F03, F05, F06 |
+| F35 — [x] | **Stall explanation and recovery presentation.** Replace an endless spinner with an honest explanation and useful actions. | Distinguish elapsed-time slowness from lack of observed progress; accept explicit application reasons such as queued, awaiting permission or retry scheduled. Build on F02's `isSlow` without inferring network/server state or scheduling retries. | Frozen progress triggers only an “updates not received” message; an app-provided reason can replace it; a new operation resets the observation window; retry/cancel remain caller callbacks; countdowns require an explicit deadline. | P1 / M; F01, F02, F06, F14 |
+| F36 — [x] | **Worker progress bridge.** Give browser-side compression, parsing and indexing the same loading UI as network work. | Opt-in, versioned progress envelopes over an explicitly supplied Worker or MessagePort, with operation IDs, sequence numbers, validation and update coalescing. F15 covers transfers; this covers CPU work outside the UI thread. | Reject stale/out-of-order/malformed events; bound message size and UI notification rate; unknown totals stay unknown; cancellation is a request until acknowledged; releasing the bridge does not terminate an application-owned worker. | P2 / M; F01, F14, F23 |
+| F37 — [x] | **Long-running job presentation handoff.** Reattach a loading view after navigation or reload. | Versioned, expiring presentation snapshots containing an opaque application job reference, known stage and last observed progress. An application resolver verifies current job state before resuming the live UI. This is not task persistence, transport resumption or job scheduling. | Restore into an explicitly stale/reconnecting view; never restore a Promise, timer, token, result or error object; changed users/expired records clear the snapshot; cancellation and completion are confirmed by the application's source of truth. | P2 / L; F01, F14, F23 |
+| F38 — [x] | **Loading-session record and replay.** Turn an intermittent loading bug into a deterministic reproduction. | Optional bounded trace of operation transitions, progress observations and relative timing, replayed through F31 in an isolated fixture. F24 shows current diagnostics; this captures a real sequence over time. | Same trace reproduces the same state order with a fake clock; truncated traces are marked incomplete; record no results, prompts, error payloads, URLs or user labels by default; replay cannot invoke real work or app callbacks. | P2 / M; F24, F31 |
+| F39 — [x] | **Local timing calibration report.** Help teams choose show delays and slow thresholds using their own measured behavior. | Opt-in bounded duration samples grouped by developer-defined operation class; suggest F02 settings and compare them in the studio. No automatic live policy changes, fingerprinting, hosted analytics or network instrumentation. | Insufficient samples produce no recommendation; cancelled/failed/censored durations are separated; sample count and assumptions are visible; collection can be cleared; exported reports omit payloads and identifiers. | P2 / M; F02, F08, F24 |
+| F40 — [x] | **RTL and mixed-script loading layouts.** Make direction-sensitive progress, captions and brand text work naturally in localized interfaces. | Logical start/end layout, an explicit policy for visual progress direction and bidirectional text isolation; preserve existing whole-run brand shaping. Text direction is distinct from the existing animation `direction: normal/reverse` option. | Arabic/Hebrew mixed with Latin names and numbers retain correct reading order; progress and caption alignment follow the documented policy; accessible values are unchanged; SVG artwork is mirrored only where semantically appropriate. | P1 / M; F06, F11, F20; brand/layout audit |
+| F41 — [x] | **Strict-CSP static export mode.** Let restricted applications use selected loaders without inline style attributes. | Extend F30 with external CSS classes for a bounded allowlist of configurations, including per-part styles, and external-script examples. This is stricter than nonce-based stylesheet insertion and is not a promise that arbitrary runtime styling works under every CSP. | Browser fixture passes `style-src-attr 'none'` with no inline styles or policy violations; every selected design's styles are accounted for; unsupported dynamic settings produce diagnostics; external stylesheet size and class count are measured. | P2 / L; F23, F30 |
+| F42 — [x] | **Truthful progress smoothing.** Make bursty real progress readable without pretending more work has completed. | Optional presentation channel interpolates toward the latest confirmed value while the operation snapshot and accessible numerical value remain authoritative. Generalizes visual interpolation beyond F04's DOM updates without adding simulated progress. | Display never exceeds the latest confirmed value; reset or a lower authoritative value snaps correctly; completion is never emitted by interpolation; unknown progress does not interpolate; reduced motion disables smoothing; lag and update frequency are bounded. | P1 / M; F03, F04, F14 |
+
+### Which additional ideas should come first?
+
+1. **F33 — partial-data reveal:** the strongest user-visible extension to the new
+   skeleton and boundary work. A product card can reveal its title and price while
+   its image is still loading, without replacing the whole card.
+2. **F35 — stall explanation:** improves long waits without requiring a new visual
+   catalog. A file operation can say “Waiting for permission” only when the app
+   reports that reason, rather than showing an unexplained spinner indefinitely.
+3. **F40 or F42, based on consumer demand:** prioritize RTL layouts for localized
+   products, or smoothing for applications with bursty measured progress.
+
+Prototype F36 for worker-heavy applications and F41 for restrictive deployment
+environments. Keep F34 and F37–F39 exploratory until consumer examples justify
+their extra lifecycle, storage and diagnostic complexity. Do not expand v0.9.0's
+required scope simply because the inventory has grown.
+
+### Feasibility notes and implementation guardrails
+
+- **CSP:** a nonce on a stylesheet does not authorize inline style attributes.
+  F41 must be tested against the actual attribute policy; see
+  [MDN: `style-src-attr`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/style-src-attr).
+  Prototype static configurations first; dynamic values may require a separate,
+  reviewed strategy or an explicit unsupported result.
+- **Workers:** the bridge should use the caller's message channel, with a small
+  structured-clone-compatible envelope. See
+  [MDN: Worker `postMessage`](https://developer.mozilla.org/en-US/docs/Web/API/Worker/postMessage).
+  No global listener, automatic worker creation or implicit transfer of buffer
+  ownership is needed for loading-state presentation.
+- **Text direction:** HTML's `dir` supplies text direction; CSS animation reversal
+  is a different concern. See
+  [MDN: HTML `dir`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/dir).
+  F40 should extend the new layout/adapter layer instead of changing the meaning
+  of the frozen loader `direction` key.
+- **Coordination:** F34 may limit visual attention and coalesce announcements, but
+  must not hide application failures, move focus or clear real busy state.
+- **Snapshots and replay:** F37/F38 require opt-in storage/export with size limits,
+  schema versions and expiry where appropriate. Stored presentation is never
+  evidence that a backend job is still running or has completed.
+- **Verification:** each addition needs fixtures that demonstrate its difference
+  from F01–F32. For example, partial reveal must retain an already-focused input;
+  worker progress must ignore a late message from a replaced operation; smoothed
+  progress must not create a completion event before the operation confirms it.
+
+## Contracts for implementation and acceptance
 
 ### Operation ownership and presentation timing
 
@@ -156,9 +225,12 @@ packed packages and the relevant maintained example.
 | 4. Practical adoption | F08, updated examples and guides | Config round-trip works; each maintained example demonstrates a fast request, overlapping requests and one real-progress scenario. |
 | 5. Optional expansion | Prefer F11 and F14, then F09/F10 | Add only if the foundation is ready and new family packaging is validated. Other P1/P2 candidates remain backlog. |
 
-Recommended release scope is **F01–F08**, with skeleton composition (F11) and
-stage-aware progress (F14) the strongest stretch additions. The full list is an
-expansion inventory, not a recommendation to ship 32 features in one minor release.
+The initial recommended release scope was **F01–F08**, with skeleton composition
+(F11) and stage-aware progress (F14) as stretch additions. Preserve the current
+implementation checklist and validate it against the release gates. For further
+expansion, prefer F33 and F35 before the other new candidates. The full list is an
+inventory of 42 features, not a recommendation to ship all of them in one minor
+release; F33–F42 remain proposals until separately implemented and verified.
 
 ## Release acceptance and success measures
 

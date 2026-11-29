@@ -2264,7 +2264,7 @@ The ordering rule: anything that touches the public API surface ships before
 
 ## 0.9.0 — proposed loading-workflow expansion
 
-The complete [v0.9.0 feature expansion list](docs/V0_9_FEATURES.md) records 32
+The complete [v0.9.0 feature expansion list](docs/V0_9_FEATURES.md) records 42
 proposals based on the shipped v0.8.0 code, with priorities, developer use cases,
 acceptance conditions, dependencies and a delivery sequence. Its recommended
 scope is F01–F08: operation ownership, anti-flicker timing, task aggregation,
@@ -2276,3 +2276,11 @@ These are proposed optional modules/component families, not shipped APIs. The
 entry there needs a separate architecture amendment. Existing loader IDs, preset
 mappings and configuration behavior remain unchanged. The expansion document is
 the canonical feature backlog; this section is its release-plan summary.
+
+The follow-up proposals F33–F42 add partial-data reveal, loading-attention
+coordination, stall explanations, worker progress, presentation handoff, session
+replay, local timing calibration, RTL layouts, strict-CSP export and truthful
+progress smoothing. Prioritize partial-data reveal and stall explanations if
+additional v0.9.0 scope is justified. These new entries remain unchecked; preserve
+the existing F01–F32 implementation marks without treating them as publication
+evidence.
