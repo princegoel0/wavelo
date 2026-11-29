@@ -234,12 +234,10 @@ export function createWorkflowGraph(nodes: readonly WorkflowBranchNode[]): Workf
   );
 
   const mapSnapshot = (snap: StageProgressSnapshot): WorkflowGraphSnapshot => {
-    const branches: Record<string, StageState> = {};
-    const failedIds: string[] = [];
-    for (const s of snap.stages) {
-      branches[s.id] = s;
-      if (s.status === 'failed') failedIds.push(s.id);
-    }
+    // `Object.fromEntries` creates an own property for every id, including `__proto__`,
+    // rather than letting a caller-selected key re-parent the snapshot object.
+    const branches = Object.fromEntries(snap.stages.map((s) => [s.id, s]));
+    const failedIds = snap.stages.filter((s) => s.status === 'failed').map((s) => s.id);
     return {
       orderedIds,
       branches,

@@ -1810,6 +1810,34 @@ if (copyStandaloneBtn) {
   });
 }
 
+// Resolve dynamic option values by attribute equality rather than interpolating user or
+// URL data into a CSS selector. This keeps malformed values inert.
+const selectHasValue = (selectId, value) =>
+  typeof value === 'string' &&
+  Array.from(document.querySelectorAll('#' + selectId + ' option')).some((option) => option.value === value);
+
+const findBrandControl = (key) =>
+  Array.from(document.querySelectorAll('#brand-controls [data-brand-key]')).find(
+    (control) => control.dataset.brandKey === key
+  );
+
+function applyBrandConfig(source) {
+  if (!source || typeof source !== 'object' || Array.isArray(source)) return;
+  for (const [key, value] of Object.entries(source)) {
+    const control = findBrandControl(key);
+    if (!control) continue;
+    if (control.type === 'checkbox') control.checked = Boolean(value);
+    else control.value = String(value);
+  }
+}
+
+const findSurfaceButton = (value) =>
+  typeof value === 'string'
+    ? Array.from(document.querySelectorAll('.canvas-modes [data-bg]')).find(
+        (button) => button.getAttribute('data-bg') === value
+      )
+    : undefined;
+
 // F08: Studio JSON configuration export/import round-trip
 function exportStudioConfig() {
   const payload = {
@@ -1833,13 +1861,17 @@ function exportStudioConfig() {
     surface: document.querySelector('.canvas-modes [data-bg].active')?.getAttribute('data-bg') || 'dark'
   };
   if (design.value.startsWith('brand-')) {
-    const brand = {};
-    for (const el of document.querySelectorAll('#brand-controls [data-brand-key]')) {
-      brand[el.dataset.brandKey] = el.type === 'checkbox' ? el.checked : el.value;
-    }
+    const brand = Object.fromEntries(
+      Array.from(document.querySelectorAll('#brand-controls [data-brand-key]')).map((control) => [
+        control.dataset.brandKey,
+        control.type === 'checkbox' ? control.checked : control.value
+      ])
+    );
     payload.brand = brand;
   }
-  return JSON.stringify(payload, null, 2);
+  const json = JSON.stringify(payload, null, 2);
+  if (json.length > 16384) throw new Error('Studio configuration exceeds 16384 characters.');
+  return json;
 }
 
 function importStudioConfig(rawJson) {
@@ -1853,11 +1885,11 @@ function importStudioConfig(rawJson) {
   if (parsed.version !== 1) {
     throw new Error('Unsupported configuration version; expected version 1.');
   }
-  if (typeof parsed.type !== 'string' || !document.querySelector('#design option[value="' + parsed.type + '"]')) {
+  if (!selectHasValue('design', parsed.type)) {
     throw new Error('Unknown loader design type.');
   }
   design.value = parsed.type;
-  if (typeof parsed.framework === 'string' && document.querySelector('#framework option[value="' + parsed.framework + '"]')) {
+  if (selectHasValue('framework', parsed.framework)) {
     framework.value = parsed.framework;
     document.querySelectorAll('.fw-tab').forEach((t) => t.classList.toggle('active', t.dataset.fw === framework.value));
   }
@@ -1874,12 +1906,7 @@ function importStudioConfig(rawJson) {
   if (document.querySelector('#tree-shaken-toggle')) document.querySelector('#tree-shaken-toggle').checked = Boolean(parsed.treeShaken);
   if (Number.isFinite(parsed.count) && document.querySelector('#count')) document.querySelector('#count').value = String(parsed.count);
   if (parsed.brand && typeof parsed.brand === 'object' && !Array.isArray(parsed.brand)) {
-    for (const [k, v] of Object.entries(parsed.brand)) {
-      const el = document.querySelector('#brand-controls [data-brand-key="' + k + '"]');
-      if (!el) continue;
-      if (el.type === 'checkbox') el.checked = Boolean(v);
-      else el.value = String(v);
-    }
+    applyBrandConfig(parsed.brand);
   }
   paint();
   return true;
@@ -1887,14 +1914,16 @@ function importStudioConfig(rawJson) {
 
 window.waveloStudioRoundTrip = { exportConfig: exportStudioConfig, importConfig: importStudioConfig };
 
-// F32: Local preset collections & comparison helper
+// F32: Versioned local preset collections. Side-by-side comparison rendering is deferred.
 const COLLECTION_KEY = 'wavelo-studio-collection-v1';
+const COLLECTION_LIMIT = 50;
 function loadCollection() {
   try {
     const raw = localStorage.getItem(COLLECTION_KEY);
     if (!raw) return { version: 1, items: [] };
     const parsed = JSON.parse(raw);
-    return parsed && parsed.version === 1 && Array.isArray(parsed.items) ? parsed : { version: 1, items: [] };
+    if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.items)) return { version: 1, items: [] };
+    return { version: 1, items: parsed.items.slice(-COLLECTION_LIMIT) };
   } catch (e) {
     return { version: 1, items: [] };
   }
@@ -1902,21 +1931,26 @@ function loadCollection() {
 function saveToCollection(name) {
   const col = loadCollection();
   const cfg = JSON.parse(exportStudioConfig());
-  col.items.push({ name: name || cfg.type, savedAt: new Date().toISOString(), config: cfg });
+  const label = typeof name === 'string' ? name.slice(0, 80) || cfg.type : cfg.type;
+  col.items.push({ name: label, savedAt: new Date().toISOString(), config: cfg });
+  if (col.items.length > COLLECTION_LIMIT) col.items = col.items.slice(-COLLECTION_LIMIT);
   try {
     localStorage.setItem(COLLECTION_KEY, JSON.stringify(col));
-    return true;
+    return { status: 'saved', count: col.items.length };
   } catch (e) {
-    return false;
+    return { status: 'unavailable', count: col.items.length };
   }
 }
 function validateCollection(rawJson) {
+  if (typeof rawJson !== 'string' || rawJson.length > 262144) throw new Error('Collection JSON exceeds 256 KiB.');
   const parsed = JSON.parse(rawJson);
-  if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.items)) throw new Error('Invalid collection format');
+  if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.items) || parsed.items.length > COLLECTION_LIMIT) {
+    throw new Error('Invalid collection format.');
+  }
   const staleIds = [];
   for (const item of parsed.items) {
     const t = item && item.config && item.config.type;
-    if (typeof t !== 'string' || !document.querySelector('#design option[value="' + t + '"]')) staleIds.push(String(t));
+    if (!selectHasValue('design', t)) staleIds.push(String(t));
   }
   return { valid: staleIds.length === 0, staleIds, count: parsed.items.length };
 }
@@ -1925,8 +1959,16 @@ window.waveloCollections = { load: loadCollection, saveCurrent: saveToCollection
 const saveFavoriteBtn = document.querySelector('#save-favorite');
 if (saveFavoriteBtn) {
   saveFavoriteBtn.addEventListener('click', () => {
-    const ok = saveToCollection(design.value);
-    showToast(ok ? 'Saved "' + design.value + '" to local collection.' : 'Saved in memory (localStorage unavailable).');
+    try {
+      const result = saveToCollection(design.value);
+      if (result.status === 'saved') {
+        showToast('Saved "' + design.value + '" to local collection (' + result.count + ').');
+      } else {
+        showToast('Collection could not be persisted in local storage.');
+      }
+    } catch (err) {
+      showToast('Could not save: ' + (err instanceof Error ? err.message : String(err)));
+    }
   });
 }
 
@@ -2006,10 +2048,10 @@ try {
   const hash = window.location.hash.slice(1);
   if (hash) {
     const params = new URLSearchParams(hash);
-    if (params.has('type') && document.querySelector('#design option[value="' + params.get('type') + '"]')) {
+    if (params.has('type') && selectHasValue('design', params.get('type'))) {
       design.value = params.get('type');
     }
-    if (params.has('framework') && document.querySelector('#framework option[value="' + params.get('framework') + '"]')) {
+    if (params.has('framework') && selectHasValue('framework', params.get('framework'))) {
       framework.value = params.get('framework');
       document.querySelectorAll('.fw-tab').forEach((t) => {
         t.classList.toggle('active', t.dataset.fw === framework.value);
@@ -2031,20 +2073,12 @@ try {
     if (params.has('treeShaken') && document.querySelector('#tree-shaken-toggle')) document.querySelector('#tree-shaken-toggle').checked = true;
     if (params.has('value')) document.querySelector('#progress').value = params.get('value');
     if (params.has('brand') && params.get('brand').length <= 4096) {
-      const brandObj = JSON.parse(params.get('brand'));
-      if (brandObj && typeof brandObj === 'object' && !Array.isArray(brandObj)) {
-        for (const [k, v] of Object.entries(brandObj)) {
-          const el = document.querySelector('#brand-controls [data-brand-key="' + k + '"]');
-          if (!el) continue;
-          if (el.type === 'checkbox') el.checked = Boolean(v);
-          else el.value = String(v);
-        }
-      }
+      applyBrandConfig(JSON.parse(params.get('brand')));
     }
-    if (params.has('pattern') && document.querySelector('#variant-select option[value="' + params.get('pattern') + '"]')) {
+    if (params.has('pattern') && selectHasValue('variant-select', params.get('pattern'))) {
       document.querySelector('#variant-select').value = params.get('pattern');
     }
-    if (params.has('state') && document.querySelector('#state-select option[value="' + params.get('state') + '"]')) {
+    if (params.has('state') && selectHasValue('state-select', params.get('state'))) {
       document.querySelector('#state-select').value = params.get('state');
     }
     if (params.has('count') && document.querySelector('#count')) {
@@ -2056,14 +2090,13 @@ try {
         s.classList.toggle('active', s.dataset.color.toLowerCase() === params.get('secondaryColor').toLowerCase());
       });
     }
-    if (params.has('surface') && document.querySelector('.canvas-modes [data-bg="' + params.get('surface') + '"]')) {
-      document.querySelectorAll('.canvas-modes [data-bg]').forEach((b) => b.classList.remove('active'));
-      const targetBg = document.querySelector('.canvas-modes [data-bg="' + params.get('surface') + '"]');
-      if (targetBg) {
-        targetBg.classList.add('active');
-        stage.classList.remove('stage-dark', 'stage-dim', 'stage-light', 'stage-black', 'stage-brand', 'stage-glass', 'stage-neon', 'stage-grid');
-        stage.classList.add('stage-' + params.get('surface'));
-      }
+    const surfaceButton = params.has('surface') ? findSurfaceButton(params.get('surface')) : undefined;
+    if (surfaceButton) {
+      const surface = surfaceButton.getAttribute('data-bg');
+      document.querySelectorAll('.canvas-modes [data-bg]').forEach((button) => button.classList.remove('active'));
+      surfaceButton.classList.add('active');
+      stage.classList.remove('stage-dark', 'stage-dim', 'stage-light', 'stage-black', 'stage-brand', 'stage-glass', 'stage-neon', 'stage-grid');
+      stage.classList.add('stage-' + surface);
     }
   }
 } catch (e) {}

@@ -1,20 +1,15 @@
-# v0.9.0 feature expansion list
+# v0.9.0 feature record
 
-**Status:** Implementation checklist plus proposed expansion; not a publication record or release commitment.
+**Status:** Implemented release candidate for `@wavelo/async@0.9.0` and the v0.9.0 package
+family. This document records shipped behavior and explicitly deferred enhancements; it
+is not a proposal backlog.
 
-**Baseline reviewed:** Repository v0.8.0, 29 November 2026.  
+**Implementation baseline:** Repository v0.8.0, reviewed 29 November 2026.  
 **Release theme:** Make loading behavior as reusable as loading visuals.
 
-This is the canonical v0.9.0 candidate list referenced by the [PRD](../PRD.md).
-All feature names and API names below are proposals. Implementation should begin
-with the recommended scope, not all 42 candidates at once. New checkboxes remain open
-until implementation, documentation and the relevant release gates are complete.
-
-**Follow-up review, 29 November 2026:** F01–F32 already carry completion marks in
-the working tree, and `packages/async` now contains implementations for that family.
-Those marks are preserved, not re-certified by this planning review. F33–F42 below
-are ten additional, unchecked proposals screened against both the original list
-and the current async modules. A checked row does not establish npm publication.
+The original candidate list below remains the feature map. Rows marked `[x]` have a
+maintained implementation and regression coverage. Deferred sub-features are stated in
+the acceptance text rather than implied by a checkmark.
 
 ## What the shipped code already provides
 
@@ -36,14 +31,12 @@ not as newly discovered requirements or claims that the shipped API is defective
 1. Preserve the v0.8 alias/preset freeze, import paths and existing behavior. Do
    not repurpose a preset, rename a loader, or add orchestration fields to the
    existing `LoaderConfig` merely to support the new controllers.
-2. The PRD's pre-0.8 public-surface freeze remains the default for the existing
-   seven packages. New controllers and component families should use separately
-   versioned, optional family packages. An additive subpath in an existing package
-   requires an explicit architecture amendment before implementation. This
-   planning document does not silently relax that freeze.
-3. Keep the controller implementation independent of UI frameworks, DOM globals
-   and the visual catalog. Bindings subscribe to it. New package names are
-   provisional until naming, availability and release-manifest work is complete.
+2. The v0.8 public-surface freeze remains in force for the existing seven visual
+   packages. `@wavelo/async` is the separately published behavior package added in
+   v0.9.0; it does not repurpose existing IDs or extend `LoaderConfig` in place.
+3. The headless controller is independent of UI framework code and the visual catalog.
+   DOM, style and framework subpaths subscribe to it. `@wavelo/core` is an exact runtime
+   dependency only for those visual/style subpaths; framework peers are optional.
 4. Existing hooks, composables and stores keep their contracts. Reusing the new
    implementation internally is allowed only when compatibility tests prove the
    same observable behavior; richer semantics belong to the new opt-in API.
@@ -104,13 +97,14 @@ coherent release. Effort is relative: **S** isolated work, **M** cross-module wo
 | F29 — [x] | **Authored low-motion treatments.** Make complex designs legible when rotation is disabled. | Per-design static poses or restrained alternatives, optional intensity in the new theme layer; audit existing reduced-motion behavior first. | Existing `auto`/`always`/`never` contracts remain unchanged; no motion is added under `always`; every alternate preserves the visual identity and meaning. | M; F20, per-design visual review |
 | F30 — [x] | **Build-time loader export tool.** Produce only the styles and examples a team uses. | Explicit design allowlist, CSS/layered-CSS output, framework snippets and a bundle report; validate selected IDs and configuration. | Deterministic offline generation, no arbitrary config execution, correct shared-keyframe deduplication and published-consumer imports; report actual savings against current modular imports. | L; F23, existing modular exports |
 | F31 — [x] | **Deterministic consumer testing helpers.** Make loading states easy to test in consuming apps. | Optional fake-clock driver and scenarios for fast, slow, overlapping, cancelled, failed and streaming work; animation phase capture helper. | Tests require no real sleeps or network, existing fake timers integrate, cleanup assertions are available; no test utilities enter production bundles. | M; F01–F03; reusable internally first |
-| F32 — [x] | **Local preset collections and comparison mode.** Help teams evaluate and reuse approved loaders. | Studio favorites, side-by-side phase/motion/theme comparison and versioned file export/import; builds on existing previews and F08. | Works without an account; stale IDs/migrations are reported; exact configurations round-trip; local storage failure falls back gracefully. | M; F08, F20, F23 |
+| F32 — [partial] | **Local preset collections.** Help teams save, validate and reuse approved loaders. | **Shipped in 0.9.0:** Studio favorites, versioned local storage, configuration export/import, stale-design reporting and graceful storage fallback. **Deferred to a later release:** side-by-side phase/motion/theme rendering. | Works without an account; stale IDs/migrations are reported; exact configurations round-trip; local storage failure falls back gracefully without claiming persistence. | M; F08, F20, F23 |
 
-### Additional innovation candidates — F33–F42
+### Additional innovation areas — F33–F42
 
-These extend specific gaps rather than repeat existing features. P1 candidates
-are nearer-term additions; P2 candidates need a prototype before committing to
-v0.9.0. None is a new release blocker. Effort uses the same S/M/L scale above.
+These extend specific gaps beyond F01–F32. The 0.9.0 release candidate implements the
+headless controller, DOM and binding portions listed below; examples and release gates are
+recorded in `CHANGELOG.md` and verified by the CI workflow. Effort uses the same S/M/L
+scale above.
 
 | ID / status | Feature and developer value | Proposed scope and difference from existing work | Acceptance condition | Priority / effort / dependencies |
 | --- | --- | --- | --- | --- |
@@ -225,37 +219,29 @@ packed packages and the relevant maintained example.
 | 4. Practical adoption | F08, updated examples and guides | Config round-trip works; each maintained example demonstrates a fast request, overlapping requests and one real-progress scenario. |
 | 5. Optional expansion | Prefer F11 and F14, then F09/F10 | Add only if the foundation is ready and new family packaging is validated. Other P1/P2 candidates remain backlog. |
 
-The initial recommended release scope was **F01–F08**, with skeleton composition
-(F11) and stage-aware progress (F14) as stretch additions. Preserve the current
-implementation checklist and validate it against the release gates. For further
-expansion, prefer F33 and F35 before the other new candidates. The full list is an
-inventory of 42 features, not a recommendation to ship all of them in one minor
-release; F33–F42 remain proposals until separately implemented and verified.
+The original P0 scope was **F01–F08**, with F11 and F14 as stretch additions. The 0.9.0
+release candidate implements all headless, DOM and binding areas F01–F42, with the F32
+visual comparison mode explicitly deferred. The delivery sequence is retained to preserve
+the engineering history; it no longer describes unknown release scope.
 
 ## Release acceptance and success measures
 
 - Existing imports, frozen preset snapshots, config validation, renderer semantics
-  and all supported framework floors remain compatible. No version bump or new
-  published package is part of this documentation change.
-- New controllers have zero runtime dependencies and import no DOM globals,
-  framework code or catalog CSS. Verify this from packed consumer bundles.
-- Compare the seven existing package bundles against the v0.8 baseline. The
-  target for opt-in behavior is no added cost for existing consumers; any measured
-  increase needs an explanation and an explicitly reviewed budget, not a blind
-  budget increase. Establish separate budgets for new entries after prototypes.
-- Run the repository's existing checks, packed-package and production-example
-  builds, adversarial validation, browser suites, visual checks, layout and runtime
-  profiling for the changed surfaces. Test slow completion, racing completion,
-  double settlement, cancellation, nested regions, hydration and teardown.
-- Maintain a behavior matrix showing which bindings ship and which remain proposed.
-  Every claimed binding uses the same conformance fixtures. Do not call a recipe a
-  native integration or claim unavailable framework parity.
-- Measure developer value with executable before/after recipes: application code
-  removed for a search box, multi-request dashboard, save action and staged upload.
-  Measure spinner flash frequency, retained DOM identity, teardown leaks and
-  layout shifts in fixtures; report observations, not unmeasured improvement claims.
-- Keep new catalog designs tied to a concrete use case and distinct behavior.
-  Prefer composing existing designs for the workflow candidates above.
+  and all supported framework floors remain compatible. All eight published packages
+  and their internal pins are aligned at 0.9.0.
+- The headless root entry imports no DOM globals, framework code or catalog CSS.
+  `@wavelo/core` is an exact dependency for the documented DOM/style subpaths, while
+  every framework peer is optional. Packed consumer tests enforce both statements.
+- The seven existing visual bundles remain against the v0.8 baseline; `@wavelo/async`
+  receives separate measured budgets and does not silently enter existing consumer cost.
+- Run the repository's checks, packed-package and production-example builds,
+  adversarial validation, browser suites, visual checks, layout and runtime profiling.
+  The async suite covers slow completion, racing completion, double settlement,
+  cancellation, nested regions, hydration and teardown.
+- Every claimed binding is tested against the published artifact at its declared framework
+  floor. Recipes remain recipes unless they have a maintained integration and tests.
+- Measure retained DOM identity, listener/timer cleanup and layout behavior in fixtures;
+  report observations rather than unmeasured improvement claims.
 
 ## Explicitly deferred
 

@@ -58,6 +58,7 @@ export function createLoadingController<T = unknown>(
   const listeners = new Set<(snapshot: LoadingSnapshot<T>) => void>();
   let nextId = 0;
   let activeAbort: AbortController | null = null;
+  let activeContext: OperationContext<T> | null = null;
   let externalCleanup: (() => void) | null = null;
   let showTimer: ReturnType<typeof setTimeout> | null = null;
   let hideTimer: ReturnType<typeof setTimeout> | null = null;
@@ -125,6 +126,7 @@ export function createLoadingController<T = unknown>(
     if (snapshot.disposed || id !== snapshot.operationId || !snapshot.pending) return;
     cleanupExternal();
     activeAbort = null;
+    activeContext = null;
     if (showTimer !== null) {
       scheduler.clearTimeout(showTimer);
       showTimer = null;
@@ -183,6 +185,11 @@ export function createLoadingController<T = unknown>(
 
     clearTimers();
     cleanupExternal();
+    // Visual timing state is per-operation: a new current operation must derive
+    // `visible`/`isSlow` and the minVisible window from its own timeline, never
+    // inherit a partially consumed window from the superseded operation.
+    visibleSince = null;
+    activeContext = null;
     if (activeAbort) {
       activeAbort.abort();
     }
@@ -226,7 +233,7 @@ export function createLoadingController<T = unknown>(
     }
 
     const initialVisible = showDelay === 0 || snapshot.visible;
-    if (initialVisible && visibleSince === null) {
+    if (initialVisible) {
       visibleSince = scheduler.now();
     }
 
@@ -262,7 +269,7 @@ export function createLoadingController<T = unknown>(
 
     const isCurrent = () => !snapshot.disposed && snapshot.operationId === id;
 
-    return {
+    const context: OperationContext<T> = {
       id,
       signal: abortController.signal,
       isCurrent,
@@ -278,6 +285,8 @@ export function createLoadingController<T = unknown>(
         settle(id, 'cancelled', {});
       }
     };
+    activeContext = context;
+    return context;
   };
 
   const run = async <R = T>(
@@ -313,6 +322,7 @@ export function createLoadingController<T = unknown>(
       activeAbort.abort();
       activeAbort = null;
     }
+    activeContext = null;
     visibleSince = null;
     emit({
       operationId: snapshot.operationId,
@@ -335,6 +345,7 @@ export function createLoadingController<T = unknown>(
       activeAbort.abort();
       activeAbort = null;
     }
+    activeContext = null;
     visibleSince = null;
     listeners.clear();
     snapshot = {
@@ -355,6 +366,7 @@ export function createLoadingController<T = unknown>(
         listeners.delete(listener);
       };
     },
+    getCurrentOperation: () => (snapshot.pending && !snapshot.disposed ? activeContext : null),
     start,
     run,
     reset,

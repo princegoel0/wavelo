@@ -5,6 +5,17 @@ export interface TaskRegistration {
   total?: number;
 }
 
+/**
+ * Sanitized failure record exposed through `TaskGroupSnapshot.errors`.
+ * Only the task id plus clipped `name`/`message` strings are retained; the
+ * original error object (and any payloads attached to it) is never stored.
+ */
+export interface TaskFailureInfo {
+  id: string;
+  name: string;
+  message: string;
+}
+
 export interface TaskGroupSnapshot {
   busy: boolean;
   pendingCount: number;
@@ -15,6 +26,8 @@ export interface TaskGroupSnapshot {
   indeterminate: boolean;
   percent: number | undefined;
   partialPercent: number | undefined;
+  /** Sanitized failure summaries for tasks currently in the `error` state, in registration order. */
+  errors: readonly TaskFailureInfo[];
   disposed: boolean;
 }
 
@@ -37,6 +50,44 @@ interface InternalTask {
   completed: number;
   total: number | undefined;
   status: LoadingStatus;
+  error?: { name: string; message: string };
+}
+
+const MAX_FAILURE_NAME_LENGTH = 64;
+const MAX_FAILURE_MESSAGE_LENGTH = 280;
+
+function clipText(value: string, maxLength: number, fallback: string): string {
+  const trimmed = typeof value === 'string' && value.length > 0 ? value : fallback;
+  return trimmed.length > maxLength ? trimmed.slice(0, maxLength) : trimmed;
+}
+
+/**
+ * Reduces an arbitrary failure value to bounded primitive strings so the snapshot
+ * never retains error objects, attached payloads, or large message bodies.
+ */
+function sanitizeFailure(error: unknown): { name: string; message: string } {
+  if (error === undefined) return { name: 'Error', message: 'Task failed' };
+  if (typeof error === 'string') {
+    return { name: 'Error', message: clipText(error, MAX_FAILURE_MESSAGE_LENGTH, 'Task failed') };
+  }
+  if (typeof error === 'object' && error !== null) {
+    const record = error as { name?: unknown; message?: unknown };
+    const name = typeof record.name === 'string' ? record.name : 'Error';
+    const message = typeof record.message === 'string' ? record.message : describeUnknownFailure(error);
+    return {
+      name: clipText(name, MAX_FAILURE_NAME_LENGTH, 'Error'),
+      message: clipText(message, MAX_FAILURE_MESSAGE_LENGTH, 'Task failed')
+    };
+  }
+  return { name: 'Error', message: clipText(describeUnknownFailure(error), MAX_FAILURE_MESSAGE_LENGTH, 'Task failed') };
+}
+
+function describeUnknownFailure(error: unknown): string {
+  try {
+    return String(error);
+  } catch {
+    return 'Task failed';
+  }
 }
 
 function assertValidWeight(weight: number): number {
@@ -60,12 +111,15 @@ function computeSnapshot(tasks: Map<string, InternalTask>, disposed: boolean): T
   let knownWeightSum = 0;
   let knownWeightedFraction = 0;
   let hasUnknownProgress = false;
+  const errors: TaskFailureInfo[] = [];
 
-  for (const task of tasks.values()) {
+  for (const [id, task] of tasks.entries()) {
     if (task.status === 'pending') pendingCount++;
     else if (task.status === 'success') completedCount++;
-    else if (task.status === 'error') failedCount++;
-    else if (task.status === 'cancelled') cancelledCount++;
+    else if (task.status === 'error') {
+      failedCount++;
+      if (task.error) errors.push({ id, name: task.error.name, message: task.error.message });
+    } else if (task.status === 'cancelled') cancelledCount++;
 
     if (task.total !== undefined) {
       const fraction = task.status === 'success' ? 1 : Math.max(0, Math.min(1, task.completed / task.total));
@@ -89,6 +143,7 @@ function computeSnapshot(tasks: Map<string, InternalTask>, disposed: boolean): T
     indeterminate,
     percent: indeterminate ? undefined : partialPercent,
     partialPercent,
+    errors,
     disposed
   };
 }
@@ -96,6 +151,15 @@ function computeSnapshot(tasks: Map<string, InternalTask>, disposed: boolean): T
 /**
  * Scoped task group and weighted progress aggregator (F03).
  * Tracks multiple independent operations without scheduling the underlying work.
+ *
+ * Failure retention (F03 error reporting): `fail(id, error)` reduces the failure to
+ * a bounded `TaskFailureInfo` (`name` clipped to 64 characters, `message` to 280).
+ * Only these primitives are stored and exposed via `TaskGroupSnapshot.errors` in
+ * registration order; the original error object is not referenced, so attached
+ * payloads are released immediately. Re-`fail`ing a task replaces its summary,
+ * settling a task otherwise (success/cancel), restarting it, `remove`, `reset`, and
+ * `dispose` all drop its error entry, keeping retained failure data bounded by the
+ * live task count.
  */
 export function createTaskGroup(): TaskGroup {
   const tasks = new Map<string, InternalTask>();
@@ -125,11 +189,22 @@ export function createTaskGroup(): TaskGroup {
     emit();
   };
 
-  const settleTask = (id: string, status: 'success' | 'error' | 'cancelled') => {
+  const settleTask = (id: string, status: 'success' | 'error' | 'cancelled', error?: unknown) => {
     if (disposed) return;
     const task = tasks.get(id);
-    if (!task || task.status === status) return;
+    if (!task) return;
+    if (status === 'error') {
+      const info = sanitizeFailure(error);
+      const unchanged = task.status === 'error' && task.error && task.error.name === info.name && task.error.message === info.message;
+      if (unchanged) return;
+      task.status = 'error';
+      task.error = info;
+      emit();
+      return;
+    }
+    if (task.status === status) return;
     task.status = status;
+    task.error = undefined;
     if (status === 'success' && task.total !== undefined) {
       task.completed = task.total;
     }
@@ -158,7 +233,7 @@ export function createTaskGroup(): TaskGroup {
       emit();
     },
     complete: (id) => settleTask(id, 'success'),
-    fail: (id) => settleTask(id, 'error'),
+    fail: (id, error) => settleTask(id, 'error', error),
     cancel: (id) => settleTask(id, 'cancelled'),
     remove: (id) => {
       if (disposed || !tasks.delete(id)) return;

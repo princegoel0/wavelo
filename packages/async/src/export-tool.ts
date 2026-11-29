@@ -49,6 +49,7 @@ export function exportLoaderBundle(
   let css = [...slices.values()].join('\n');
   if (options.layer) {
     const layerName = options.layerName ?? 'wavelo';
+    if (!/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(layerName)) throw new Error(`Unsafe @layer name: ${layerName}`);
     css = `@layer ${layerName} {\n${css}\n}`;
   }
 
@@ -76,6 +77,10 @@ export interface StaticCspConfigEntry {
   color?: string;
 }
 
+const SAFE_CLASS = /^[a-zA-Z][a-zA-Z0-9_-]*$/;
+const SAFE_LENGTH = /^(?:\d+(?:\.\d+)?(?:px|rem|em|%)|0)$/;
+const SAFE_COLOR = /^(?:#[0-9a-f]{3}(?:[0-9a-f]{3})?|rgba?\(\s*\d{1,3}%?\s*,\s*\d{1,3}%?\s*,\s*\d{1,3}%?(?:\s*,\s*(?:\d{1,3}%?|\d*\.\d+)\s*)?\)|hsla?\(\s*\d{1,3}(?:deg)?\s*,\s*\d{1,3}%\s*,\s*\d{1,3}%(?:\s*,\s*(?:\d{1,3}%?|\d*\.\d+)\s*)?\)|currentColor|transparent)$/i;
+
 /**
  * Strict-CSP static export mode (F41).
  * Emits external CSS classes for a bounded config allowlist so consumers running
@@ -87,20 +92,26 @@ export function exportStaticStrictCsp(entries: readonly StaticCspConfigEntry[]) 
   const diagnostics: string[] = [];
 
   for (const entry of entries) {
-    if (!/^[a-zA-Z0-9_-]+$/.test(entry.className)) {
+    if (!SAFE_CLASS.test(entry.className)) {
       diagnostics.push(`Invalid className "${entry.className}" skipped.`);
       continue;
     }
     const decls: string[] = [];
-    if (entry.size) decls.push(`--wavelo-size:${entry.size}`);
-    if (entry.color) decls.push(`--wavelo-color:${entry.color}`);
+    if (entry.size !== undefined) {
+      if (!SAFE_LENGTH.test(entry.size)) diagnostics.push(`Invalid size "${entry.size}" skipped for .${entry.className}.`);
+      else decls.push(`--wavelo-size:${entry.size}`);
+    }
+    if (entry.color !== undefined) {
+      if (!SAFE_COLOR.test(entry.color)) diagnostics.push(`Invalid color "${entry.color}" skipped for .${entry.className}.`);
+      else decls.push(`--wavelo-color:${entry.color}`);
+    }
     if (decls.length > 0) rules.push(`.${entry.className}{${decls.join(';')}}`);
   }
 
   const css = `${base.css}\n${rules.join('\n')}`.trim();
   return {
     css,
-    classCount: entries.length,
+    classCount: rules.length,
     cssBytes: new TextEncoder().encode(css).byteLength,
     diagnostics
   };

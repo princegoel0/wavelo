@@ -22,6 +22,9 @@ now measures the current workspace core; its earlier figure used a stale local d
 | `@wavelo/svelte` | 340,411 | 60.8 KB (62,212 B) | 67,584 |
 | `@wavelo/web-components` | 342,774 | 61.7 KB (63,159 B) | 67,584 |
 | `@wavelo/vanilla` | 340,613 | 60.9 KB (62,320 B) | 67,584 |
+| `@wavelo/async` — controller, task group and announcer | 7,335 | 2.6 KB (2,689 B) | 3,072 |
+| `@wavelo/async/dom` — visual runtime and loader/busy-region handles | 344,149 | 61.9 KB (63,370 B) | 70,656 |
+| `@wavelo/async/react` — controller hook, with React external | 4,456 | 1.6 KB (1,636 B) | 2,048 |
 | `@wavelo/core/styles.css` (all designs, loaded once) | 285,416 raw | 43,727 | — |
 
 The budget that backs the "modular catalog" claim is `individual-loader`: a design

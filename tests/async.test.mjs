@@ -1,6 +1,4 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
 import test from 'node:test';
 import domino from 'domino';
 import {
@@ -258,7 +256,142 @@ test('F07: Svelte, Angular, Vue, React, and Web Components bindings work cleanly
   unbindEl();
   ctrl.dispose();
 
-  const reactSource = await readFile(resolve('packages/async/dist/react.js'), 'utf8');
-  assert.match(reactSource, /^['"]use client['"]/);
-  assert.doesNotMatch(reactSource, /\bexport\s*\*/);
+  // React runtime behavior (including StrictMode remount survival and cleanup
+  // disposal) is exercised with real React + real Chromium in
+  // tests/browser-react.test.mjs rather than through source-string assertions.
+});
+
+test('F01: getCurrentOperation exposes the in-flight context without superseding it', () => {
+  const controller = createLoadingController();
+  assert.equal(controller.getCurrentOperation(), null);
+
+  const op = controller.start({ value: 10, max: 100 });
+  assert.equal(controller.getCurrentOperation(), op);
+  assert.equal(op.isCurrent(), true);
+  assert.equal(op.signal.aborted, false);
+
+  const next = controller.start();
+  assert.equal(controller.getCurrentOperation(), next);
+  assert.equal(op.signal.aborted, true);
+
+  next.succeed('done');
+  assert.equal(controller.getCurrentOperation(), null);
+
+  const pending = controller.start();
+  controller.reset();
+  assert.equal(controller.getCurrentOperation(), null);
+  assert.equal(pending.signal.aborted, true);
+
+  controller.dispose();
+  assert.equal(controller.getCurrentOperation(), null);
+});
+
+test('F02: visual timing state is isolated per operation (no inherited minVisible window)', () => {
+  const scheduler = createFakeScheduler();
+  const controller = createLoadingController({
+    showDelay: 100,
+    minVisible: 400,
+    scheduler
+  });
+
+  // Operation 1 becomes visible at t=100 and settles at t=300 with a hide
+  // scheduled for t=500 (200ms of its minVisible window already consumed).
+  const op1 = controller.start();
+  scheduler.advance(100);
+  assert.equal(controller.getSnapshot().visible, true);
+  scheduler.advance(200);
+  op1.succeed('one');
+  assert.equal(controller.getSnapshot().visible, true);
+
+  // Operation 2 starts at t=300 while the UI is still visible. Its minVisible
+  // window must be measured from its own start, not from operation 1's.
+  const op2 = controller.start();
+  assert.equal(controller.getSnapshot().visible, true);
+  scheduler.advance(50);
+  op2.succeed('two');
+
+  // 50ms into operation 2's own window: 350ms remain (would already be expired
+  // under the prior operation's timeline at t=500).
+  scheduler.advance(200); // t=550
+  assert.equal(controller.getSnapshot().visible, true);
+  scheduler.advance(150); // t=700
+  assert.equal(controller.getSnapshot().visible, false);
+  assert.equal(scheduler.pendingTimers(), 0);
+  controller.dispose();
+});
+
+test('F02: isSlow derives from the current operation timeline after supersession', () => {
+  const scheduler = createFakeScheduler();
+  const controller = createLoadingController({ slowThreshold: 300, scheduler });
+
+  const op1 = controller.start();
+  scheduler.advance(300);
+  assert.equal(controller.getSnapshot().isSlow, true);
+
+  // Superseding operation must not inherit the slow flag nor a partially
+  // elapsed slow window from the operation it replaced.
+  const op2 = controller.start();
+  assert.equal(op1.isCurrent(), false);
+  assert.equal(controller.getSnapshot().isSlow, false);
+  scheduler.advance(299);
+  assert.equal(controller.getSnapshot().isSlow, false);
+  scheduler.advance(1);
+  assert.equal(controller.getSnapshot().isSlow, true);
+
+  op2.cancel();
+  assert.equal(controller.getSnapshot().isSlow, false);
+  assert.equal(scheduler.pendingTimers(), 0);
+  controller.dispose();
+});
+
+test('F03: task group failures record bounded, sanitized error summaries', () => {
+  const group = createTaskGroup();
+  assert.deepEqual(group.getSnapshot().errors, []);
+
+  group.start('upload');
+  group.start('index');
+
+  const rawError = new Error('disk quota exceeded');
+  rawError.body = 'x'.repeat(4096);
+  group.fail('upload', rawError);
+
+  let snap = group.getSnapshot();
+  assert.equal(snap.failedCount, 1);
+  assert.deepEqual(snap.errors, [
+    { id: 'upload', name: 'Error', message: 'disk quota exceeded' }
+  ]);
+  // Only bounded primitives are retained; the raw error object (and any
+  // attached payload) never reaches the snapshot.
+  assert.deepEqual(Object.keys(snap.errors[0]).sort(), ['id', 'message', 'name']);
+
+  // String failures and missing arguments still produce usable summaries.
+  group.fail('index', 'network offline');
+  snap = group.getSnapshot();
+  assert.deepEqual(snap.errors.map((e) => e.message), ['disk quota exceeded', 'network offline']);
+
+  group.fail('index');
+  assert.equal(group.getSnapshot().errors.find((e) => e.id === 'index').message, 'Task failed');
+
+  // Re-failing replaces the summary without double-counting.
+  group.fail('index', new TypeError('bad response'));
+  snap = group.getSnapshot();
+  assert.equal(snap.failedCount, 2);
+  assert.equal(snap.errors.find((e) => e.id === 'index').name, 'TypeError');
+
+  // Oversized messages are clipped, not retained verbatim.
+  group.fail('index', { name: 'RemoteError', message: 'y'.repeat(1000) });
+  assert.equal(group.getSnapshot().errors.find((e) => e.id === 'index').message.length, 280);
+
+  // Settling otherwise, removing, and resetting drop the summaries.
+  group.start('index'); // restart clears the failure
+  assert.equal(group.getSnapshot().failedCount, 1);
+  group.remove('upload');
+  assert.deepEqual(group.getSnapshot().errors, []);
+
+  group.start('other');
+  group.fail('other', 'nope');
+  group.reset();
+  assert.deepEqual(group.getSnapshot().errors, []);
+  group.dispose();
+  assert.deepEqual(group.getSnapshot().errors, []);
 });

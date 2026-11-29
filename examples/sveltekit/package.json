@@ -14,6 +14,7 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
+    "@wavelo/async": "0.9.0",
     "@wavelo/core": "0.9.0",
     "@wavelo/svelte": "0.9.0"
   },

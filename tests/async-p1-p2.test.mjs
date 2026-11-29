@@ -189,6 +189,72 @@ test('F19 & F21 & F24 & F27: visibility coordinator, target style manager, diagn
   media.destroy();
 });
 
+test('F27: media readiness attaches one listener set and leaks none across source changes', () => {
+  const doc = domino.createDocument('<head></head><div id="host"></div>');
+  const host = doc.getElementById('host');
+
+  // Instrumented media double: tracks live listener registrations exactly.
+  const attached = new Map();
+  let totalAdded = 0;
+  const media = {
+    src: '',
+    setAttribute() {},
+    getAttribute() { return null; },
+    addEventListener(type, fn) {
+      totalAdded++;
+      if (!attached.has(type)) attached.set(type, new Set());
+      attached.get(type).add(fn);
+    },
+    removeEventListener(type, fn) {
+      attached.get(type)?.delete(fn);
+    },
+    activeCount: () => [...attached.values()].reduce((n, set) => n + set.size, 0),
+    emit(type) {
+      const set = attached.get(type);
+      if (!set) return;
+      const fns = [...set];
+      set.clear(); // once-handlers are removed by the DOM after firing
+      for (const fn of fns) fn();
+    }
+  };
+
+  const readiness = createMediaReadiness(media, host);
+  readiness.load('https://example.com/one.png');
+  assert.equal(media.activeCount(), 3, 'load/canplay/error for the current source');
+  assert.equal(readiness.getStatus(), 'loading');
+
+  // Rapid source changes: every superseded listener set is detached immediately,
+  // so active registrations never accumulate beyond one generation.
+  readiness.load('https://example.com/two.png');
+  readiness.load('https://example.com/three.png');
+  assert.equal(media.activeCount(), 3);
+
+  // Only the current generation can settle status: the obsolete first/second
+  // sources have no live listeners to fire (verified by activeCount and by the
+  // fact that emitting now targets only the third load).
+  media.emit('load');
+  assert.equal(readiness.getStatus(), 'ready');
+  assert.equal(media.activeCount(), 0, 'sibling once-listeners detach when one fires');
+
+  // Error path for a subsequent source, then destroy cleans any pending set.
+  readiness.load('https://example.com/four.png');
+  assert.equal(media.activeCount(), 3);
+  media.emit('error');
+  assert.equal(readiness.getStatus(), 'error');
+  assert.equal(media.activeCount(), 0);
+
+  readiness.load('https://example.com/five.png');
+  readiness.destroy();
+  assert.equal(media.activeCount(), 0, 'destroy removes unfired listeners');
+  readiness.destroy(); // idempotent
+  assert.equal(media.activeCount(), 0);
+
+  // Total registrations stay bounded: exactly three per load call (5 loads +
+  // no re-additions during teardown), proving superseded listeners are removed
+  // rather than re-attached.
+  assert.equal(totalAdded, 15);
+});
+
 test('F20 & F22 & F23 & F29 & F30 & F31: theme packs, custom registry, schema, export tool, fake clock', () => {
   const theme = createThemePack({
     version: 1,

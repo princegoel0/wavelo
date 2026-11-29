@@ -3,8 +3,10 @@ import { createTaskGroup } from './group.js';
 import type { TaskGroup, TaskGroupSnapshot } from './group.js';
 import type { LoadingController, LoadingControllerOptions, LoadingSnapshot } from './types.js';
 
+export type Subscriber<V> = (value: V, invalidate?: () => void) => void;
+
 export interface LoadingStore<T = unknown> {
-  subscribe: (run: (value: LoadingSnapshot<T>) => void) => () => void;
+  subscribe: (run: Subscriber<LoadingSnapshot<T>>, invalidate?: () => void) => () => void;
   getSnapshot: LoadingController<T>['getSnapshot'];
   start: LoadingController<T>['start'];
   run: LoadingController<T>['run'];
@@ -17,9 +19,13 @@ export function createLoadingStore<T = unknown>(
 ): LoadingStore<T> {
   const controller = createLoadingController<T>(options);
   return {
-    subscribe(listener) {
-      listener(controller.getSnapshot());
-      return controller.subscribe(listener);
+    subscribe(run, invalidate) {
+      run(controller.getSnapshot(), invalidate);
+      const unsubscribe = controller.subscribe((snapshot) => {
+        run(snapshot, invalidate);
+        invalidate?.();
+      });
+      return unsubscribe;
     },
     getSnapshot: controller.getSnapshot,
     start: controller.start,
@@ -30,7 +36,7 @@ export function createLoadingStore<T = unknown>(
 }
 
 export interface TaskGroupStore {
-  subscribe: (run: (value: TaskGroupSnapshot) => void) => () => void;
+  subscribe: (run: Subscriber<TaskGroupSnapshot>, invalidate?: () => void) => () => void;
   getSnapshot: TaskGroup['getSnapshot'];
   register: TaskGroup['register'];
   start: TaskGroup['start'];
@@ -46,9 +52,13 @@ export interface TaskGroupStore {
 export function createTaskGroupStore(): TaskGroupStore {
   const group = createTaskGroup();
   return {
-    subscribe(listener) {
-      listener(group.getSnapshot());
-      return group.subscribe(listener);
+    subscribe(run, invalidate) {
+      run(group.getSnapshot(), invalidate);
+      const unsubscribe = group.subscribe((snapshot) => {
+        run(snapshot, invalidate);
+        invalidate?.();
+      });
+      return unsubscribe;
     },
     getSnapshot: group.getSnapshot,
     register: group.register,

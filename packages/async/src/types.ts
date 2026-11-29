@@ -55,6 +55,14 @@ export interface OperationContext<T = unknown> {
 export interface LoadingController<T = unknown> {
   getSnapshot: () => LoadingSnapshot<T>;
   subscribe: (listener: (snapshot: LoadingSnapshot<T>) => void) => () => void;
+  /**
+   * The context of the currently pending operation, or `null` when no
+   * operation is pending (idle, settled, or disposed). Lets integrations
+   * that did not call `start` themselves (e.g. the worker progress bridge)
+   * observe and settle the application's in-flight operation without
+   * superseding it.
+   */
+  getCurrentOperation: () => OperationContext<T> | null;
   start: (options?: StartOperationOptions) => OperationContext<T>;
   run: <R = T>(
     task: (ctx: OperationContext<R>) => Promise<R>,

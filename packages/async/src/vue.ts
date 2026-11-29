@@ -1,9 +1,28 @@
-import { getCurrentScope, onScopeDispose, shallowRef } from 'vue';
+import * as vue from 'vue';
+import { shallowRef } from 'vue';
 import type { ShallowRef } from 'vue';
 import { createLoadingController } from './controller.js';
 import { createTaskGroup } from './group.js';
 import type { TaskGroup, TaskGroupSnapshot } from './group.js';
 import type { LoadingController, LoadingControllerOptions, LoadingSnapshot } from './types.js';
+
+type VueLifecycle = {
+  getCurrentScope?: () => unknown;
+  onScopeDispose?: (cleanup: () => void) => void;
+  getCurrentInstance?: () => unknown;
+  onUnmounted?: (cleanup: () => void) => void;
+};
+
+function bindDisposal(cleanup: () => void): void {
+  const api = vue as unknown as VueLifecycle;
+  if (typeof api.onScopeDispose === 'function' && typeof api.getCurrentScope === 'function' && api.getCurrentScope()) {
+    api.onScopeDispose(cleanup);
+    return;
+  }
+  if (typeof api.onUnmounted === 'function' && typeof api.getCurrentInstance === 'function' && api.getCurrentInstance()) {
+    api.onUnmounted(cleanup);
+  }
+}
 
 export interface UseVueLoadingControllerResult<T = unknown> {
   snapshot: ShallowRef<LoadingSnapshot<T>>;
@@ -23,12 +42,10 @@ export function useLoadingController<T = unknown>(
     snapshot.value = next;
   });
 
-  if (getCurrentScope()) {
-    onScopeDispose(() => {
-      unsubscribe();
-      controller.dispose();
-    });
-  }
+  bindDisposal(() => {
+    unsubscribe();
+    controller.dispose();
+  });
 
   return {
     snapshot,
@@ -53,12 +70,10 @@ export function useTaskGroup(): UseVueTaskGroupResult {
     snapshot.value = next;
   });
 
-  if (getCurrentScope()) {
-    onScopeDispose(() => {
-      unsubscribe();
-      group.dispose();
-    });
-  }
+  bindDisposal(() => {
+    unsubscribe();
+    group.dispose();
+  });
 
   return { snapshot, group, dispose: group.dispose };
 }

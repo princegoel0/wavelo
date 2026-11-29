@@ -46,7 +46,7 @@ Do not open a public issue for an exploitable defect. If that form is not availa
 open an issue whose title is only `security report` with no detail in it: the maintainer
 converts it into a private advisory and closes the issue.
 
-Wavelo 0.8.0 is maintained by one person and follows semantic versioning within the
+Wavelo 0.9.0 is maintained by one person and follows semantic versioning within the
 0.x line; full semantic-versioning guarantees begin at 1.0.0. There is no
 formal response-time SLA. The shape of a fix is still concrete: forward-port it in the
 next appropriate release, publish it as soon as it is verified, and file a CVE for

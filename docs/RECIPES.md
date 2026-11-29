@@ -408,4 +408,129 @@ return (
 );
 ```
 
+## Async operation controllers (`@wavelo/async`)
+
+A route bar answers "is anything happening". A controller answers the harder questions a
+real request raises: which response is the one the screen should show, whether a spinner
+should have painted at all for work that took 80ms, and what the difference is between an
+operation that failed and one the user walked away from. The controller is headless, so
+every framework binds the same snapshot; each of the five maintained examples binds one of
+its own, and [../examples/README.md](../examples/README.md) names the file.
+
+| Binding | Entry point | Demonstrated by |
+| --- | --- | --- |
+| React hook | `useLoadingController`, `useTaskGroup` from `@wavelo/async/react` | `examples/next-app-router` (controller), `examples/react-vite` (task group) |
+| Vue composable | `useLoadingController`, `useTaskGroup` from `@wavelo/async/vue` | `examples/nuxt` (controller) |
+| Svelte store | `createLoadingStore`, `createTaskGroupStore` from `@wavelo/async/svelte` | `examples/sveltekit` (loading store) |
+| Angular wrapper | `createAngularLoadingController`, `createAngularTaskGroup` from `@wavelo/async/angular` | `examples/angular-standalone` (controller) |
+| DOM handle | `createLoaderHandle`, `bindBusyRegion`, `mountStatusRegion` from `@wavelo/async/dom` | documented here, unit-tested in `tests/async.test.mjs` |
+| Web Component | `bindControllerToElement` from `@wavelo/async/web-components` | documented here, writes onto `<wavelo-loader>` |
+
+The three timing options are the whole presentation contract, and they are what lets a call
+site stop hand-writing `setTimeout`: `showDelay` holds a loader off screen until the
+operation has earned it, `minVisible` keeps one that painted from blinking out, and
+`slowThreshold` is the moment a long operation can be given its own copy. Verified by
+`tests/async.test.mjs` and by `npm run verify:examples`, which compiles every binding's call
+site against the built declarations.
+
+```tsx
+// React: the latest start() owns the screen, and visible is not the same thing as pending.
+'use client';
+import { useLoadingController } from '@wavelo/async/react';
+
+const { snapshot, start, reset } = useLoadingController({ showDelay: 150, minVisible: 300, slowThreshold: 1200 });
+
+function save() {
+  const operation = start(); // supersedes whatever save is already in flight
+  void (async () => {
+    const draft = await persistDraft();
+    if (!operation.isCurrent()) return; // a newer click took the button over while this ran
+    operation.succeed(draft);
+    setTimeout(() => reset(), 1600); // the design's own success hold, not the request's
+  })();
+}
+```
+
+```ts
+// Vue: the snapshot is a shallow ref, so the component derives its own computeds from it.
+import { useLoadingController } from '@wavelo/async/vue';
+
+const saving = useLoadingController({ showDelay: 150, minVisible: 300 });
+const pending = computed(() => saving.snapshot.value.pending);
+const shown = computed(() => saving.snapshot.value.visible);
+```
+
+```svelte
+<!-- Svelte: a readable store, so $saving subscribes and the morph stays an attribute. -->
+<script>
+  import { createLoadingStore } from '@wavelo/async/svelte';
+
+  const saving = createLoadingStore({ showDelay: 150, minVisible: 300 });
+  $effect(() => () => saving.dispose());
+</script>
+
+<button disabled={$saving.pending} aria-busy={$saving.pending}>
+  {$saving.status === 'pending' ? 'Saving' : 'Save draft'}
+</button>
+<WaveloLoader type="button-confirm" data-wavelo-state={$saving.status} loading={$saving.visible} />
+```
+
+```ts
+// Angular: Observable-compatible, so it lands in a signal without AsyncPipe or Signals.
+readonly saving = createAngularLoadingController({ showDelay: 150, minVisible: 300 });
+readonly snapshot = signal(this.saving.getSnapshot());
+private readonly subscription = this.saving.subscribe((next) => this.snapshot.set(next));
+
+ngOnDestroy(): void {
+  this.subscription.unsubscribe();
+  this.saving.destroy();
+}
+```
+
+More than one request behind a single spinner is a task group, not a counter: the weight is
+what keeps a bar honest when the second of two stages is three times the work of the first,
+and `indeterminate` is the difference between an honest 25% and a made-up one.
+
+```ts
+import { createTaskGroup } from '@wavelo/async';
+
+const group = createTaskGroup();
+group.start('validate', { total: 1 });
+group.complete('validate');
+group.start('persist', { weight: 3, total: 1 });
+group.update('persist', 1, 3);
+
+group.getSnapshot(); // { busy: true, pendingCount: 1, percent: 25, indeterminate: false, … }
+```
+
+Without a framework, the same snapshot can drive DOM directly. `createLoaderHandle` patches
+compatible visual and ARIA attributes in place, so a CSS transition interpolates instead of
+swapping nodes; `bindBusyRegion` reference-counts `aria-busy` across nested owners; and
+`mountStatusRegion` keeps one polite `role="status"` node per container instead of one per
+loader. These are unit-tested against a DOM implementation and are deliberately not one of
+the five runnable projects.
+
+```ts
+import { createLoadingController } from '@wavelo/async';
+import { bindBusyRegion, createLoaderHandle, mountStatusRegion } from '@wavelo/async/dom';
+
+const controller = createLoadingController({ showDelay: 150, minVisible: 300 });
+const loader = createLoaderHandle(document.querySelector('#slot')!, { type: 'ring', label: 'Saving' });
+const releaseBusy = bindBusyRegion(document.querySelector('#panel')!).bindController(controller);
+const status = mountStatusRegion(document.querySelector('#panel')!);
+
+await controller.run(async (operation) => persistDraft(operation.signal));
+
+loader.destroy();
+status.destroy();
+releaseBusy();
+controller.dispose();
+```
+
+`@wavelo/async/web-components` is the one-call form of the same idea:
+`bindControllerToElement(controller, element)` writes `loading`, `data-wavelo-state` and
+`aria-busy` onto a `<wavelo-loader>` as the controller moves, and returns the unsubscribe.
+The element itself still comes from `@wavelo/web-components/register`, and a page that
+renders before an effect can run `ensureStyles` still imports `@wavelo/core/styles.css`.
+
 

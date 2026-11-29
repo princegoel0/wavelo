@@ -2,9 +2,11 @@
 
 Headless async loading controllers, anti-flicker timing, weighted task groups, and accessible DOM/framework bindings for Wavelo.
 
-- **Zero runtime dependencies** on the root entry (`@wavelo/async`).
+- **Dependencies:** The package declares `@wavelo/core` as an exact runtime dependency (it is not optional, and npm resolves it to the matching release). It is only loaded by the visual entries that render or style loaders — `@wavelo/async/dom`, `/boundary`, `/action-button`, `/runtime`, `/schema`, `/custom-registry`, and `/export`. The headless root entry (`@wavelo/async`) and the headless helpers (`/stages`, `/transfer`, `/ai`, `/skeleton`, `/testing`, `/innovation-*`) import no runtime dependencies.
+- **Framework peers are optional:** `react`, `vue`, `svelte`, and `@angular/core` are optional peer dependencies; install only the framework whose entry you use (`@wavelo/async/react`, `/vue`, `/svelte`, `/angular`). `@wavelo/async/web-components` needs no framework.
 - **No DOM globals or framework imports** in the headless controller (`createLoadingController`, `createTaskGroup`, `createAnnouncementPolicy`).
-- **Anti-flicker timing (`showDelay`, `minVisible`, `slowThreshold`):** Separates `pending` from `visible` so fast work never flashes a spinner and slower work stays visible for a smooth minimum window.
-- **Latest-operation ownership:** Starting a new operation supersedes stale requests and distinguishes `cancelled` from `error`.
+- **Anti-flicker timing (`showDelay`, `minVisible`, `slowThreshold`):** Separates `pending` from `visible` so fast work never flashes a spinner and slower work stays visible for a smooth minimum window. Visual timing is per-operation: a superseded or settling operation cannot shorten the next operation's `minVisible` window.
+- **Latest-operation ownership:** Starting a new operation supersedes stale requests and distinguishes `cancelled` from `error`. `getCurrentOperation()` exposes the in-flight context without superseding it.
 - **Updatable DOM handle (`@wavelo/async/dom`):** `createLoaderHandle` patches compatible visual/ARIA attributes in place, `bindBusyRegion` reference-counts `aria-busy`, and `mountStatusRegion` manages a single polite `role="status"` announcer.
-- **Framework bindings:** `@wavelo/async/react`, `@wavelo/async/vue`, `@wavelo/async/svelte`, `@wavelo/async/angular`, `@wavelo/async/web-components`.
+- **Framework bindings:** `@wavelo/async/react`, `@wavelo/async/vue`, `@wavelo/async/svelte`, `@wavelo/async/angular`, `@wavelo/async/web-components`. The React hooks (`useLoadingController`, `useTaskGroup`) survive React 18/19 StrictMode remounts (verified in Chromium): the exposed controller/group proxy stays stable and rebinds a live controller after a simulated unmount/remount, while final unmount disposes the live instance and stops updates.
+- **Task group failures:** `fail(id, error)` keeps only a sanitized summary (`name`/`message` clipped to bounded lengths, never the original error object) and exposes it as `TaskGroupSnapshot.errors`; `remove`, `reset`, restarting the task, or `dispose` drop the summary.

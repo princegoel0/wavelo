@@ -9,6 +9,9 @@ export interface PartialRevealRegion {
  * Partial-data skeleton reveal (F33).
  * Updates individual keyed regions in place without remounting the parent container,
  * preserving existing input/focus state in ready sibling regions.
+ *
+ * Security: `skeletonHtml`, `readyHtml` and `errorHtml` are written to `innerHTML`
+ * without sanitization. Applications must pass only trusted, application-owned markup.
  */
 export function createPartialReveal(
   container: HTMLElement,
@@ -18,6 +21,7 @@ export function createPartialReveal(
   const states = new Map<string, RegionStatus>();
   const skeletons = new Map<string, string>();
   for (const r of regions) {
+    if (states.has(r.key)) throw new Error(`Duplicate partial-reveal region: ${r.key}`);
     states.set(r.key, 'loading');
     skeletons.set(r.key, r.skeletonHtml);
   }
@@ -25,8 +29,12 @@ export function createPartialReveal(
     container.setAttribute('data-wavelo-motion', 'always');
   }
 
-  const findRegion = (key: string) =>
-    container.querySelector(`[data-wavelo-region="${key}"]`) as HTMLElement | null;
+  const findRegion = (key: string) => {
+    if (!states.has(key)) throw new Error(`Unknown partial-reveal region: ${key}`);
+    return Array.from(container.querySelectorAll('[data-wavelo-region]')).find(
+      (element) => element.getAttribute('data-wavelo-region') === key
+    ) as HTMLElement | undefined ?? null;
+  };
 
   return {
     getState: (key: string) => states.get(key),

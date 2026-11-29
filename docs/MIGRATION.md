@@ -19,6 +19,19 @@ choosing.
 - Vue `useWaveloProgress({ autoStart: true })` starts on mount in a component or
   immediately in a browser-only call, and stays inert during SSR.
 
+## 0.9.0 async controller family
+
+- `@wavelo/async` is additive. Existing visual imports, preset IDs, `LoaderConfig` and
+  adapter lifecycle APIs do not change.
+- The async package depends exactly on the matching `@wavelo/core@0.9.0` release for its
+  DOM and schema entry points. Framework peers are optional; install only the binding used.
+- `useLoadingController` owns request sequencing and anti-flicker timing. Do not replace an
+  existing `useWaveloState` integration merely to adopt it; the old four-state contract
+  remains available.
+- The new controller distinguishes cancellation from failure and exposes a snapshot separate
+  from visual `visible` state. Map it to the loader `loading` prop deliberately rather than
+  treating every pending operation as immediately visible.
+
 ## react-spinners
 
 ```diff

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useTaskGroup } from '@wavelo/async/react';
 import { loaderFor } from '@wavelo/react';
 
 // One design, bound with the options it always uses: size for the button's text line,
@@ -6,12 +6,20 @@ import { loaderFor } from '@wavelo/react';
 const Spinner = loaderFor('ring', { size: 16, label: 'Saving' });
 
 export function SaveButton() {
-  const [busy, setBusy] = useState(false);
+  // A save is two requests, not one boolean: the group folds validate and persist into the
+  // single `busy` this button reads, and it weights the write higher so the `partialPercent`
+  // it also reports is the truth when a click's validation lands while the write runs.
+  const { snapshot, group } = useTaskGroup();
+  const busy = snapshot.busy;
 
   const save = async () => {
-    setBusy(true);
-    await new Promise((resolve) => setTimeout(resolve, 1800));
-    setBusy(false);
+    group.start('validate', { total: 1 });
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    group.complete('validate');
+
+    group.start('persist', { weight: 2, total: 1 });
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    group.complete('persist');
   };
 
   return (

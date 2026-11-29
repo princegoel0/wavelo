@@ -17,15 +17,16 @@
 [Bundle size](docs/BUNDLE_SIZE.md) ·
 [Changelog](CHANGELOG.md)
 
-Planning the next release: [v0.9.0 feature expansion proposals](docs/V0_9_FEATURES.md)
-(prioritized backlog; not shipped APIs).
+New in v0.9.0: [`@wavelo/async`](packages/async/README.md) adds headless operation
+ownership, anti-flicker timing, task aggregation, accessible DOM bindings and framework
+adapters. The [release feature guide](docs/V0_9_FEATURES.md) records the shipped contracts.
 
-Install: `npm i @wavelo/core` · `@wavelo/react` · `@wavelo/vue` · `@wavelo/svelte` ·
-`@wavelo/angular` · `@wavelo/vanilla` · `@wavelo/web-components`
+Install: `npm i @wavelo/core` · `@wavelo/async` · `@wavelo/react` · `@wavelo/vue` ·
+`@wavelo/svelte` · `@wavelo/angular` · `@wavelo/vanilla` · `@wavelo/web-components`
 
 Five runnable projects — Vite + React, Next.js App Router, Nuxt, SvelteKit and Angular —
-are in [examples/](examples/README.md). Each shows the same four patterns: a spinner in a
-button, a route bar, a skeleton and a loader inline in text.
+are in [examples/](examples/README.md). Each shows the same four visual patterns plus an
+async loading operation using its framework binding.
 
 Wavelo is a dependency-light, framework-independent loading and motion library.
 The repository contains a typed core, a generated modular catalog, DOM and Web

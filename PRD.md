@@ -177,8 +177,9 @@ The following names are provisional and must be checked for npm availability.
 | `@wavelo/svelte` | Svelte components and bindings |
 | `@wavelo/web-components` | Native custom elements for framework-independent browser usage |
 | `@wavelo/vanilla` | `mountLoader` and `createWavelo` for plain-DOM apps, with no framework peer |
+| `@wavelo/async` | Headless operation controllers, timing, aggregation, DOM handles and optional framework bindings |
 
-Seven packages publish: the six above plus `@wavelo/core`.
+Eight packages publish: the seven above plus `@wavelo/core`.
 
 If a suitable npm scope is unavailable, select a consistent alternative naming scheme.
 
@@ -2262,25 +2263,16 @@ The ordering rule: anything that touches the public API surface ships before
   packages under the family-first naming rule, without restructuring the
   existing seven.
 
-## 0.9.0 — proposed loading-workflow expansion
+## 0.9.0 — async loading-workflow release
 
-The complete [v0.9.0 feature expansion list](docs/V0_9_FEATURES.md) records 42
-proposals based on the shipped v0.8.0 code, with priorities, developer use cases,
-acceptance conditions, dependencies and a delivery sequence. Its recommended
-scope is F01–F08: operation ownership, anti-flicker timing, task aggregation,
-updatable DOM handles, accessible busy regions, announcement policy, native
-bindings and complete studio configuration round-tripping.
+The complete [v0.9.0 feature record](docs/V0_9_FEATURES.md) lists the 42 implemented
+areas in `@wavelo/async` and the Studio workflow additions. The core contracts are
+operation ownership, anti-flicker timing, task aggregation, updatable DOM handles,
+accessible busy regions, announcement policy, native bindings and complete Studio
+configuration round-tripping.
 
-These are proposed optional modules/component families, not shipped APIs. The
-0.8 freeze above remains in force for the existing packages; any additive public
-entry there needs a separate architecture amendment. Existing loader IDs, preset
-mappings and configuration behavior remain unchanged. The expansion document is
-the canonical feature backlog; this section is its release-plan summary.
-
-The follow-up proposals F33–F42 add partial-data reveal, loading-attention
-coordination, stall explanations, worker progress, presentation handoff, session
-replay, local timing calibration, RTL layouts, strict-CSP export and truthful
-progress smoothing. Prioritize partial-data reveal and stall explanations if
-additional v0.9.0 scope is justified. These new entries remain unchecked; preserve
-the existing F01–F32 implementation marks without treating them as publication
-evidence.
+This release adds an eighth published package without changing the existing visual
+catalog or frozen loader IDs. The 0.8 alias/preset freeze remains in force; `@wavelo/async`
+is an opt-in behavior family whose visual subpaths depend on the exact 0.9.0 core release.
+The feature document distinguishes shipped entries from deferred enhancements and names
+the verification performed for each area.

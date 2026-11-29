@@ -12,6 +12,9 @@ export interface LoadingBoundaryOptions {
 /**
  * Loading boundary controller (F09 + F18).
  * Distinguishes initial pending from background refresh (preserving content & focus).
+ *
+ * Security: the HTML returned by the render callbacks and `payload.html` is inserted with
+ * `innerHTML` without sanitization. Applications must pass trusted, application-owned markup.
  */
 export function createLoadingBoundary(
   container: HTMLElement,
@@ -89,6 +92,9 @@ export function createLoadingBoundary(
 /**
  * Media readiness adapter with source-generation identity (F27).
  * Prevents obsolete load events from revealing stale media after `src` changes.
+ * Exactly one listener set is attached to the media element at any time: each
+ * `load()` detaches the previous source's unfired listeners before attaching
+ * its own, and `destroy()` removes whatever is still pending.
  */
 export function createMediaReadiness(
   media: HTMLImageElement | HTMLVideoElement,
@@ -104,29 +110,48 @@ export function createMediaReadiness(
   });
   let generation = 0;
   let status: 'loading' | 'ready' | 'error' = 'loading';
+  let attachedListeners: Array<{ type: string; fn: () => void }> = [];
+
+  const detachListeners = () => {
+    for (const { type, fn } of attachedListeners) {
+      media.removeEventListener(type, fn);
+    }
+    attachedListeners = [];
+  };
 
   const load = (src: string) => {
+    // Drop the superseded source's listeners so rapid source changes cannot
+    // accumulate unfired once-listeners on the media element.
+    detachListeners();
     const gen = ++generation;
     status = 'loading';
     handle.update({ type: options.loaderType ?? 'image-placeholder', loading: true, label: 'Loading media' });
     media.setAttribute('data-wavelo-media-state', 'loading');
 
-    const onReady = () => {
+    const settle = (next: 'ready' | 'error') => {
       if (gen !== generation) return;
-      status = 'ready';
-      handle.update({ type: options.loaderType ?? 'image-placeholder', loading: false });
-      media.setAttribute('data-wavelo-media-state', 'ready');
-    };
-    const onError = () => {
-      if (gen !== generation) return;
-      status = 'error';
-      handle.update({ type: 'error-shake', loading: true, 'data-wavelo-state': 'error', label: 'Media failed' });
-      media.setAttribute('data-wavelo-media-state', 'error');
+      detachListeners();
+      status = next;
+      if (next === 'ready') {
+        handle.update({ type: options.loaderType ?? 'image-placeholder', loading: false });
+        media.setAttribute('data-wavelo-media-state', 'ready');
+      } else {
+        handle.update({ type: 'error-shake', loading: true, 'data-wavelo-state': 'error', label: 'Media failed' });
+        media.setAttribute('data-wavelo-media-state', 'error');
+      }
     };
 
-    media.addEventListener('load', onReady, { once: true });
-    media.addEventListener('canplay', onReady, { once: true });
-    media.addEventListener('error', onError, { once: true });
+    const onReady = () => settle('ready');
+    const onError = () => settle('error');
+
+    attachedListeners = [
+      { type: 'load', fn: onReady },
+      { type: 'canplay', fn: onReady },
+      { type: 'error', fn: onError }
+    ];
+    for (const { type, fn } of attachedListeners) {
+      media.addEventListener(type, fn, { once: true });
+    }
     media.src = src;
   };
 
@@ -135,6 +160,7 @@ export function createMediaReadiness(
     load,
     destroy() {
       generation++;
+      detachListeners();
       handle.destroy();
     }
   };

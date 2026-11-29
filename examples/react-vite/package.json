@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@wavelo/async": "0.9.0",
     "@wavelo/core": "0.9.0",
     "@wavelo/react": "0.9.0",
     "react": "^19.0.0",

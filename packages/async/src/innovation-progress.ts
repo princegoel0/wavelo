@@ -1,4 +1,4 @@
-import type { LoadingController, TimerScheduler } from './types.js';
+import type { LoadingController, OperationContext, TimerScheduler } from './types.js';
 
 export interface StallSnapshot {
   stalled: boolean;
@@ -54,6 +54,16 @@ export function createStallMonitor(
     }, stallTimeoutMs);
   };
 
+  // Initialize from the controller's current state: an operation that is already
+  // pending (frozen) when the monitor is constructed starts its observation
+  // window now instead of waiting for a future emission that may never arrive.
+  const initial = controller.getSnapshot();
+  lastOpId = initial.operationId;
+  lastProgressVal = initial.progress.value;
+  if (initial.pending && !initial.disposed) {
+    arm(initial.operationId);
+  }
+
   const unsub = controller.subscribe((snap) => {
     if (!snap.pending) {
       clearTimer();
@@ -95,11 +105,13 @@ export function createStallMonitor(
   };
 }
 
+export type WorkerProgressMessageType = 'progress' | 'complete' | 'error' | 'cancel';
+
 export interface WorkerProgressEnvelope {
   v: 1;
   operationId: number;
   seq: number;
-  type: 'progress' | 'complete' | 'error';
+  type: WorkerProgressMessageType;
   value?: number;
   max?: number;
 }
@@ -109,41 +121,172 @@ export interface MessagePortLike {
   removeEventListener: (type: 'message', listener: (event: { data: unknown }) => void) => void;
 }
 
+export interface WorkerCancelRequest {
+  operationId: number | null;
+}
+
+export interface WorkerProgressBridgeOptions {
+  /**
+   * Explicit operation to bridge. Defaults to the controller's current pending
+   * operation (if any). The bridge never starts or disposes an operation itself.
+   */
+  operation?: OperationContext;
+  /**
+   * Bounded progress application rate. Within one window only the latest
+   * buffered value is applied. Default 50ms; 0 applies every valid update.
+   */
+  coalesceMs?: number;
+  /** Timer scheduler for the coalescing window (defaults to real timers). */
+  scheduler?: TimerScheduler;
+  /** Convenience callback fired on `requestCancel()`, equivalent to subscribing via `onCancelRequest`. */
+  onCancelRequest?: (request: WorkerCancelRequest) => void;
+}
+
+export interface WorkerProgressBridge {
+  /** Id of the currently bridged operation, or null when detached. */
+  readonly operationId: number | null;
+  /** True while a cancellation has been requested but not yet acknowledged by an inbound `cancel` envelope. */
+  readonly cancelRequested: boolean;
+  /** (Re)bind to an explicit operation or the controller's current pending one; resets sequence and coalescing state. */
+  attach: (operation?: OperationContext) => number | null;
+  /** Apply the buffered progress update immediately. */
+  flush: () => void;
+  /**
+   * Emit an explicit cancellation request so the application can forward it over
+   * its worker channel. Cancellation is a request until the worker acknowledges
+   * with a `cancel` envelope; the bridged operation is not settled here.
+   */
+  requestCancel: () => void;
+  onCancelRequest: (listener: (request: WorkerCancelRequest) => void) => () => void;
+  dispose: () => void;
+}
+
 /**
  * Worker progress bridge (F36).
- * Validates versioned envelopes, rejects stale operationIds and out-of-order seq numbers,
- * and never terminates an application-owned worker on release.
+ * Validates versioned envelopes, rejects stale operationIds and out-of-order seq
+ * numbers, coalesces progress updates to a bounded application rate, and never
+ * starts or disposes the application-owned controller as a side effect.
+ * Construction bridges the supplied operation or the controller's current pending
+ * operation; when neither exists, messages are rejected until `attach()` binds one.
+ * Transport cancellation is surfaced as an explicit request event rather than
+ * pretended to be acknowledged: only an inbound `cancel` envelope settles the
+ * operation as cancelled. Releasing the bridge removes port listeners and timers
+ * only — the application's worker, controller, and in-flight operation survive.
  */
-export function createWorkerProgressBridge(port: MessagePortLike, controller: LoadingController) {
-  let op = controller.start();
+export function createWorkerProgressBridge(
+  port: MessagePortLike,
+  controller: LoadingController,
+  options: WorkerProgressBridgeOptions = {}
+): WorkerProgressBridge {
+  const scheduler = options.scheduler ?? {
+    setTimeout: (fn, ms) => globalThis.setTimeout(fn, ms),
+    clearTimeout: (id) => globalThis.clearTimeout(id),
+    now: () => Date.now()
+  };
+  const coalesceMs =
+    options.coalesceMs !== undefined && Number.isFinite(options.coalesceMs) && options.coalesceMs >= 0
+      ? options.coalesceMs
+      : 50;
+
+  let op: OperationContext | null = options.operation ?? controller.getCurrentOperation();
   let lastSeq = 0;
+  let cancelRequested = false;
+  let buffered: { value: number; max?: number } | null = null;
+  let coalesceTimer: ReturnType<typeof setTimeout> | null = null;
+  const cancelListeners = new Set<(request: WorkerCancelRequest) => void>();
+
+  const clearCoalesce = () => {
+    if (coalesceTimer !== null) {
+      scheduler.clearTimeout(coalesceTimer);
+      coalesceTimer = null;
+    }
+  };
+
+  const flushBuffer = () => {
+    clearCoalesce();
+    if (buffered && op?.isCurrent()) {
+      op.setProgress(buffered.value, buffered.max);
+    }
+    buffered = null;
+  };
+
+  const discardBuffer = () => {
+    clearCoalesce();
+    buffered = null;
+  };
 
   const onMessage = (event: { data: unknown }) => {
     const raw = event.data as Partial<WorkerProgressEnvelope> | null;
     if (!raw || typeof raw !== 'object' || raw.v !== 1) return;
+    if (!op) return;
     if (typeof raw.operationId !== 'number' || raw.operationId !== op.id) return;
     if (typeof raw.seq !== 'number' || !Number.isInteger(raw.seq) || raw.seq <= lastSeq) return;
     lastSeq = raw.seq;
 
     if (raw.type === 'progress' && typeof raw.value === 'number' && Number.isFinite(raw.value)) {
-      op.setProgress(raw.value, typeof raw.max === 'number' && raw.max > 0 ? raw.max : undefined);
+      const max = typeof raw.max === 'number' && Number.isFinite(raw.max) && raw.max > 0 ? raw.max : undefined;
+      buffered = { value: raw.value, max };
+      if (coalesceMs === 0) {
+        flushBuffer();
+      } else if (coalesceTimer === null) {
+        coalesceTimer = scheduler.setTimeout(() => {
+          coalesceTimer = null;
+          flushBuffer();
+        }, coalesceMs);
+      }
     } else if (raw.type === 'complete') {
+      flushBuffer();
       op.succeed();
+      op = null;
+      cancelRequested = false;
     } else if (raw.type === 'error') {
+      discardBuffer();
       op.fail(new Error('Worker reported operation error'));
+      op = null;
+      cancelRequested = false;
+    } else if (raw.type === 'cancel') {
+      // Inbound acknowledgement (or worker-initiated cancellation): the transport
+      // is now known-cancelled, so settle locally and clear the pending request.
+      discardBuffer();
+      op.cancel();
+      op = null;
+      cancelRequested = false;
     }
   };
 
   port.addEventListener('message', onMessage);
+
   return {
-    operationId: op.id,
-    restart() {
-      op = controller.start();
+    get operationId() {
+      return op ? op.id : null;
+    },
+    get cancelRequested() {
+      return cancelRequested;
+    },
+    attach(operation) {
+      discardBuffer();
       lastSeq = 0;
-      return op.id;
+      cancelRequested = false;
+      op = operation ?? controller.getCurrentOperation();
+      return op ? op.id : null;
+    },
+    flush: flushBuffer,
+    requestCancel() {
+      cancelRequested = true;
+      const request: WorkerCancelRequest = { operationId: op ? op.id : null };
+      if (options.onCancelRequest) options.onCancelRequest(request);
+      for (const listener of [...cancelListeners]) listener(request);
+    },
+    onCancelRequest(listener) {
+      cancelListeners.add(listener);
+      return () => cancelListeners.delete(listener);
     },
     dispose() {
       port.removeEventListener('message', onMessage);
+      clearCoalesce();
+      buffered = null;
+      cancelListeners.clear();
+      // Ownership stays with the application: no controller.dispose(), no op.cancel().
     }
   };
 }

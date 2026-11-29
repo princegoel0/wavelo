@@ -11,7 +11,7 @@ export type {
   StartOperationOptions,
   TimerScheduler
 } from './types.js';
-export type { TaskGroup, TaskGroupSnapshot, TaskRegistration } from './group.js';
+export type { TaskGroup, TaskGroupSnapshot, TaskRegistration, TaskFailureInfo } from './group.js';
 export type {
   AnnouncementEvent,
   AnnouncementKind,
