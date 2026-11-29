@@ -1432,6 +1432,57 @@ test('documentation gallery renders and has no axe violations', async () => {
     });
     assert.match(invalidErr, /version/i);
 
+    // F32: the collection reports what reached storage, and an oversized payload is
+    // reported as over the cap rather than as corruption.
+    await galleryPage.evaluate(() => localStorage.removeItem('wavelo-studio-collection-v1'));
+    const saved = await galleryPage.evaluate(() => window.waveloCollections.saveCurrent('keep'));
+    assert.deepEqual(saved, { status: 'saved', count: 1 });
+    assert.deepEqual(
+      await galleryPage.evaluate(() => window.waveloCollections.load().items.map((item) => item.name)),
+      ['keep']
+    );
+    const overLimit = await galleryPage.evaluate(
+      (json) => window.waveloCollections.validate(json),
+      JSON.stringify({ version: 1, items: Array.from({ length: 51 }, (_, index) => ({ name: `x${index}`, config: { type: 'ring' } })) })
+    );
+    assert.equal(overLimit.overLimit, true);
+    assert.equal(overLimit.valid, false);
+    assert.equal(overLimit.count, 51);
+    const staleReport = await galleryPage.evaluate(() =>
+      window.waveloCollections.validate(JSON.stringify({ version: 1, items: [{ name: 'gone', config: { type: 'not-a-design' } }] }))
+    );
+    assert.deepEqual(staleReport.staleIds, ['not-a-design']);
+    assert.equal(staleReport.overLimit, false);
+    assert.equal(staleReport.valid, false);
+    const collectionErr = await galleryPage.evaluate(() => {
+      try {
+        window.waveloCollections.validate('{"version":2,"items":[]}');
+        return '';
+      } catch (e) {
+        return e.message;
+      }
+    });
+    assert.match(collectionErr, /Invalid collection format/);
+    await galleryPage.evaluate(() => localStorage.removeItem('wavelo-studio-collection-v1'));
+
+    // The export button reports a clipboard rejection instead of claiming a copy.
+    const exportToast = await galleryPage.evaluate(async () => {
+      const original = navigator.clipboard ? { value: navigator.clipboard } : undefined;
+      try {
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: { writeText: () => Promise.reject(new Error('denied')) }
+        });
+        document.querySelector('#export-config').click();
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        return document.querySelector('#toast').textContent;
+      } finally {
+        if (original) Object.defineProperty(navigator, 'clipboard', { ...original, configurable: true });
+      }
+    });
+    assert.match(exportToast, /Could not export/);
+    assert.match(exportToast, /denied/);
+
     await galleryPage.selectOption('#design', 'brand-orbit');
     assert.equal(await galleryPage.locator('#stage .wavelo--brand-orbit .wavelo__brand-orbit').count(), 1);
     assert.match(await galleryPage.locator('#code').textContent(), /"type": "brand-orbit"/);

@@ -48,6 +48,7 @@ Three rules follow from that layout:
 | --- | --- |
 | always | `npm run check` — build, typecheck, unit and adapter tests, framework and example verification, catalog drift, package metadata, docs sync and bundle budgets; `npm run lint` and `npm run audit:dependencies` |
 | a public option or entry point | `npm run verify:examples` — the five projects are compiled against the built packages, so a surface change that breaks how an app uses it fails here |
+| `@wavelo/async` behavior or bindings | `npm test` runs `tests/async.test.mjs`, `tests/async-p1-p2.test.mjs`, `tests/async-f33-f42.test.mjs` and the Chromium hook suite in `tests/browser-react.test.mjs`; a new subpath also needs its row in [docs/RECIPES.md](../docs/RECIPES.md) or `npm run docs:check` fails, and a boundary change fails `npm run verify:react` |
 | the renderer or any CSS | `npm run test:browser` (Chromium: computed styles, slice injection and isolation, axe) |
 | a keyframe or a transform | `npm run audit:layout` — a design that costs layout per frame needs its reason recorded in `scripts/layout-cost.mjs`; `npm run audit:runtime` profiles the runtime contract |
 | a design's geometry | `npm run docs:build && npm run test:visual`; `test:visual:update` rewrites the current platform's `tests/visual-baselines/catalog-baselines*.json`, so review that diff |

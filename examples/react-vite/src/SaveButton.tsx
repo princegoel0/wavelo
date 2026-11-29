@@ -7,10 +7,13 @@ const Spinner = loaderFor('ring', { size: 16, label: 'Saving' });
 
 export function SaveButton() {
   // A save is two requests, not one boolean: the group folds validate and persist into the
-  // single `busy` this button reads, and it weights the write higher so the `partialPercent`
-  // it also reports is the truth when a click's validation lands while the write runs.
+  // single `busy` this button reads, and because persist is weighted twice, `partialPercent`
+  // is the honest share of the work done when validation lands and the write is halfway out.
   const { snapshot, group } = useTaskGroup();
   const busy = snapshot.busy;
+  const detail = busy && snapshot.partialPercent !== undefined
+    ? `${snapshot.partialPercent}% of the save complete`
+    : undefined;
 
   const save = async () => {
     group.start('validate', { total: 1 });
@@ -23,7 +26,14 @@ export function SaveButton() {
   };
 
   return (
-    <button type="button" className="button" onClick={save} disabled={busy} aria-busy={busy}>
+    <button
+      type="button"
+      className="button"
+      onClick={save}
+      disabled={busy}
+      aria-busy={busy}
+      title={detail}
+    >
       {/* `loading={false}` renders nothing at all — no element, no slice — so the slot
           collapses when idle and the label needs no second element to shift back. */}
       <span className="button__slot">

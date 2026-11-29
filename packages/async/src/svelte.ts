@@ -1,6 +1,6 @@
 import { createLoadingController } from './controller.js';
 import { createTaskGroup } from './group.js';
-import type { TaskGroup, TaskGroupSnapshot } from './group.js';
+import type { TaskGroup, TaskGroupOptions, TaskGroupSnapshot } from './group.js';
 import type { LoadingController, LoadingControllerOptions, LoadingSnapshot } from './types.js';
 
 export type Subscriber<V> = (value: V, invalidate?: () => void) => void;
@@ -8,6 +8,7 @@ export type Subscriber<V> = (value: V, invalidate?: () => void) => void;
 export interface LoadingStore<T = unknown> {
   subscribe: (run: Subscriber<LoadingSnapshot<T>>, invalidate?: () => void) => () => void;
   getSnapshot: LoadingController<T>['getSnapshot'];
+  getCurrentOperation: LoadingController<T>['getCurrentOperation'];
   start: LoadingController<T>['start'];
   run: LoadingController<T>['run'];
   reset: LoadingController<T>['reset'];
@@ -28,6 +29,7 @@ export function createLoadingStore<T = unknown>(
       return unsubscribe;
     },
     getSnapshot: controller.getSnapshot,
+    getCurrentOperation: controller.getCurrentOperation,
     start: controller.start,
     run: controller.run,
     reset: controller.reset,
@@ -49,8 +51,8 @@ export interface TaskGroupStore {
   dispose: TaskGroup['dispose'];
 }
 
-export function createTaskGroupStore(): TaskGroupStore {
-  const group = createTaskGroup();
+export function createTaskGroupStore(options: TaskGroupOptions = {}): TaskGroupStore {
+  const group = createTaskGroup(options);
   return {
     subscribe(run, invalidate) {
       run(group.getSnapshot(), invalidate);

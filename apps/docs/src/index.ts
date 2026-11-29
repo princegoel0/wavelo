@@ -1930,29 +1930,38 @@ function loadCollection() {
 }
 function saveToCollection(name) {
   const col = loadCollection();
-  const cfg = JSON.parse(exportStudioConfig());
-  const label = typeof name === 'string' ? name.slice(0, 80) || cfg.type : cfg.type;
-  col.items.push({ name: label, savedAt: new Date().toISOString(), config: cfg });
-  if (col.items.length > COLLECTION_LIMIT) col.items = col.items.slice(-COLLECTION_LIMIT);
+  let cfg;
   try {
-    localStorage.setItem(COLLECTION_KEY, JSON.stringify(col));
-    return { status: 'saved', count: col.items.length };
+    cfg = JSON.parse(exportStudioConfig());
   } catch (e) {
+    return { status: 'invalid', count: col.items.length };
+  }
+  const label = typeof name === 'string' ? name.slice(0, 80) || cfg.type : cfg.type;
+  const items = [...col.items, { name: label, savedAt: new Date().toISOString(), config: cfg }].slice(-COLLECTION_LIMIT);
+  try {
+    localStorage.setItem(COLLECTION_KEY, JSON.stringify({ version: 1, items }));
+    return { status: 'saved', count: items.length };
+  } catch (e) {
+    // Nothing reached storage, so the honest count is the one already on disk.
     return { status: 'unavailable', count: col.items.length };
   }
 }
 function validateCollection(rawJson) {
-  if (typeof rawJson !== 'string' || rawJson.length > 262144) throw new Error('Collection JSON exceeds 256 KiB.');
+  if (typeof rawJson !== 'string') throw new Error('Collection JSON must be a string.');
+  if (rawJson.length > 262144) throw new Error('Collection JSON exceeds 256 KiB.');
   const parsed = JSON.parse(rawJson);
-  if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.items) || parsed.items.length > COLLECTION_LIMIT) {
+  if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.items)) {
     throw new Error('Invalid collection format.');
   }
+  // An oversized collection is well-formed but unstashable; report it separately so a
+  // consumer does not read the cap as corruption.
+  const overLimit = parsed.items.length > COLLECTION_LIMIT;
   const staleIds = [];
   for (const item of parsed.items) {
     const t = item && item.config && item.config.type;
     if (!selectHasValue('design', t)) staleIds.push(String(t));
   }
-  return { valid: staleIds.length === 0, staleIds, count: parsed.items.length };
+  return { valid: !overLimit && staleIds.length === 0, overLimit, staleIds, count: parsed.items.length };
 }
 window.waveloCollections = { load: loadCollection, saveCurrent: saveToCollection, validate: validateCollection };
 
@@ -1963,8 +1972,10 @@ if (saveFavoriteBtn) {
       const result = saveToCollection(design.value);
       if (result.status === 'saved') {
         showToast('Saved "' + design.value + '" to local collection (' + result.count + ').');
+      } else if (result.status === 'invalid') {
+        showToast('Could not read the current Studio configuration.');
       } else {
-        showToast('Collection could not be persisted in local storage.');
+        showToast('Collection could not be persisted in local storage; nothing was added.');
       }
     } catch (err) {
       showToast('Could not save: ' + (err instanceof Error ? err.message : String(err)));
@@ -1975,9 +1986,13 @@ if (saveFavoriteBtn) {
 const exportConfigBtn = document.querySelector('#export-config');
 if (exportConfigBtn) {
   exportConfigBtn.addEventListener('click', async () => {
-    const json = exportStudioConfig();
-    try { await navigator.clipboard.writeText(json); } catch (e) {}
-    showToast('Copied Studio JSON config (note: shared URLs/configs embed brand text publicly).');
+    try {
+      const json = exportStudioConfig();
+      await navigator.clipboard.writeText(json);
+      showToast('Copied Studio JSON config (note: shared URLs/configs embed brand text publicly).');
+    } catch (err) {
+      showToast('Could not export the configuration: ' + (err instanceof Error ? err.message : String(err)));
+    }
   });
 }
 

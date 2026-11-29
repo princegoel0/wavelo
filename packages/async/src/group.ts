@@ -31,6 +31,15 @@ export interface TaskGroupSnapshot {
   disposed: boolean;
 }
 
+export interface TaskGroupOptions {
+  /**
+   * How many failure summaries `TaskGroupSnapshot.errors` retains at once. Past the cap the
+   * least recently failed task loses its summary; the task stays failed and still counts in
+   * `failedCount`. Default 20, minimum 1.
+   */
+  maxRetainedFailures?: number;
+}
+
 export interface TaskGroup {
   getSnapshot: () => TaskGroupSnapshot;
   subscribe: (listener: (snapshot: TaskGroupSnapshot) => void) => () => void;
@@ -51,6 +60,8 @@ interface InternalTask {
   total: number | undefined;
   status: LoadingStatus;
   error?: { name: string; message: string };
+  /** Monotonic failure counter, so the retention cap keeps the newest failures. */
+  failureSeq?: number;
 }
 
 const MAX_FAILURE_NAME_LENGTH = 64;
@@ -159,13 +170,30 @@ function computeSnapshot(tasks: Map<string, InternalTask>, disposed: boolean): T
  * payloads are released immediately. Re-`fail`ing a task replaces its summary,
  * settling a task otherwise (success/cancel), restarting it, `remove`, `reset`, and
  * `dispose` all drop its error entry, keeping retained failure data bounded by the
- * live task count.
+ * live task count. `maxRetainedFailures` (default 20) caps how many summaries are
+ * kept at once; past the cap the least recently failed task loses its summary while
+ * staying failed, so retention is bounded by the option and not by how many tasks failed.
  */
-export function createTaskGroup(): TaskGroup {
+export function createTaskGroup(options: TaskGroupOptions = {}): TaskGroup {
+  const maxRetainedFailures = Math.max(1, Math.floor(options.maxRetainedFailures ?? 20));
   const tasks = new Map<string, InternalTask>();
   const listeners = new Set<(snapshot: TaskGroupSnapshot) => void>();
   let disposed = false;
+  let failureCounter = 0;
   let snapshot = computeSnapshot(tasks, false);
+
+  // Retention is bounded to the most recently failed tasks: past the cap the older summaries
+  // are dropped, and with them the strings they held. The tasks stay failed and still count
+  // in failedCount, so the cap bounds what the snapshot carries, never what happened.
+  const pruneRetention = () => {
+    const failed = [...tasks.values()].filter((task) => task.error !== undefined);
+    if (failed.length <= maxRetainedFailures) return;
+    failed.sort((a, b) => (a.failureSeq ?? 0) - (b.failureSeq ?? 0));
+    for (const task of failed.slice(0, failed.length - maxRetainedFailures)) {
+      task.error = undefined;
+      task.failureSeq = undefined;
+    }
+  };
 
   const emit = () => {
     snapshot = computeSnapshot(tasks, disposed);
@@ -199,12 +227,15 @@ export function createTaskGroup(): TaskGroup {
       if (unchanged) return;
       task.status = 'error';
       task.error = info;
+      task.failureSeq = ++failureCounter;
+      pruneRetention();
       emit();
       return;
     }
     if (task.status === status) return;
     task.status = status;
     task.error = undefined;
+    task.failureSeq = undefined;
     if (status === 'success' && task.total !== undefined) {
       task.completed = task.total;
     }
@@ -248,8 +279,15 @@ export function createTaskGroup(): TaskGroup {
       if (disposed) return;
       disposed = true;
       tasks.clear();
+      // Same terminal-notification rule as the controller: a subscriber that is still
+      // attached learns the group is empty and disposed instead of holding a busy state.
+      const final = computeSnapshot(tasks, true);
+      const notify = [...listeners];
       listeners.clear();
-      snapshot = computeSnapshot(tasks, true);
+      snapshot = final;
+      for (const listener of notify) {
+        listener(final);
+      }
     }
   };
 }

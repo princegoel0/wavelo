@@ -3,7 +3,7 @@ import { shallowRef } from 'vue';
 import type { ShallowRef } from 'vue';
 import { createLoadingController } from './controller.js';
 import { createTaskGroup } from './group.js';
-import type { TaskGroup, TaskGroupSnapshot } from './group.js';
+import type { TaskGroup, TaskGroupOptions, TaskGroupSnapshot } from './group.js';
 import type { LoadingController, LoadingControllerOptions, LoadingSnapshot } from './types.js';
 
 type VueLifecycle = {
@@ -33,6 +33,14 @@ export interface UseVueLoadingControllerResult<T = unknown> {
   dispose: LoadingController<T>['dispose'];
 }
 
+/**
+ * Vue composable binding (F07).
+ *
+ * Disposal is bound to the effect scope or component instance that created the composable,
+ * so an explicit `dispose()` call ends this object: the shallow ref stops updating and the
+ * returned controller stays disposed. Unlike the React hook, there is no stable proxy to
+ * rebind — a component that disposes early calls `useLoadingController` again.
+ */
 export function useLoadingController<T = unknown>(
   options: LoadingControllerOptions = {}
 ): UseVueLoadingControllerResult<T> {
@@ -63,8 +71,8 @@ export interface UseVueTaskGroupResult {
   dispose: TaskGroup['dispose'];
 }
 
-export function useTaskGroup(): UseVueTaskGroupResult {
-  const group = createTaskGroup();
+export function useTaskGroup(options: TaskGroupOptions = {}): UseVueTaskGroupResult {
+  const group = createTaskGroup(options);
   const snapshot = shallowRef<TaskGroupSnapshot>(group.getSnapshot());
   const unsubscribe = group.subscribe((next) => {
     snapshot.value = next;

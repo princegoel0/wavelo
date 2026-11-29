@@ -87,6 +87,7 @@ one reaches the element, so a bridge that falls behind the core fails the build.
 | `@wavelo/svelte` | `$props()` is forwarded to the core whole, so any key reaches it |
 | `@wavelo/web-components` | one attribute per key in kebab case (`stroke-width`, `secondary-color`, `reduced-motion`), plus any `data-*` |
 | `@wavelo/vanilla` | re-exports `mountLoader`, `createLoaderElement`, `createWavelo` and the style helpers |
+| `@wavelo/async` | configures behavior, not appearance: `showDelay`, `minVisible`, `slowThreshold`, per-task `weight`/`total`, `maxRetainedFailures`. The only `LoaderConfig` it takes is the one you hand `createLoaderHandle`/`bindControllerToElement`, which forwards it to the core unchanged |
 
 Boolean options (`paused`, `decorative`, `loading`, `inline`) need binding syntax in
 Vue and Svelte (`:paused="true"`, `paused={true}`); a bare attribute reads as a
@@ -217,6 +218,19 @@ that declares it, so a README cannot fall behind a widened peer.
   exercises Angular 22.3.0. A component that ships as plain `tsc` output has no Ivy definition
   at all, so an AOT application rejects it with `NG2012` while every JIT test passes — that was
   the state of this package through 0.2.0.
+- **Behavior (`@wavelo/async`):** `react >=16.8.0 <20.0.0`, `vue >=3.0.0 <4.0.0`,
+  `svelte >=5.0.0 <6.0.0` and `@angular/core >=14.0.0 <23.0.0`, each marked
+  `optional: true` in `peerDependenciesMeta` — the ranges match the visual adapter that
+  owns the framework, and the optionality is what lets a page install one binding without
+  npm warning about the three it does not use. `@wavelo/core` is an exact runtime
+  dependency for the visual subpaths (`/dom`, `/boundary`, `/action-button`, `/runtime`,
+  `/schema`, `/custom-registry`, `/export`) and is not consulted by the headless ones.
+  `npm run pack:verify` asserts the optional markers and the exact core pin against the
+  installed tarball, and each of the four framework floors below installs
+  `@wavelo/async` beside the visual package, so the binding is exercised at the version
+  the range promises: React hooks at 16.8, the Vue composable at 3.0 (which is why
+  `vue.ts` feature-detects `getCurrentScope`/`onScopeDispose` rather than importing them
+  — they arrived in 3.2), the Svelte store contract at 5.0, and the Angular wrapper at 14.
 - **Web Components (`@wavelo/web-components`):** Custom Elements v1 in light DOM — `innerHTML`
   on the host, no `attachShadow` — with zero runtime dependencies.
 - **Core & Vanilla (`@wavelo/core`, `@wavelo/vanilla`):** framework-independent, zero runtime

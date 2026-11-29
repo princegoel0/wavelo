@@ -76,6 +76,9 @@ export function createLoadingController<T = unknown>(
     error: undefined,
     disposed: false
   };
+  // Every state change bumps this, so a multi-step transition can tell whether one of its
+  // own notifications re-entered the controller (a listener that calls start/reset/dispose).
+  let stateVersion = 0;
 
   const clearTimers = () => {
     if (showTimer !== null) {
@@ -99,12 +102,20 @@ export function createLoadingController<T = unknown>(
     }
   };
 
+  /**
+   * Publishes `next` and reports whether the notification came back untouched. A false
+   * return means a listener called start/reset/dispose on this controller while it was
+   * being notified, so whatever the listener did owns the state now.
+   */
   const emit = (next: LoadingSnapshot<T>) => {
     snapshot = next;
-    if (snapshot.disposed) return;
-    for (const listener of [...listeners]) {
-      listener(snapshot);
+    const version = ++stateVersion;
+    if (!snapshot.disposed) {
+      for (const listener of [...listeners]) {
+        listener(snapshot);
+      }
     }
+    return stateVersion === version;
   };
 
   const hidePresentation = () => {
@@ -237,7 +248,27 @@ export function createLoadingController<T = unknown>(
       visibleSince = scheduler.now();
     }
 
-    emit({
+    const isCurrent = () => !snapshot.disposed && snapshot.operationId === id;
+
+    const context: OperationContext<T> = {
+      id,
+      signal: abortController.signal,
+      isCurrent,
+      setProgress: (value: number, max?: number) => {
+        if (!isCurrent() || !snapshot.pending) return;
+        emit({ ...snapshot, progress: buildProgress(value, max ?? snapshot.progress.max) });
+      },
+      succeed: (data?: T) => settle(id, 'success', { data }),
+      fail: (error: unknown) => settle(id, 'error', { error }),
+      cancel: () => {
+        if (!isCurrent() || !snapshot.pending) return;
+        abortController.abort();
+        settle(id, 'cancelled', {});
+      }
+    };
+    activeContext = context;
+
+    const owned = emit({
       ...snapshot,
       operationId: id,
       status: 'pending',
@@ -247,6 +278,10 @@ export function createLoadingController<T = unknown>(
       progress: buildProgress(startOptions.value, startOptions.max ?? 100),
       error: undefined
     });
+
+    // A listener that started, reset or disposed the controller during the notification
+    // above owns the state now. Arming this operation's timers would resurrect it.
+    if (!owned) return context;
 
     if (!initialVisible && showDelay > 0) {
       showTimer = scheduler.setTimeout(() => {
@@ -267,25 +302,6 @@ export function createLoadingController<T = unknown>(
       }, slowThreshold);
     }
 
-    const isCurrent = () => !snapshot.disposed && snapshot.operationId === id;
-
-    const context: OperationContext<T> = {
-      id,
-      signal: abortController.signal,
-      isCurrent,
-      setProgress: (value: number, max?: number) => {
-        if (!isCurrent() || !snapshot.pending) return;
-        emit({ ...snapshot, progress: buildProgress(value, max ?? snapshot.progress.max) });
-      },
-      succeed: (data?: T) => settle(id, 'success', { data }),
-      fail: (error: unknown) => settle(id, 'error', { error }),
-      cancel: () => {
-        if (!isCurrent() || !snapshot.pending) return;
-        abortController.abort();
-        settle(id, 'cancelled', {});
-      }
-    };
-    activeContext = context;
     return context;
   };
 
@@ -347,14 +363,23 @@ export function createLoadingController<T = unknown>(
     }
     activeContext = null;
     visibleSince = null;
-    listeners.clear();
-    snapshot = {
+    // One terminal notification, then the listener set is gone: a subscriber that is still
+    // attached when the controller is disposed has to learn the presentation ended, or it
+    // keeps a visible spinner (and the DOM nodes behind it) that nothing will ever clear.
+    const final: LoadingSnapshot<T> = {
       ...snapshot,
       pending: false,
       visible: false,
       isSlow: false,
       disposed: true
     };
+    const notify = [...listeners];
+    listeners.clear();
+    snapshot = final;
+    stateVersion += 1;
+    for (const listener of notify) {
+      listener(final);
+    }
   };
 
   return {

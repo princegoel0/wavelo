@@ -159,7 +159,29 @@ const { outputFiles } = await build({
         };
       }
 
-      window.asyncReactProgress = { asyncMount, asyncUnmount, asyncRun, asyncSnapshot };
+      // A subscriber the application attached itself (not the hook) and an explicit
+      // dispose() outside any effect: the proxy has to rebind it to a live controller
+      // and the terminal dispose has to reach it.
+      async function asyncExternalCycle() {
+        const controller = asyncCurrent.loading.controller;
+        const seen = [];
+        const unsubscribe = controller.subscribe((snap) => seen.push({ status: snap.status, disposed: snap.disposed }));
+        controller.dispose();
+        // Reading the proxy right after a manual dispose is the remount case: a component
+        // that is still mounted gets a live controller back rather than a dead one.
+        const reboundLive = !controller.getSnapshot().disposed;
+        const op = controller.start({ value: 10, max: 100 });
+        op.succeed('rebound');
+        const after = controller.getSnapshot();
+        unsubscribe();
+        return {
+          seen,
+          reboundLive,
+          rebound: { status: after.status, data: after.data, disposed: after.disposed }
+        };
+      }
+
+      window.asyncReactProgress = { asyncMount, asyncUnmount, asyncRun, asyncSnapshot, asyncExternalCycle };
     `,
     resolveDir: rootDir,
     sourcefile: 'browser-react-entry.tsx',
@@ -197,6 +219,7 @@ const asyncMount = () => page.evaluate(() => window.asyncReactProgress.asyncMoun
 const asyncUnmount = () => page.evaluate(() => window.asyncReactProgress.asyncUnmount());
 const asyncRun = action => page.evaluate(action => window.asyncReactProgress.asyncRun(action), action);
 const asyncSnapshot = () => page.evaluate(() => window.asyncReactProgress.asyncSnapshot());
+const asyncExternalCycle = () => page.evaluate(() => window.asyncReactProgress.asyncExternalCycle());
 
 async function waitForCompletion() {
   await page.waitForFunction(() => window.reactProgress.snapshot().isComplete, null, { timeout: 3000 });
@@ -335,4 +358,19 @@ test('@wavelo/async cleanup disposes the remounted controller and stops updates'
   assert.equal(late.controllerDisposed, true);
   assert.equal(late.snapshotStatus, 'success', 'rendered snapshot is frozen after unmount');
   assert.equal(late.snapshotPending, false);
+});
+
+test('@wavelo/async rebinds a manually disposed controller and notifies its outside subscribers', async () => {
+  await asyncMount();
+  const cycle = await asyncExternalCycle();
+
+  // dispose() is a terminal event a subscriber has to see, or the UI keeps a spinner
+  // nothing will ever clear.
+  assert.equal(cycle.reboundLive, true, 'a mounted component gets a live controller back after dispose');
+  assert.deepEqual(cycle.seen.at(0), { status: 'idle', disposed: true }, 'the dispose reaches an outside subscriber');
+
+  // The proxy rebuilt the controller, so the operation after the dispose still emits.
+  assert.deepEqual(cycle.rebound, { status: 'success', data: 'rebound', disposed: false });
+  assert.deepEqual(cycle.seen.at(-1), { status: 'success', disposed: false }, 'the rebound controller notifies again');
+  assert.equal((await asyncSnapshot()).controllerDisposed, false, 'the hook observes the rebound controller');
 });

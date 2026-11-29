@@ -121,6 +121,9 @@ scale above.
 
 ### Which additional ideas should come first?
 
+Every row above is implemented, so the ordering below records which extension earned
+its place first, not what is still on the table:
+
 1. **F33 — partial-data reveal:** the strongest user-visible extension to the new
    skeleton and boundary work. A product card can reveal its title and price while
    its image is still loading, without replacing the whole card.
@@ -130,10 +133,37 @@ scale above.
 3. **F40 or F42, based on consumer demand:** prioritize RTL layouts for localized
    products, or smoothing for applications with bursty measured progress.
 
-Prototype F36 for worker-heavy applications and F41 for restrictive deployment
-environments. Keep F34 and F37–F39 exploratory until consumer examples justify
-their extra lifecycle, storage and diagnostic complexity. Do not expand v0.9.0's
-required scope simply because the inventory has grown.
+F34, F36, F37–F39 and F41 shipped later and stay the least-consumed parts of the
+release: each is exposed through `@wavelo/async`, tested in this repository, and
+documented in [recipes](RECIPES.md), but none has a maintained example of its own.
+Treat them as opt-in surface whose lifecycle, storage and diagnostic cost is the
+application's to justify, and expect a future release to revisit any of them that
+draws no real use. Do not expand v0.9.0's required scope simply because the
+inventory has grown.
+
+### Where each area is documented for a consumer
+
+The rows above state scope and acceptance; the right-hand columns are what a developer
+reads to use the thing and what proves it still works.
+
+| Area | Consumer documentation | Maintained coverage |
+| --- | --- | --- |
+| F01–F03 controller, timing, task groups | [recipes](RECIPES.md), [../packages/async/README.md](../packages/async/README.md) | `tests/async.test.mjs`, `tests/browser-react.test.mjs` |
+| F04–F06 DOM handle, busy region, announcements | [recipes](RECIPES.md) DOM recipe | `tests/async.test.mjs` |
+| F07 framework bindings | [frameworks](FRAMEWORKS.md), [compatibility](COMPATIBILITY.md) floors | `tests/async.test.mjs`, `npm run pack:verify`, `npm run verify:react` |
+| F08 studio configuration round-trip | the gallery's own Export/Import buttons | `tests/browser.test.mjs`, `npm run docs:verify` |
+| F09–F13, F18 boundary, action button, skeletons | [recipes](RECIPES.md) | `tests/async-p1-p2.test.mjs` |
+| F14–F17, F25–F27 stages, transfers, AI, workflow, router, media | [recipes](RECIPES.md) | `tests/async-p1-p2.test.mjs` |
+| F19–F24 runtime, themes, custom registry, schema | [recipes](RECIPES.md) | `tests/async-p1-p2.test.mjs`, `npm run test:adversarial` |
+| F30, F41 export tooling and strict CSP | [recipes](RECIPES.md) | `tests/async-f33-f42.test.mjs`, `tests/async-p1-p2.test.mjs` |
+| F31 deterministic testing helpers | [recipes](RECIPES.md) | `tests/async-f33-f42.test.mjs` |
+| F32 local collections | the gallery's collection panel | `tests/browser.test.mjs` |
+| F33, F34, F40 partial reveal, attention, RTL | [recipes](RECIPES.md) | `tests/async-f33-f42.test.mjs` |
+| F35, F36, F42 stall, worker bridge, smoothing | [recipes](RECIPES.md) | `tests/async-f33-f42.test.mjs` |
+| F37–F39 handoff, record/replay, calibration | [recipes](RECIPES.md) | `tests/async-f33-f42.test.mjs` |
+
+Every subpath in `packages/async/package.json` appears in the entry-point table of
+[recipes](RECIPES.md), and `npm run docs:check` fails if a new one ships without a row.
 
 ### Feasibility notes and implementation guardrails
 

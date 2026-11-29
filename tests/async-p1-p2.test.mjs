@@ -98,6 +98,13 @@ test('F14 & F25: StageProgressModel and WorkflowGraph reject cycles and compute 
     { id: 'b', label: 'B', dependencies: ['a'] }
   ]), /Cycle/);
 
+  // A repeated id would make update/complete address only the first stage, so the
+  // model rejects the definition instead of silently splitting the stage's progress.
+  assert.throws(() => createStageProgress([
+    { id: 'upload', label: 'Uploading', total: 100 },
+    { id: 'upload', label: 'Re-uploading', total: 50 }
+  ]), /unique stage ids/);
+
   const graph = createWorkflowGraph([
     { id: 'fetch', label: 'Fetch', total: 100 },
     { id: 'parse', label: 'Parse', dependencies: ['fetch'], total: 100 }

@@ -224,20 +224,36 @@ test('F04 & F05 & F06: updatable DOM handle preserves node identity, busy-region
 test('F07: Svelte, Angular, Vue, React, and Web Components bindings work cleanly', async () => {
   const store = createLoadingStore();
   const seen = [];
-  const unsub = store.subscribe((s) => seen.push(s.status));
+  let invalidated = 0;
+  // The Svelte store contract: the subscriber is called synchronously with the value and
+  // an invalidate callback, and each change has to invalidate exactly once.
+  const unsub = store.subscribe((s, invalidate) => {
+    seen.push(s.status);
+    invalidate?.();
+  });
+  const storeUnsub2 = store.subscribe(() => { invalidated++; });
   await store.run(async () => 'ok');
   unsub();
+  storeUnsub2();
   assert.deepEqual(seen, ['idle', 'pending', 'success']);
+  assert.equal(invalidated, 3, 'every emission invalidates the second subscriber once');
+  assert.equal(typeof store.getCurrentOperation, 'function', 'the store exposes the in-flight operation');
+  assert.equal(store.getCurrentOperation(), null);
+  const storeOp = store.start();
+  assert.equal(store.getCurrentOperation(), storeOp);
+  storeOp.cancel();
   store.dispose();
 
   const ng = createAngularLoadingController();
   const ngStatuses = [];
   const ngSub = ng.subscribe({ next: (s) => ngStatuses.push(s.status) });
   const op = ng.start();
+  assert.equal(ng.getCurrentOperation(), op, 'the Angular wrapper exposes the in-flight operation');
   op.cancel();
   ngSub.unsubscribe();
   ng.destroy();
   assert.deepEqual(ngStatuses, ['idle', 'pending', 'cancelled']);
+  assert.equal(ng.getCurrentOperation(), null);
 
   const vueCtrl = useVueLoadingController();
   assert.equal(vueCtrl.snapshot.value.status, 'idle');
@@ -394,4 +410,114 @@ test('F03: task group failures record bounded, sanitized error summaries', () =>
   assert.deepEqual(group.getSnapshot().errors, []);
   group.dispose();
   assert.deepEqual(group.getSnapshot().errors, []);
+});
+
+test('F01: disposing notifies a subscriber that is still attached', () => {
+  const controller = createLoadingController({ showDelay: 0 });
+  const op = controller.start();
+  const seen = [];
+  controller.subscribe((snap) => seen.push({ status: snap.status, visible: snap.visible, pending: snap.pending, disposed: snap.disposed }));
+
+  controller.dispose();
+
+  // A spinner the application is still rendering has to be told it ended, or the
+  // component holds a visible loader and the DOM behind it forever.
+  assert.deepEqual(seen, [{ status: 'pending', visible: false, pending: false, disposed: true }]);
+  assert.equal(controller.getSnapshot().disposed, true, 'getSnapshot is disposed synchronously');
+  assert.equal(controller.getSnapshot().visible, false);
+
+  // Nothing further arrives: the terminal notification is the last one.
+  const count = seen.length;
+  controller.start();
+  assert.equal(seen.length, count);
+  assert.equal(op.isCurrent(), false);
+});
+
+test('F01: a listener that starts, resets or disposes during the start notification wins', () => {
+  const scheduler = createFakeScheduler();
+
+  const resetFrom = (listener) => {
+    const controller = createLoadingController({ showDelay: 500, slowThreshold: 900, scheduler });
+    const unsub = controller.subscribe(listener(controller));
+    const op = controller.start();
+    return { controller, op, unsub, pendingTimers: scheduler.pendingTimers() };
+  };
+
+  {
+    const { controller, op, unsub } = resetFrom((c) => (snap) => {
+      if (snap.status === 'pending') c.reset();
+    });
+    assert.equal(controller.getSnapshot().status, 'idle', 'a reset inside the start notification is not resurrected');
+    assert.equal(controller.getSnapshot().pending, false);
+    assert.equal(controller.getCurrentOperation(), null);
+    op.succeed('late'); // the abandoned operation cannot bring the presentation back
+    assert.equal(controller.getSnapshot().status, 'idle');
+    assert.equal(controller.getSnapshot().data, undefined);
+    assert.equal(scheduler.pendingTimers(), 0, 'no showDelay or slowThreshold timer survives');
+    unsub();
+  }
+
+  {
+    const disposed = [];
+    const controller = createLoadingController({ showDelay: 500, scheduler });
+    const unsub = controller.subscribe((snap) => {
+      disposed.push(snap.disposed);
+      if (snap.status === 'pending') controller.dispose();
+    });
+    controller.start();
+    assert.equal(controller.getSnapshot().disposed, true, 'a dispose inside the start notification is final');
+    assert.equal(scheduler.pendingTimers(), 0, 'the show timer for the abandoned operation was cleared');
+    assert.deepEqual(disposed, [false, true]);
+    unsub();
+  }
+});
+
+test('F03: a listener that registers during an emit reads the fresh snapshot', () => {
+  const group = createTaskGroup();
+  const seen = [];
+  const unsub = group.subscribe((snap) => {
+    // getSnapshot during the notification must agree with the snapshot just handed over.
+    seen.push([snap.totalCount, group.getSnapshot().totalCount]);
+    if (snap.totalCount === 1) group.register('second');
+  });
+  group.register('first');
+  unsub();
+  assert.deepEqual(seen, [[1, 1], [2, 2]]);
+
+  // Disposal is visible to getSnapshot before the listener sees anything, and the
+  // listener set is empty afterwards.
+  let notified = 0;
+  group.subscribe(() => { notified++; });
+  group.dispose();
+  assert.equal(group.getSnapshot().disposed, true, 'getSnapshot reflects disposal synchronously');
+  assert.equal(notified, 1, 'the terminal notification reaches a subscriber attached before dispose');
+  group.register('third');
+  assert.equal(group.getSnapshot().totalCount, 0, 'a disposed group stays empty');
+});
+
+test('F03: maxRetainedFailures bounds how many summaries a group keeps', () => {
+  const group = createTaskGroup({ maxRetainedFailures: 2 });
+  for (const id of ['a', 'b', 'c', 'd']) {
+    group.start(id);
+    group.fail(id, `failure ${id}`);
+  }
+
+  const snap = group.getSnapshot();
+  assert.equal(snap.failedCount, 4, 'the cap limits retention, not what failed');
+  assert.deepEqual(snap.errors.map((e) => e.id), ['c', 'd'], 'the newest failures are the ones kept');
+
+  // A dropped summary releases its strings; the task stays failed, and failing it again
+  // makes it the newest one so it is retained (reported in registration order).
+  group.fail('a', 'again');
+  assert.deepEqual(group.getSnapshot().errors.map((e) => e.id), ['a', 'd']);
+
+  // The floor is one, so an option of 0 cannot make the report unusable.
+  const single = createTaskGroup({ maxRetainedFailures: 0 });
+  single.start('x');
+  single.fail('x', 'one');
+  single.start('y');
+  single.fail('y', 'two');
+  assert.deepEqual(single.getSnapshot().errors.map((e) => e.id), ['y']);
+  group.dispose();
+  single.dispose();
 });

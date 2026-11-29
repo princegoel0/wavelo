@@ -1,6 +1,6 @@
 import { createLoadingController } from './controller.js';
 import { createTaskGroup } from './group.js';
-import type { TaskGroup, TaskGroupSnapshot } from './group.js';
+import type { TaskGroup, TaskGroupOptions, TaskGroupSnapshot } from './group.js';
 import type { LoadingController, LoadingControllerOptions, LoadingSnapshot } from './types.js';
 
 export interface Subscribable<V> {
@@ -9,6 +9,7 @@ export interface Subscribable<V> {
 
 export interface AngularLoadingController<T = unknown> extends Subscribable<LoadingSnapshot<T>> {
   getSnapshot: LoadingController<T>['getSnapshot'];
+  getCurrentOperation: LoadingController<T>['getCurrentOperation'];
   start: LoadingController<T>['start'];
   run: LoadingController<T>['run'];
   reset: LoadingController<T>['reset'];
@@ -30,6 +31,7 @@ export function createAngularLoadingController<T = unknown>(
       return { unsubscribe: unsub };
     },
     getSnapshot: controller.getSnapshot,
+    getCurrentOperation: controller.getCurrentOperation,
     start: controller.start,
     run: controller.run,
     reset: controller.reset,
@@ -42,8 +44,8 @@ export interface AngularTaskGroup extends Subscribable<TaskGroupSnapshot> {
   destroy: TaskGroup['dispose'];
 }
 
-export function createAngularTaskGroup(): AngularTaskGroup {
-  const group = createTaskGroup();
+export function createAngularTaskGroup(options: TaskGroupOptions = {}): AngularTaskGroup {
+  const group = createTaskGroup(options);
   return {
     group,
     subscribe(observer) {

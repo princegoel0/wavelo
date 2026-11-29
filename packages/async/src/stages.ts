@@ -89,7 +89,12 @@ export function createStageProgress(definitions: readonly StageDefinition[]): St
   if (!Array.isArray(definitions) || definitions.length === 0) {
     throw new RangeError('StageProgress requires at least one stage definition.');
   }
+  const seen = new Set<string>();
   const initial: StageState[] = definitions.map((d) => {
+    if (seen.has(d.id)) {
+      throw new RangeError(`StageProgress requires unique stage ids; "${d.id}" is repeated.`);
+    }
+    seen.add(d.id);
     const weight = d.weight ?? 1;
     if (!Number.isFinite(weight) || weight <= 0) {
       throw new RangeError(`Stage "${d.id}" weight must be a positive finite number.`);

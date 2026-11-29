@@ -249,7 +249,9 @@ import {
   createLoadingController,
   createTaskGroup,
   type LoadingController,
-  type LoadingSnapshot
+  type LoadingSnapshot,
+  type OperationContext,
+  type TaskGroupOptions
 } from '@wavelo/async';
 import type { FC } from 'react';
 
@@ -263,14 +265,18 @@ const wavelo = createWavelo({ type: 'ring' });
 const bar = createRouteProgress({ color: '#6366f1' }, { trickle: 200, ceiling: 90, hold: 200 });
 const asyncController: LoadingController<string> = createLoadingController<string>();
 const asyncOperation = asyncController.start();
+// getCurrentOperation is what the worker bridge binds to, so it has to be in the
+// published declarations and reachable while the operation is in flight.
+const asyncCurrent: OperationContext<string> | null = asyncController.getCurrentOperation();
 asyncOperation.succeed('packed');
 const asyncSnapshot: LoadingSnapshot<string> = asyncController.getSnapshot();
-const asyncGroup = createTaskGroup();
+const asyncGroupOptions: TaskGroupOptions = { maxRetainedFailures: 3 };
+const asyncGroup = createTaskGroup(asyncGroupOptions);
 const announcements = createAnnouncementPolicy();
 asyncGroup.dispose();
 asyncController.dispose();
 
-export const used = [html, ReactLoader, ReactClientLoader, renderReactLoader, WaveloProvider, ButtonSpinner, VueLoader, VueButton, renderSvelteLoader, LoaderComponent, WAVELO_DEFAULTS, provideWaveloDefaults, mountLoader, wavelo, bar, asyncController, asyncSnapshot, asyncGroup, announcements] as const;
+export const used = [html, ReactLoader, ReactClientLoader, renderReactLoader, WaveloProvider, ButtonSpinner, VueLoader, VueButton, renderSvelteLoader, LoaderComponent, WAVELO_DEFAULTS, provideWaveloDefaults, mountLoader, wavelo, bar, asyncController, asyncCurrent, asyncSnapshot, asyncGroup, announcements] as const;
 `
 );
 
@@ -323,11 +329,24 @@ check('each adapter declares its framework as a peer and bundles none of it', ()
     for (const framework of expected) {
       if (!(framework in (manifest.peerDependencies ?? {}))) throw new Error(`@wavelo/${name} does not declare ${framework} as a peer`);
       if (framework in (manifest.dependencies ?? {})) throw new Error(`@wavelo/${name} lists ${framework} as a dependency, so consumers install two`);
+      // async is the one package that can be used without any framework at all, so every
+      // one of its peers has to be marked optional: otherwise `npm install @wavelo/async`
+      // warns about react, vue, svelte and angular even for a headless import.
+      if (name === 'async' && manifest.peerDependenciesMeta?.[framework]?.optional !== true) {
+        throw new Error(`@wavelo/async declares ${framework} as a required peer, so a headless install warns about a framework it never imports`);
+      }
       if (existsSync(resolve(directory, 'node_modules', framework))) throw new Error(`@wavelo/${name} carries a nested copy of ${framework}`);
     }
     for (const dependency of Object.keys(manifest.dependencies ?? {})) {
       if (!dependency.startsWith('@wavelo/')) throw new Error(`@wavelo/${name} depends on ${dependency}, outside the workspace`);
     }
+  }
+  // async's runtime dependency on core is an exact release pin, not a range: the
+  // behavior package must never resolve a different core than the one it shipped with.
+  const asyncManifest = JSON.parse(readFileSync(resolve(consumer, 'node_modules/@wavelo/async/package.json'), 'utf8'));
+  const coreManifest = JSON.parse(readFileSync(resolve(consumer, 'node_modules/@wavelo/core/package.json'), 'utf8'));
+  if (asyncManifest.dependencies?.['@wavelo/core'] !== coreManifest.version) {
+    throw new Error(`@wavelo/async pins @wavelo/core@${asyncManifest.dependencies?.['@wavelo/core']}, installed package is ${coreManifest.version}`);
   }
 });
 

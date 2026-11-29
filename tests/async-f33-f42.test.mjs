@@ -26,6 +26,58 @@ test('F33: PartialReveal updates keyed regions without remounting siblings', () 
   assert.equal(reveal.getState('image'), 'error');
 });
 
+test('F33: PartialReveal rejects duplicate and unknown region keys', () => {
+  const doc = domino.createDocument('<div id="card"><div data-wavelo-region="title"></div></div>');
+  assert.throws(
+    () => createPartialReveal(doc.getElementById('card'), [
+      { key: 'title', skeletonHtml: '<span>a</span>' },
+      { key: 'title', skeletonHtml: '<span>b</span>' }
+    ]),
+    /Duplicate partial-reveal region: title/
+  );
+
+  const reveal = createPartialReveal(doc.getElementById('card'), [{ key: 'title', skeletonHtml: '<span>a</span>' }]);
+  assert.throws(() => reveal.reveal('missing', '<b>x</b>'), /Unknown partial-reveal region: missing/);
+  assert.throws(() => reveal.fail('missing', '<b>x</b>'), /Unknown partial-reveal region: missing/);
+  assert.throws(() => reveal.resetRegion('missing'), /Unknown partial-reveal region: missing/);
+  // The rejected calls left the registered region untouched.
+  assert.equal(doc.querySelector('[data-wavelo-region="title"]').innerHTML, '');
+});
+
+test('F33: PartialReveal matches region keys by attribute equality, not selector interpolation', () => {
+  const hostile = 'title"], [data-wavelo-region="image';
+  const doc = domino.createDocument(
+    '<div id="card"><div data-wavelo-region="title"></div><div data-wavelo-region="image"></div></div>'
+  );
+  const card = doc.getElementById('card');
+  const title = card.querySelector('[data-wavelo-region="title"]');
+  const image = card.querySelector('[data-wavelo-region="image"]');
+  const reveal = createPartialReveal(card, [
+    { key: hostile, skeletonHtml: '<span>hostile</span>' },
+    { key: 'image', skeletonHtml: '<span>img</span>' }
+  ]);
+
+  // A key built to close the attribute and append a second selector names no region here,
+  // so it reaches nothing; interpolated into a selector it would have matched both.
+  reveal.reveal(hostile, '<h2>Injected</h2>');
+  assert.equal(title.innerHTML, '', 'the hostile key reached the unrelated title region');
+  assert.equal(image.innerHTML, '', 'the hostile key reached the image region');
+
+  reveal.reveal('image', '<h2>Real image</h2>');
+  assert.match(image.innerHTML, /Real image/);
+  assert.equal(title.innerHTML, '');
+
+  // The same key is addressable when an element actually owns it, quotes and bracket included.
+  const own = domino.createDocument('<div id="c"><div></div></div>');
+  const ownCard = own.getElementById('c');
+  const ownRegion = ownCard.querySelector('div');
+  ownRegion.setAttribute('data-wavelo-region', hostile);
+  const ownReveal = createPartialReveal(ownCard, [{ key: hostile, skeletonHtml: '<span>s</span>' }]);
+  ownReveal.reveal(hostile, '<h2>Owned</h2>');
+  assert.equal(ownReveal.getState(hostile), 'ready');
+  assert.match(ownRegion.innerHTML, /Owned/);
+});
+
 test('F34: AttentionCoordinator limits visible spinners without suppressing focus/errors', () => {
   const coord = createAttentionCoordinator({ maxVisible: 2 });
   coord.register({ id: 'bg-1', priority: 'background' });
@@ -215,6 +267,11 @@ test('F36: unattached bridge starts nothing and rejects messages until attach', 
   clock.advance(50);
   assert.equal(ctrl.getSnapshot().progress.percent, 30, 'malformed messages apply nothing');
 
+  // Sequence 2 is still unspent: the unrecognized type above did not burn the slot.
+  dispatch({ v: 1, operationId: op.id, seq: 2, type: 'progress', value: 55, max: 100 });
+  clock.advance(50);
+  assert.equal(ctrl.getSnapshot().progress.percent, 55, 'an unrecognized type leaves its sequence usable');
+
   dispatch({ v: 1, operationId: op.id, seq: 3, type: 'error' });
   assert.equal(ctrl.getSnapshot().status, 'error');
   assert.equal(ctrl.getSnapshot().operationId, op.id);
@@ -352,4 +409,15 @@ test('F40 & F41: RTL layout isolation and strict-CSP static export', () => {
   ]);
   assert.match(csp.css, /\.btn-spin\{--wavelo-size:16px;--wavelo-color:#fff\}/);
   assert.equal(csp.diagnostics.length, 0);
+  assert.equal(csp.classCount, 1, 'classCount counts the rules actually emitted');
+
+  // Rejected values produce a diagnostic and no rule, so classCount never overstates
+  // what a style-src-attr 'none' page has to carry.
+  const rejected = exportStaticStrictCsp([
+    { className: 'btn-spin', type: 'ring', size: '16px; color: red' },
+    { className: 'has space', type: 'ring', color: '#fff' },
+    { className: 'ok', type: 'ring' }
+  ]);
+  assert.equal(rejected.classCount, 0);
+  assert.equal(rejected.diagnostics.length, 2);
 });

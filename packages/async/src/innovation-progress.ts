@@ -215,17 +215,32 @@ export function createWorkerProgressBridge(
     buffered = null;
   };
 
+  const classifyMessage = (raw: Partial<WorkerProgressEnvelope>) => {
+    if (raw.type === 'progress' && typeof raw.value === 'number' && Number.isFinite(raw.value)) {
+      const max = typeof raw.max === 'number' && Number.isFinite(raw.max) && raw.max > 0 ? raw.max : undefined;
+      return { kind: 'progress' as const, value: raw.value, max };
+    }
+    if (raw.type === 'complete') return { kind: 'complete' as const };
+    if (raw.type === 'error') return { kind: 'error' as const };
+    if (raw.type === 'cancel') return { kind: 'cancel' as const };
+    return null;
+  };
+
   const onMessage = (event: { data: unknown }) => {
     const raw = event.data as Partial<WorkerProgressEnvelope> | null;
     if (!raw || typeof raw !== 'object' || raw.v !== 1) return;
     if (!op) return;
     if (typeof raw.operationId !== 'number' || raw.operationId !== op.id) return;
     if (typeof raw.seq !== 'number' || !Number.isInteger(raw.seq) || raw.seq <= lastSeq) return;
+
+    const message = classifyMessage(raw);
+    if (!message) return;
+
+    // Commit the sequence number only after the envelope is recognized as valid.
     lastSeq = raw.seq;
 
-    if (raw.type === 'progress' && typeof raw.value === 'number' && Number.isFinite(raw.value)) {
-      const max = typeof raw.max === 'number' && Number.isFinite(raw.max) && raw.max > 0 ? raw.max : undefined;
-      buffered = { value: raw.value, max };
+    if (message.kind === 'progress') {
+      buffered = { value: message.value, max: message.max };
       if (coalesceMs === 0) {
         flushBuffer();
       } else if (coalesceTimer === null) {
@@ -234,17 +249,17 @@ export function createWorkerProgressBridge(
           flushBuffer();
         }, coalesceMs);
       }
-    } else if (raw.type === 'complete') {
+    } else if (message.kind === 'complete') {
       flushBuffer();
       op.succeed();
       op = null;
       cancelRequested = false;
-    } else if (raw.type === 'error') {
+    } else if (message.kind === 'error') {
       discardBuffer();
       op.fail(new Error('Worker reported operation error'));
       op = null;
       cancelRequested = false;
-    } else if (raw.type === 'cancel') {
+    } else {
       // Inbound acknowledgement (or worker-initiated cancellation): the transport
       // is now known-cancelled, so settle locally and clear the pending request.
       discardBuffer();

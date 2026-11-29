@@ -464,15 +464,24 @@ const shown = computed(() => saving.snapshot.value.visible);
 <!-- Svelte: a readable store, so $saving subscribes and the morph stays an attribute. -->
 <script>
   import { createLoadingStore } from '@wavelo/async/svelte';
+  import WaveloLoader from '@wavelo/svelte/WaveloLoader.svelte';
 
-  const saving = createLoadingStore({ showDelay: 150, minVisible: 300 });
+  const saving = createLoadingStore({ showDelay: 150, minVisible: 300, slowThreshold: 1200 });
+
+  // Five statuses, four design states: a cancelled save is not an error a reader caused,
+  // so it returns to idle. A settled success still needs the design held while it confirms.
+  const designState = (status) =>
+    status === 'pending' ? 'loading' : status === 'success' ? 'success' : status === 'error' ? 'error' : 'idle';
+  const state = $derived(designState($saving.status));
+  const showDesign = $derived($saving.visible || $saving.status === 'success');
+
   $effect(() => () => saving.dispose());
 </script>
 
 <button disabled={$saving.pending} aria-busy={$saving.pending}>
-  {$saving.status === 'pending' ? 'Saving' : 'Save draft'}
+  {state === 'success' ? 'Saved' : state === 'loading' ? 'Saving' : 'Save draft'}
 </button>
-<WaveloLoader type="button-confirm" data-wavelo-state={$saving.status} loading={$saving.visible} />
+<WaveloLoader type="button-confirm" size={20} data-wavelo-state={state} loading={showDesign} />
 ```
 
 ```ts
@@ -489,7 +498,7 @@ ngOnDestroy(): void {
 
 More than one request behind a single spinner is a task group, not a counter: the weight is
 what keeps a bar honest when the second of two stages is three times the work of the first,
-and `indeterminate` is the difference between an honest 25% and a made-up one.
+and `indeterminate` is the difference between an honest 50% and a made-up one.
 
 ```ts
 import { createTaskGroup } from '@wavelo/async';
@@ -500,7 +509,8 @@ group.complete('validate');
 group.start('persist', { weight: 3, total: 1 });
 group.update('persist', 1, 3);
 
-group.getSnapshot(); // { busy: true, pendingCount: 1, percent: 25, indeterminate: false, … }
+// 1 of 4 weighted units done: validate contributes its full weight, persist one third of its.
+group.getSnapshot(); // { busy: true, pendingCount: 1, percent: 50, indeterminate: false, … }
 ```
 
 Without a framework, the same snapshot can drive DOM directly. `createLoaderHandle` patches
@@ -532,5 +542,188 @@ controller.dispose();
 `aria-busy` onto a `<wavelo-loader>` as the controller moves, and returns the unsubscribe.
 The element itself still comes from `@wavelo/web-components/register`, and a page that
 renders before an effect can run `ensureStyles` still imports `@wavelo/core/styles.css`.
+
+The React binding declares its own client boundary: `@wavelo/async/react` carries
+`'use client'` in the built file, so a component in the Next.js App Router imports the hook
+directly and a Server Component never has to wrap it. The headless entries carry no
+boundary, so `@wavelo/async`, `/stages`, `/transfer`, `/ai`, `/skeleton`, `/testing` and
+`/innovation-*` stay constructible in a Server Component or a `.server.ts` module.
+`npm run verify:react` asserts both halves of that sentence against the built artifact.
+
+## Every async entry point
+
+| Entry | What is in it | Recipe below |
+| --- | --- | --- |
+| `@wavelo/async` | `createLoadingController`, `createTaskGroup`, `createAnnouncementPolicy` | the two sections above |
+| `@wavelo/async/dom` | `createLoaderHandle`, `bindBusyRegion`, `mountStatusRegion` | the DOM recipe above |
+| `@wavelo/async/react` | `useLoadingController`, `useTaskGroup` | the React snippet above |
+| `@wavelo/async/vue` | `useLoadingController`, `useTaskGroup` | the Vue snippet above |
+| `@wavelo/async/svelte` | `createLoadingStore`, `createTaskGroupStore` | the Svelte snippet above |
+| `@wavelo/async/angular` | `createAngularLoadingController`, `createAngularTaskGroup` | the Angular snippet above |
+| `@wavelo/async/web-components` | `bindControllerToElement` | the paragraph above |
+| `@wavelo/async/stages` | `createStageProgress`, `createWorkflowGraph` | stages and branches |
+| `@wavelo/async/transfer` | `observeResponseStream`, `observeXhrProgress`, `formatTransferRate`, `createBatchTransfer` | measured transfer progress |
+| `@wavelo/async/ai` | `createAiStreamPresenter` | streaming phases |
+| `@wavelo/async/skeleton` | `renderSkeletonTree`, `reserveGeometry`, `skeletonFromSchema` | placeholder geometry |
+| `@wavelo/async/boundary` | `createLoadingBoundary`, `createMediaReadiness` | content and media states |
+| `@wavelo/async/action-button` | `bindLoadingButton` | submit-once buttons |
+| `@wavelo/async/runtime` | `createVisibilityCoordinator`, `createTargetStyleManager`, `createLoadingDiagnostics` | offscreen and shadow targets |
+| `@wavelo/async/themes` | `createThemePack`, `getLowMotionPose` | shared brand defaults |
+| `@wavelo/async/custom-registry` | `createCustomDesignRegistry` | an in-house design |
+| `@wavelo/async/schema` | `generateConfigSchema`, `generateCapabilityManifest` | editor completion |
+| `@wavelo/async/export` | `exportLoaderBundle`, `exportStaticStrictCsp` | build-time export, strict CSP |
+| `@wavelo/async/router` | `bindRouterNavigation`, `mapQueryState` | navigation ownership |
+| `@wavelo/async/testing` | `createFakeClock` | deterministic tests |
+| `@wavelo/async/innovation-ui` | `createPartialReveal`, `createAttentionCoordinator`, `applyRtlLayout` | partial reveal, attention, RTL |
+| `@wavelo/async/innovation-progress` | `createStallMonitor`, `createWorkerProgressBridge`, `createTruthfulSmoother` | stalls, workers, smoothing |
+| `@wavelo/async/innovation-session` | `createHandoffSnapshot`, `restoreHandoffSnapshot`, `createSessionRecorder`, `replaySession`, `createTimingCalibrator` | handoff, replay, calibration |
+
+These four areas — the coordinator, the worker bridge, the session/snapshot pair and the
+strict-CSP export — shipped in 0.9.0 with tests in this repository and no maintained example
+project of their own, which is what [V0_9_FEATURES.md](V0_9_FEATURES.md) records against
+F34, F36–F39 and F41. The recipes below are the consumer contract; the behavior is
+`tests/async-f33-f42.test.mjs`.
+
+## Honest presentation on top of a controller
+
+`createStallMonitor` separates an operation that has simply been running a long time
+(`snapshot.isSlow`, which is F02's elapsed threshold) from one whose updates stopped
+arriving. It only reports the second, and the reason is whatever the application says it is:
+
+```ts
+import { createLoadingController } from '@wavelo/async';
+import { createStallMonitor, createTruthfulSmoother } from '@wavelo/async/innovation-progress';
+
+const controller = createLoadingController({ slowThreshold: 2000 });
+const stall = createStallMonitor(controller, { stallTimeoutMs: 4000 });
+const off = stall.subscribe((snap) => renderCopies(snap.stalled ? snap.reason : null));
+
+// An application-reported cause replaces the default "Progress updates not received",
+// and `deadlineMs` is the application's own countdown value: the monitor stores it and
+// hands it back, it never derives one.
+stall.setReason('Waiting for file permission', 30_000);
+
+// F42: the display channel approaches the confirmed value and never passes it.
+const smooth = createTruthfulSmoother({ reducedMotion: prefersReducedMotion(), stepFactor: 0.35 });
+const unsubscribe = controller.subscribe((snap) => {
+  smooth.push(snap.progress.percent);
+  paintBar(smooth.tick()); // the accessible value stays snap.progress.percent, never this
+});
+
+off();
+unsubscribe();
+stall.dispose();
+controller.dispose();
+```
+
+CPU work in a worker gets the same treatment through an explicitly versioned envelope. The
+bridge binds an operation the application already owns — it never starts or supersedes one —
+rejects a stale `operationId`, an out-of-order `seq` or an unrecognised `type` without
+consuming that sequence number, coalesces progress to `coalesceMs`, and treats cancellation
+as a *request* until the worker acknowledges it with a `cancel` envelope. `dispose()` removes
+the port listener and its timer; the worker, the controller and the operation survive.
+
+```ts
+import { createWorkerProgressBridge } from '@wavelo/async/innovation-progress';
+
+const operation = controller.start({ max: 100 });
+const bridge = createWorkerProgressBridge(worker.port, controller, {
+  operation,
+  coalesceMs: 50,
+  onCancelRequest: ({ operationId }) => worker.postMessage({ command: 'cancel', operationId })
+});
+
+// In the worker, every message is `{ v: 1, operationId, seq, type, value?, max? }`.
+// Only the worker's `cancel` envelope settles the operation as cancelled.
+bridge.requestCancel();
+bridge.dispose();
+```
+
+A dashboard does not have to wait for all of itself: `createPartialReveal` swaps keyed
+regions in place, so a ready price keeps its input focus and its box while the image
+behind it is still a skeleton. Region keys must be unique and are matched by attribute
+equality (`data-wavelo-region`), and the markup is `innerHTML`, so it is application-owned
+and untrusted HTML has no business in it.
+
+```ts
+import { createPartialReveal } from '@wavelo/async/innovation-ui';
+
+const reveal = createPartialReveal(card, [
+  { key: 'title', skeletonHtml: '<div class="sk sk-line"></div>' },
+  { key: 'image', skeletonHtml: '<div class="sk sk-block"></div>' }
+], { reducedMotion: prefersReducedMotion() });
+
+reveal.reveal('title', '<h2>Product</h2>'); // only the title region changes
+reveal.fail('image', '<p>Image unavailable</p>');
+reveal.resetRegion('image'); // back to its own skeleton, layout still reserved
+```
+
+## Surviving a reload, and proving a heisenbug
+
+A handoff snapshot is presentation only: an opaque job reference, the last known stage and
+percent, an owner scope and an expiry. Restoring produces a `reconnecting` view that the
+application resolves against its own source of truth — nothing here resumes a promise or a
+transport, and nothing stores a result, an error or a token.
+
+```ts
+import { createHandoffSnapshot, restoreHandoffSnapshot } from '@wavelo/async/innovation-session';
+
+sessionStorage.setItem('import-view', createHandoffSnapshot({
+  jobRef: job.id, stageId: 'index', percent: 55, userScope: session.userId, ttlMs: 300_000
+}));
+
+const restored = restoreHandoffSnapshot(sessionStorage.getItem('import-view')!, { userScope: session.userId });
+if (restored) showReconnecting(restored.jobRef, restored.state); // null when expired or a different user
+```
+
+The recorder captures state transitions and relative timings — never labels, payloads, URLs
+or prompts — and `replaySession` drives those events through `createFakeClock`, so a trace
+reproduces the same sequence of statuses in a test with no real sleeps:
+
+```ts
+import { createSessionRecorder, replaySession } from '@wavelo/async/innovation-session';
+import { createFakeClock } from '@wavelo/async/testing';
+
+const trace = createSessionRecorder(controller, { maxEvents: 200 }).stop();
+// trace.truncated is true when maxEvents cut the capture short.
+replaySession(trace, createFakeClock()); // same statuses, same order, no network
+```
+
+`createTimingCalibrator` turns local durations into a starting point for F02's options. It
+only counts completed work, refuses to recommend below `minSamples`, and clears on demand:
+
+```ts
+import { createTimingCalibrator } from '@wavelo/async/innovation-session';
+
+const calibrator = createTimingCalibrator({ minSamples: 20 });
+calibrator.record('search', elapsedMs, outcome); // 'success' | 'error' | 'cancelled'
+calibrator.recommend('search'); // null until 20 completed samples exist
+```
+
+## Building an export instead of importing the catalog
+
+`@wavelo/async/export` writes the stylesheet slices for an explicit allowlist, deduplicated,
+optionally inside a cascade layer, and reports what the selection actually saved against the
+full catalog sheet:
+
+```ts
+import { exportLoaderBundle, exportStaticStrictCsp } from '@wavelo/async/export';
+
+const bundle = exportLoaderBundle(['ring', 'skeleton-card'], { layer: true, layerName: 'wavelo' });
+// bundle.bytes: { selectedCssBytes, fullCatalogCssBytes, savedBytes }
+
+// F41: for a page under `style-src-attr 'none'`, per-configuration classes replace
+// inline style attributes. Values are validated; anything unsafe is reported and skipped.
+const strict = exportStaticStrictCsp([
+  { className: 'btn-spin', type: 'ring', size: '16px', color: '#6366f1' }
+]);
+// strict.classCount is the number of rules emitted, strict.diagnostics names the rejects.
+writeFile('wavelo-strict.css', strict.css);
+```
+
+`exportStaticStrictCsp` covers `size` and `color` per class. A configuration that needs a
+value the strict path cannot express produces a diagnostic rather than a silently inline
+style, which is the honest version of the claim: this is a bounded allowlist of static
+configurations, not runtime styling under any policy.
 
 
