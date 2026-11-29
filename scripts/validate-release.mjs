@@ -86,11 +86,16 @@ const bundleDoc = readFileSync('docs/BUNDLE_SIZE.md', 'utf8');
 if (!bundleDoc.includes(`this ${version} build measures`)) throw new Error(`Bundle-size document does not stamp the ${version} build`);
 
 const published = [];
+const unregistered = [];
 if (!localOnly) {
   const registry = new RegistryClient();
   for (const pkg of packages) {
+    if (!(await registry.package(pkg.name))) unregistered.push(pkg.name);
     const metadata = await registry.version(pkg.name, version);
     if (metadata) published.push(pkg.name);
+  }
+  if (unregistered.length > 0) {
+    throw new Error(`These packages do not exist on npm yet, so a trusted publisher cannot be configured for them: ${unregistered.join(', ')}. Publish a placeholder release through the owner-approved setup process and configure the publisher before this workflow can publish provenance.`);
   }
   if (published.length > 0) throw new Error(`These exact package versions are already published: ${published.join(', ')}. Recover from the original release run rather than starting a new one.`);
 }

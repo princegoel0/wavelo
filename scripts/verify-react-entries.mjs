@@ -1,6 +1,6 @@
 /**
- * Proves that the built `@wavelo/react` is usable from both halves of a React
- * Server Component tree.
+ * Proves that the built `@wavelo/react` and `@wavelo/async/react` are usable from
+ * both halves of a React Server Component tree.
  *
  * `Loader` injects its stylesheet in an effect, so the module that defines it has to
  * declare a client boundary; `renderReactLoader` is a plain function whose whole job
@@ -9,7 +9,8 @@
  * docs told every consumer to write a `'use client'` wrapper. The contract below is
  * what replaces that: the boundary is declared in the built artifact, the server
  * module reaches no module that declares one, and the entry still exports everything
- * it exported before.
+ * it exported before. `@wavelo/async/react` holds hooks, so it carries the same
+ * declared-boundary rule even though it has no server half.
  */
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -17,6 +18,7 @@ import { pathToFileURL } from 'node:url';
 
 const root = resolve(import.meta.dirname, '..');
 const directory = resolve(root, 'packages/react');
+const asyncDirectory = resolve(root, 'packages/async');
 /** Every name the published entry exported; removing one is a breaking change. */
 const entrySurface = [
   'Loader',
@@ -56,6 +58,32 @@ for (const file of ['dist/client.js', 'dist/hooks.js']) {
 }
 for (const file of ['dist/index.js', 'dist/server.js']) {
   check(!hasDirective(source[file]), `${file} declares a client boundary, so calling its server-side export from a Server Component throws`);
+}
+
+const asyncManifest = JSON.parse(await readFile(resolve(asyncDirectory, 'package.json'), 'utf8'));
+const asyncReact = await readFile(resolve(asyncDirectory, 'dist/react.js'), 'utf8');
+const asyncRoot = await readFile(resolve(asyncDirectory, 'dist/index.js'), 'utf8');
+check(
+  asyncManifest.exports?.['./react']?.import === './dist/react.js',
+  '@wavelo/async "./react" must resolve to dist/react.js so a Server Component can name the half it imports'
+);
+check(
+  hasDirective(asyncReact),
+  'packages/async/dist/react.js declares no client boundary, so useLoadingController/useTaskGroup throw when a Server Component renders them'
+);
+check(
+  !/\bexport\s*\*/.test(asyncReact),
+  'packages/async/dist/react.js uses "export *", which Next.js App Router rejects in client boundaries'
+);
+check(
+  !hasDirective(asyncRoot),
+  'packages/async/dist/index.js declares a client boundary, so the headless controller cannot be constructed in a Server Component'
+);
+for (const name of ['useLoadingController', 'useTaskGroup']) {
+  check(
+    new RegExp(`export \\{[^}]*\\b${name}\\b|export (?:async )?function ${name}`).test(asyncReact),
+    `packages/async/dist/react.js no longer exports ${name}`
+  );
 }
 
 const relativeImports = (text) =>
@@ -106,6 +134,7 @@ if (failures.length) {
 
 console.log(
   `React entries carry their boundaries: dist/client.js and dist/hooks.js declare one, dist/index.js and ` +
-    `dist/server.js do not, ${entrySurface.length} entry exports intact, and the server entry renders ` +
+    `dist/server.js do not, @wavelo/async/react declares one and @wavelo/async does not, ` +
+    `${entrySurface.length} entry exports intact, and the server entry renders ` +
     `${markup.html.length} B of markup with no DOM.`
 );

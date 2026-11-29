@@ -2,7 +2,71 @@
 
 ## [Unreleased]
 
-- Additive catalog expansion and the component-family roadmap continue after v0.8.0.
+- Additive catalog expansion and the component-family roadmap continue after v0.9.0.
+
+## [0.9.0]
+
+- Add `@wavelo/async`, a headless controller family for operation ownership,
+  anti-flicker visibility timing, weighted task groups, cancellation, disposal and
+  progress snapshots.
+- Bind the same controller semantics through React hooks, Vue composables, Svelte
+  stores, an Angular-compatible Observable wrapper, Web Component attributes and
+  updatable DOM loader/busy-region/status handles.
+- Add loading boundaries, action buttons, media readiness adapters, serializable
+  skeleton trees, geometry reservation, deterministic responsive placeholders and
+  schema-to-skeleton mappings.
+- Add stage-aware progress, dependency-graph presentation, transfer/XHR helpers, batch
+  transfer views, AI/stream phase presentation and router/data-fetching bindings.
+- Add visibility coordination, target-aware style adapters, custom design registration,
+  theme packs, configuration/capability schemas and local diagnostics.
+- Add partial-data reveal, attention coordination, stall explanations, worker progress
+  bridges, presentation handoff, session recording/replay, timing calibration, RTL
+  handling, strict-CSP export and authoritative progress smoothing.
+- Complete Studio configuration round-tripping and local favorites for every supported
+  visual option, including nested brand settings.
+- Register `@wavelo/async` in the canonical eight-package pack, publish, recovery and
+  registry-postflight chain.
+- Bump all eight public packages and every internal pin to 0.9.0, regenerate the
+  workspace lockfile, and extend package/export verification to the new package.
+- Add async unit, browser, production-example and packed-consumer verification for the
+  new controller, DOM and framework entry points.
+- Declare `'use client'` inside `@wavelo/async/react`, so a Next.js App Router component
+  imports the hooks with no wrapper file of its own, and extend `npm run verify:react` to
+  fail if the boundary moves into a server-reachable entry.
+- Make disposal a terminal event a subscriber can see: `dispose()` on a controller or task
+  group now emits one final snapshot with `visible: false` before detaching listeners, so
+  an application that disposes while still mounted releases its spinner instead of holding
+  a pending state and the DOM behind it.
+- Let a listener that calls `start`, `reset` or `dispose` during a notification win: the
+  multi-step transition stops arming timers for an operation the listener already took
+  over, and `getSnapshot()` inside a listener returns the snapshot being delivered.
+- Rebind a disposed controller or group inside the React hooks, including subscriptions the
+  application attached outside the hook, so an early `dispose()` no longer bricks the
+  instance for the rest of the component's life; `useLoadingController` now also returns
+  `dispose`.
+- Expose `getCurrentOperation()` through every binding (root, React, Vue, Svelte, Angular)
+  so an integration that did not call `start` itself — the worker bridge, a DOM handle —
+  can reach the in-flight operation without superseding it.
+- Bound task-group failure retention with `createTaskGroup({ maxRetainedFailures })`
+  (default 20): past the cap the oldest summary is dropped while the task stays failed, so
+  `errors` cannot grow with the number of failures.
+- Accept a group's options in `useTaskGroup`, `createTaskGroupStore` and
+  `createAngularTaskGroup`, and pass through `createMediaReadiness` listener bookkeeping so
+  a superseded source's unfired listeners detach immediately.
+- Validate partial-reveal region keys uniquely and match them by attribute equality rather
+  than an interpolated selector; validate strict-CSP class names, sizes and colors and
+  report `classCount` as the rules actually emitted.
+- Arm the stall monitor for an operation already pending at construction, and stop the
+  worker bridge from consuming a sequence number for an unrecognised envelope type.
+- Add the async entry-point map, the honest-presentation, session and export recipes to
+  `docs/RECIPES.md`, the per-framework async section to `docs/FRAMEWORKS.md`, the async
+  peer and floor bullet to `docs/COMPATIBILITY.md`, and the package README table; document
+  `@wavelo/async` in `PRD.md` and `docs/V0_9_FEATURES.md`.
+- Gate the new contracts: `npm run docs:check` now compares every `@wavelo/async` peer
+  range with its manifest, requires each exported subpath to appear in the recipes, and
+  checks any published-package count against `release/packages.mjs`; `npm run pack:verify`
+  asserts the optional-peer markers, the exact `@wavelo/core` pin and the root
+  `getCurrentOperation` declaration in the installed package.
 
 ## [0.8.0]
 

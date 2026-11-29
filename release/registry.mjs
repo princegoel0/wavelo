@@ -37,6 +37,10 @@ export class RegistryClient {
     return this.get(`/${encodeURIComponent(name)}/${encodeURIComponent(version)}`, { allow404: true });
   }
 
+  package(name) {
+    return this.get(`/${encodeURIComponent(name)}`, { allow404: true });
+  }
+
   distTags(name) {
     return this.get(`/-/package/${encodeURIComponent(name)}/dist-tags`);
   }

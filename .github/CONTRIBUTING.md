@@ -1,6 +1,7 @@
 # Contributing
 
-Wavelo renders loading markup and its stylesheet, in seven packages, from one core. The
+Wavelo renders loading markup and its stylesheet, and exposes loading behavior through
+async controllers, across eight packages from one core. The
 gates below are the contract: a change that passes them is a change that can be released,
 and a claim that no measurement supports gets corrected before it ships.
 
@@ -22,7 +23,8 @@ and a claim that no measurement supports gets corrected before it ships.
 | `packages/core/src/catalog.ts` | the only authored description of a design — id, kind, labels, options |
 | `packages/core/src/loaders/`, `src/ids.ts`, `src/honoured-options.ts` | generated from the catalog. Run `npm run catalog:generate`; do not hand-edit |
 | `packages/core/src/css/` | the base sheet, one slice per kind, the keyframes |
-| `packages/{react,vue,svelte,angular,vanilla,web-components}/` | thin bridges. Each one accepts the same configuration keys and does no rendering of its own |
+| `packages/{react,vue,svelte,angular,vanilla,web-components}/` | thin visual bridges. Each one accepts the same configuration keys and does no rendering of its own |
+| `packages/async/` | optional headless operation controllers, timing, task aggregation, DOM handles and framework bindings |
 | `apps/docs/` | the gallery and playground, built into one HTML file |
 | `examples/` | five runnable projects, one per stack. `npm run verify:examples` compiles them |
 | `release-audit/` | audit output and review artifacts. Ignored: nothing a consumer or a newcomer needs lives there |
@@ -46,6 +48,7 @@ Three rules follow from that layout:
 | --- | --- |
 | always | `npm run check` — build, typecheck, unit and adapter tests, framework and example verification, catalog drift, package metadata, docs sync and bundle budgets; `npm run lint` and `npm run audit:dependencies` |
 | a public option or entry point | `npm run verify:examples` — the five projects are compiled against the built packages, so a surface change that breaks how an app uses it fails here |
+| `@wavelo/async` behavior or bindings | `npm test` runs `tests/async.test.mjs`, `tests/async-p1-p2.test.mjs`, `tests/async-f33-f42.test.mjs` and the Chromium hook suite in `tests/browser-react.test.mjs`; a new subpath also needs its row in [docs/RECIPES.md](../docs/RECIPES.md) or `npm run docs:check` fails, and a boundary change fails `npm run verify:react` |
 | the renderer or any CSS | `npm run test:browser` (Chromium: computed styles, slice injection and isolation, axe) |
 | a keyframe or a transform | `npm run audit:layout` — a design that costs layout per frame needs its reason recorded in `scripts/layout-cost.mjs`; `npm run audit:runtime` profiles the runtime contract |
 | a design's geometry | `npm run docs:build && npm run test:visual`; `test:visual:update` rewrites the current platform's `tests/visual-baselines/catalog-baselines*.json`, so review that diff |

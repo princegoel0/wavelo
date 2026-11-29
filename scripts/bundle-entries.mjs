@@ -19,7 +19,10 @@ export const entries = {
   angular: "import { LoaderComponent } from '@wavelo/angular'; console.log(LoaderComponent);",
   svelte: "import { renderSvelteLoader } from '@wavelo/svelte'; console.log(renderSvelteLoader());",
   'web-components': "import { defineWaveloElements } from '@wavelo/web-components'; console.log(defineWaveloElements);",
-  vanilla: "import { mountLoader } from '@wavelo/vanilla'; console.log(mountLoader);"
+  vanilla: "import { mountLoader } from '@wavelo/vanilla'; console.log(mountLoader);",
+  'async-controller': "import { createAnnouncementPolicy, createLoadingController, createTaskGroup } from '@wavelo/async'; console.log(createLoadingController, createTaskGroup, createAnnouncementPolicy);",
+  'async-dom': "import { bindBusyRegion, createLoaderHandle } from '@wavelo/async/dom'; console.log(bindBusyRegion, createLoaderHandle);",
+  'async-react': "import { useLoadingController } from '@wavelo/async/react'; console.log(useLoadingController);"
 };
 
 /** Build one entry point the way the published consumer would, and report its shipped size. */

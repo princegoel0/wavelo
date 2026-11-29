@@ -932,6 +932,9 @@ input#search { padding: 0.55rem 0.75rem 0.55rem 2.2rem; border-radius: var(--rad
           <div class="code-header">
             <span id="code-framework-label">Generated Code</span>
             <div class="code-actions">
+              <button type="button" id="save-favorite" class="btn-copy-code btn-copy-standalone" title="Save current Studio configuration to local collection">Save Favorite</button>
+              <button type="button" id="export-config" class="btn-copy-code btn-copy-standalone" title="Export full Studio configuration JSON (shared configs/URLs embed brand text publicly)">Export JSON</button>
+              <button type="button" id="import-config" class="btn-copy-code btn-copy-standalone" title="Import Studio configuration JSON">Import JSON</button>
               <button type="button" id="copy-standalone" class="btn-copy-code btn-copy-standalone" title="Copy standalone HTML and CSS with scoped styles" aria-label="Copy standalone HTML and CSS">Copy Standalone HTML</button>
               <button type="button" id="copy" class="btn-copy-code">Copy Code</button>
             </div>
@@ -1597,18 +1600,31 @@ function paint() {
 
   try {
     const hashParams = new URLSearchParams({
+      v: '1',
       type: id,
       framework: fw,
       size: values.size,
+      stroke: values.stroke,
+      duration: values.duration,
       color: values.color
     });
     if (values.dark) hashParams.set('dark', '1');
     if (values.paused) hashParams.set('paused', '1');
+    if (document.querySelector('#reverse')?.checked) hashParams.set('reverse', '1');
+    if (document.querySelector('#reduced-motion')?.checked) hashParams.set('reducedMotion', 'always');
+    if (document.querySelector('#tree-shaken-toggle')?.checked) hashParams.set('treeShaken', '1');
     if (determinate.has(id)) hashParams.set('value', values.progress);
     if (info.honoursCount && values.count) hashParams.set('count', values.count);
     if (info.honoursSecondaryColor && values['secondary-color']) hashParams.set('secondaryColor', values['secondary-color']);
     if (id === 'constellation' && variantSelect) hashParams.set('pattern', variantSelect.value);
     if (STATEFUL_DESIGNS.has(id) && stateSelect) hashParams.set('state', stateSelect.value);
+    if (id.startsWith('brand-')) {
+      const brandPayload = {};
+      for (const input of document.querySelectorAll('#brand-controls [data-brand-key]')) {
+        brandPayload[input.dataset.brandKey] = input.type === 'checkbox' ? input.checked : input.value;
+      }
+      hashParams.set('brand', JSON.stringify(brandPayload));
+    }
     const activeBg = document.querySelector('.canvas-modes [data-bg].active');
     if (activeBg && activeBg.getAttribute('data-bg') !== 'dark') hashParams.set('surface', activeBg.getAttribute('data-bg'));
     window.history.replaceState(null, '', '#' + hashParams.toString());
@@ -1794,6 +1810,206 @@ if (copyStandaloneBtn) {
   });
 }
 
+// Resolve dynamic option values by attribute equality rather than interpolating user or
+// URL data into a CSS selector. This keeps malformed values inert.
+const selectHasValue = (selectId, value) =>
+  typeof value === 'string' &&
+  Array.from(document.querySelectorAll('#' + selectId + ' option')).some((option) => option.value === value);
+
+const findBrandControl = (key) =>
+  Array.from(document.querySelectorAll('#brand-controls [data-brand-key]')).find(
+    (control) => control.dataset.brandKey === key
+  );
+
+function applyBrandConfig(source) {
+  if (!source || typeof source !== 'object' || Array.isArray(source)) return;
+  for (const [key, value] of Object.entries(source)) {
+    const control = findBrandControl(key);
+    if (!control) continue;
+    if (control.type === 'checkbox') control.checked = Boolean(value);
+    else control.value = String(value);
+  }
+}
+
+const findSurfaceButton = (value) =>
+  typeof value === 'string'
+    ? Array.from(document.querySelectorAll('.canvas-modes [data-bg]')).find(
+        (button) => button.getAttribute('data-bg') === value
+      )
+    : undefined;
+
+// F08: Studio JSON configuration export/import round-trip
+function exportStudioConfig() {
+  const payload = {
+    version: 1,
+    type: design.value,
+    framework: framework.value,
+    size: Number(document.querySelector('#size')?.value || 48),
+    stroke: Number(document.querySelector('#stroke')?.value || 3),
+    duration: Number(document.querySelector('#duration')?.value || 1),
+    value: Number(document.querySelector('#progress')?.value || 35),
+    color: document.querySelector('#color')?.value || '#6366f1',
+    secondaryColor: document.querySelector('#secondary-color')?.value || '#a855f7',
+    dark: Boolean(document.querySelector('#dark')?.checked),
+    paused: Boolean(document.querySelector('#paused')?.checked),
+    reverse: Boolean(document.querySelector('#reverse')?.checked),
+    reducedMotion: document.querySelector('#reduced-motion')?.checked ? 'always' : 'auto',
+    treeShaken: Boolean(document.querySelector('#tree-shaken-toggle')?.checked),
+    count: document.querySelector('#count') ? Number(document.querySelector('#count').value) : undefined,
+    pattern: document.querySelector('#variant-select')?.value,
+    state: document.querySelector('#state-select')?.value,
+    surface: document.querySelector('.canvas-modes [data-bg].active')?.getAttribute('data-bg') || 'dark'
+  };
+  if (design.value.startsWith('brand-')) {
+    const brand = Object.fromEntries(
+      Array.from(document.querySelectorAll('#brand-controls [data-brand-key]')).map((control) => [
+        control.dataset.brandKey,
+        control.type === 'checkbox' ? control.checked : control.value
+      ])
+    );
+    payload.brand = brand;
+  }
+  const json = JSON.stringify(payload, null, 2);
+  if (json.length > 16384) throw new Error('Studio configuration exceeds 16384 characters.');
+  return json;
+}
+
+function importStudioConfig(rawJson) {
+  if (typeof rawJson !== 'string' || rawJson.length === 0 || rawJson.length > 8192) {
+    throw new Error('Configuration JSON must be non-empty and at most 8192 characters.');
+  }
+  const parsed = JSON.parse(rawJson);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('Configuration must be a JSON object.');
+  }
+  if (parsed.version !== 1) {
+    throw new Error('Unsupported configuration version; expected version 1.');
+  }
+  if (!selectHasValue('design', parsed.type)) {
+    throw new Error('Unknown loader design type.');
+  }
+  design.value = parsed.type;
+  if (selectHasValue('framework', parsed.framework)) {
+    framework.value = parsed.framework;
+    document.querySelectorAll('.fw-tab').forEach((t) => t.classList.toggle('active', t.dataset.fw === framework.value));
+  }
+  if (Number.isFinite(parsed.size) && document.querySelector('#size')) document.querySelector('#size').value = String(parsed.size);
+  if (Number.isFinite(parsed.stroke) && document.querySelector('#stroke')) document.querySelector('#stroke').value = String(parsed.stroke);
+  if (Number.isFinite(parsed.duration) && document.querySelector('#duration')) document.querySelector('#duration').value = String(parsed.duration);
+  if (Number.isFinite(parsed.value) && document.querySelector('#progress')) document.querySelector('#progress').value = String(parsed.value);
+  if (typeof parsed.color === 'string' && document.querySelector('#color')) document.querySelector('#color').value = parsed.color;
+  if (typeof parsed.secondaryColor === 'string' && document.querySelector('#secondary-color')) document.querySelector('#secondary-color').value = parsed.secondaryColor;
+  if (document.querySelector('#dark')) document.querySelector('#dark').checked = Boolean(parsed.dark);
+  if (document.querySelector('#paused')) document.querySelector('#paused').checked = Boolean(parsed.paused);
+  if (document.querySelector('#reverse')) document.querySelector('#reverse').checked = Boolean(parsed.reverse);
+  if (document.querySelector('#reduced-motion')) document.querySelector('#reduced-motion').checked = parsed.reducedMotion === 'always';
+  if (document.querySelector('#tree-shaken-toggle')) document.querySelector('#tree-shaken-toggle').checked = Boolean(parsed.treeShaken);
+  if (Number.isFinite(parsed.count) && document.querySelector('#count')) document.querySelector('#count').value = String(parsed.count);
+  if (parsed.brand && typeof parsed.brand === 'object' && !Array.isArray(parsed.brand)) {
+    applyBrandConfig(parsed.brand);
+  }
+  paint();
+  return true;
+}
+
+window.waveloStudioRoundTrip = { exportConfig: exportStudioConfig, importConfig: importStudioConfig };
+
+// F32: Versioned local preset collections. Side-by-side comparison rendering is deferred.
+const COLLECTION_KEY = 'wavelo-studio-collection-v1';
+const COLLECTION_LIMIT = 50;
+function loadCollection() {
+  try {
+    const raw = localStorage.getItem(COLLECTION_KEY);
+    if (!raw) return { version: 1, items: [] };
+    const parsed = JSON.parse(raw);
+    if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.items)) return { version: 1, items: [] };
+    return { version: 1, items: parsed.items.slice(-COLLECTION_LIMIT) };
+  } catch (e) {
+    return { version: 1, items: [] };
+  }
+}
+function saveToCollection(name) {
+  const col = loadCollection();
+  let cfg;
+  try {
+    cfg = JSON.parse(exportStudioConfig());
+  } catch (e) {
+    return { status: 'invalid', count: col.items.length };
+  }
+  const label = typeof name === 'string' ? name.slice(0, 80) || cfg.type : cfg.type;
+  const items = [...col.items, { name: label, savedAt: new Date().toISOString(), config: cfg }].slice(-COLLECTION_LIMIT);
+  try {
+    localStorage.setItem(COLLECTION_KEY, JSON.stringify({ version: 1, items }));
+    return { status: 'saved', count: items.length };
+  } catch (e) {
+    // Nothing reached storage, so the honest count is the one already on disk.
+    return { status: 'unavailable', count: col.items.length };
+  }
+}
+function validateCollection(rawJson) {
+  if (typeof rawJson !== 'string') throw new Error('Collection JSON must be a string.');
+  if (rawJson.length > 262144) throw new Error('Collection JSON exceeds 256 KiB.');
+  const parsed = JSON.parse(rawJson);
+  if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.items)) {
+    throw new Error('Invalid collection format.');
+  }
+  // An oversized collection is well-formed but unstashable; report it separately so a
+  // consumer does not read the cap as corruption.
+  const overLimit = parsed.items.length > COLLECTION_LIMIT;
+  const staleIds = [];
+  for (const item of parsed.items) {
+    const t = item && item.config && item.config.type;
+    if (!selectHasValue('design', t)) staleIds.push(String(t));
+  }
+  return { valid: !overLimit && staleIds.length === 0, overLimit, staleIds, count: parsed.items.length };
+}
+window.waveloCollections = { load: loadCollection, saveCurrent: saveToCollection, validate: validateCollection };
+
+const saveFavoriteBtn = document.querySelector('#save-favorite');
+if (saveFavoriteBtn) {
+  saveFavoriteBtn.addEventListener('click', () => {
+    try {
+      const result = saveToCollection(design.value);
+      if (result.status === 'saved') {
+        showToast('Saved "' + design.value + '" to local collection (' + result.count + ').');
+      } else if (result.status === 'invalid') {
+        showToast('Could not read the current Studio configuration.');
+      } else {
+        showToast('Collection could not be persisted in local storage; nothing was added.');
+      }
+    } catch (err) {
+      showToast('Could not save: ' + (err instanceof Error ? err.message : String(err)));
+    }
+  });
+}
+
+const exportConfigBtn = document.querySelector('#export-config');
+if (exportConfigBtn) {
+  exportConfigBtn.addEventListener('click', async () => {
+    try {
+      const json = exportStudioConfig();
+      await navigator.clipboard.writeText(json);
+      showToast('Copied Studio JSON config (note: shared URLs/configs embed brand text publicly).');
+    } catch (err) {
+      showToast('Could not export the configuration: ' + (err instanceof Error ? err.message : String(err)));
+    }
+  });
+}
+
+const importConfigBtn = document.querySelector('#import-config');
+if (importConfigBtn) {
+  importConfigBtn.addEventListener('click', () => {
+    const raw = window.prompt('Paste Wavelo Studio JSON configuration (version 1):');
+    if (!raw) return;
+    try {
+      importStudioConfig(raw);
+      showToast('Imported Studio configuration.');
+    } catch (err) {
+      showToast('Invalid configuration: ' + (err instanceof Error ? err.message : String(err)));
+    }
+  });
+}
+
 // Package manager install command tabs
 const pkgTabs = document.querySelectorAll('.t-tab');
 const installCmd = document.querySelector('#install-cmd');
@@ -1847,16 +2063,18 @@ try {
   const hash = window.location.hash.slice(1);
   if (hash) {
     const params = new URLSearchParams(hash);
-    if (params.has('type') && document.querySelector('#design option[value="' + params.get('type') + '"]')) {
+    if (params.has('type') && selectHasValue('design', params.get('type'))) {
       design.value = params.get('type');
     }
-    if (params.has('framework') && document.querySelector('#framework option[value="' + params.get('framework') + '"]')) {
+    if (params.has('framework') && selectHasValue('framework', params.get('framework'))) {
       framework.value = params.get('framework');
       document.querySelectorAll('.fw-tab').forEach((t) => {
         t.classList.toggle('active', t.dataset.fw === framework.value);
       });
     }
     if (params.has('size')) document.querySelector('#size').value = params.get('size');
+    if (params.has('stroke') && document.querySelector('#stroke')) document.querySelector('#stroke').value = params.get('stroke');
+    if (params.has('duration') && document.querySelector('#duration')) document.querySelector('#duration').value = params.get('duration');
     if (params.has('color')) {
       document.querySelector('#color').value = params.get('color');
       document.querySelectorAll('.swatch').forEach((s) => {
@@ -1865,11 +2083,17 @@ try {
     }
     if (params.has('dark')) document.querySelector('#dark').checked = true;
     if (params.has('paused')) document.querySelector('#paused').checked = true;
+    if (params.has('reverse') && document.querySelector('#reverse')) document.querySelector('#reverse').checked = true;
+    if (params.has('reducedMotion') && document.querySelector('#reduced-motion')) document.querySelector('#reduced-motion').checked = params.get('reducedMotion') === 'always';
+    if (params.has('treeShaken') && document.querySelector('#tree-shaken-toggle')) document.querySelector('#tree-shaken-toggle').checked = true;
     if (params.has('value')) document.querySelector('#progress').value = params.get('value');
-    if (params.has('pattern') && document.querySelector('#variant-select option[value="' + params.get('pattern') + '"]')) {
+    if (params.has('brand') && params.get('brand').length <= 4096) {
+      applyBrandConfig(JSON.parse(params.get('brand')));
+    }
+    if (params.has('pattern') && selectHasValue('variant-select', params.get('pattern'))) {
       document.querySelector('#variant-select').value = params.get('pattern');
     }
-    if (params.has('state') && document.querySelector('#state-select option[value="' + params.get('state') + '"]')) {
+    if (params.has('state') && selectHasValue('state-select', params.get('state'))) {
       document.querySelector('#state-select').value = params.get('state');
     }
     if (params.has('count') && document.querySelector('#count')) {
@@ -1881,14 +2105,13 @@ try {
         s.classList.toggle('active', s.dataset.color.toLowerCase() === params.get('secondaryColor').toLowerCase());
       });
     }
-    if (params.has('surface') && document.querySelector('.canvas-modes [data-bg="' + params.get('surface') + '"]')) {
-      document.querySelectorAll('.canvas-modes [data-bg]').forEach((b) => b.classList.remove('active'));
-      const targetBg = document.querySelector('.canvas-modes [data-bg="' + params.get('surface') + '"]');
-      if (targetBg) {
-        targetBg.classList.add('active');
-        stage.classList.remove('stage-dark', 'stage-dim', 'stage-light', 'stage-black', 'stage-brand', 'stage-glass', 'stage-neon', 'stage-grid');
-        stage.classList.add('stage-' + params.get('surface'));
-      }
+    const surfaceButton = params.has('surface') ? findSurfaceButton(params.get('surface')) : undefined;
+    if (surfaceButton) {
+      const surface = surfaceButton.getAttribute('data-bg');
+      document.querySelectorAll('.canvas-modes [data-bg]').forEach((button) => button.classList.remove('active'));
+      surfaceButton.classList.add('active');
+      stage.classList.remove('stage-dark', 'stage-dim', 'stage-light', 'stage-black', 'stage-brand', 'stage-glass', 'stage-neon', 'stage-grid');
+      stage.classList.add('stage-' + surface);
     }
   }
 } catch (e) {}

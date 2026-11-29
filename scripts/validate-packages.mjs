@@ -5,10 +5,14 @@
 // the install.
 import { access, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { packageDefinitions } from '../release/packages.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const rootManifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
-const packageDirs = ['core', 'vanilla', 'web-components', 'react', 'vue', 'svelte', 'angular'];
+const packagesByDirectory = Object.fromEntries(
+  packageDefinitions.map(({ directory, name }) => [directory, name])
+);
+const packageDirs = packageDefinitions.map(({ directory }) => directory);
 /** Each adapter's peer, and the keyword a searcher types for that framework. */
 const peers = {
   react: ['react', 'react'],
@@ -23,8 +27,8 @@ const check = (condition, message) => {
 
 for (const dir of packageDirs) {
   const path = `packages/${dir}`;
+  const name = packagesByDirectory[dir];
   const manifest = JSON.parse(await readFile(resolve(root, path, 'package.json'), 'utf8'));
-  const name = `@wavelo/${dir}`;
   check(manifest.name === name, `${path} declares the npm name ${manifest.name}, expected ${name}`);
   check(/^[\w ()/'@.,-]{15,160}$/.test(manifest.description ?? ''), `${name} needs a real description for the npm search page`);
   check(manifest.license === 'MIT', `${name} must declare license "MIT"`);

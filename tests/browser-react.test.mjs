@@ -11,6 +11,7 @@ const { outputFiles } = await build({
       import { StrictMode, act, createElement } from 'react';
       import { createRoot } from 'react-dom/client';
       import { useWaveloProgress } from './packages/react/src/hooks.ts';
+      import { useLoadingController, useTaskGroup } from './packages/async/src/react.ts';
 
       let root;
       let current;
@@ -59,6 +60,128 @@ const { outputFiles } = await build({
       }
 
       window.reactProgress = { mount, run, snapshot };
+
+      // --- @wavelo/async React hooks under StrictMode ---------------------
+
+      let asyncRoot;
+      let asyncCurrent = null;
+      let asyncRenderCount = 0;
+      let asyncIdentityStable = true;
+      let asyncFirstRefs = null;
+
+      function AsyncHarness() {
+        asyncRenderCount++;
+        const loading = useLoadingController();
+        const tasks = useTaskGroup();
+        if (asyncFirstRefs) {
+          if (
+            asyncFirstRefs.controller !== loading.controller ||
+            asyncFirstRefs.start !== loading.start ||
+            asyncFirstRefs.run !== loading.run ||
+            asyncFirstRefs.reset !== loading.reset ||
+            asyncFirstRefs.group !== tasks.group
+          ) {
+            asyncIdentityStable = false;
+          }
+        } else {
+          asyncFirstRefs = {
+            controller: loading.controller,
+            start: loading.start,
+            run: loading.run,
+            reset: loading.reset,
+            group: tasks.group
+          };
+        }
+        asyncCurrent = { loading, tasks };
+        return null;
+      }
+
+      async function asyncMount() {
+        if (asyncRoot) await act(async () => asyncRoot.unmount());
+        asyncRenderCount = 0;
+        asyncCurrent = null;
+        asyncIdentityStable = true;
+        asyncFirstRefs = null;
+        const container = document.createElement('div');
+        document.body.replaceChildren(container);
+        asyncRoot = createRoot(container);
+        await act(async () => {
+          asyncRoot.render(createElement(StrictMode, null, createElement(AsyncHarness)));
+        });
+      }
+
+      async function asyncUnmount() {
+        if (asyncRoot) {
+          await act(async () => asyncRoot.unmount());
+          asyncRoot = undefined;
+        }
+      }
+
+      async function asyncRun(action) {
+        await act(async () => {
+          const controller = asyncCurrent.loading.controller;
+          const group = asyncCurrent.tasks.group;
+          if (action === 'succeed') {
+            const op = controller.start({ value: 40, max: 100 });
+            op.succeed('finished');
+          }
+          if (action === 'fail') {
+            const op = controller.start();
+            op.fail(new Error('boom'));
+          }
+          if (action === 'taskFail') {
+            group.start('upload', { total: 10 });
+            group.update('upload', 4, 10);
+            group.fail('upload', new Error('disk full'));
+          }
+          if (action === 'lateSettle') {
+            const late = controller.start();
+            late.succeed('after-unmount');
+          }
+        });
+      }
+
+      function asyncSnapshot() {
+        const loading = asyncCurrent.loading;
+        const tasks = asyncCurrent.tasks;
+        return {
+          renderCount: asyncRenderCount,
+          identityStable: asyncIdentityStable,
+          snapshotStatus: loading.snapshot.status,
+          snapshotPending: loading.snapshot.pending,
+          snapshotData: loading.snapshot.data,
+          snapshotError: loading.snapshot.error ? String(loading.snapshot.error.message ?? loading.snapshot.error) : null,
+          controllerDisposed: loading.controller.getSnapshot().disposed,
+          groupDisposed: tasks.group.getSnapshot().disposed,
+          groupBusy: tasks.snapshot.busy,
+          groupFailed: tasks.snapshot.failedCount,
+          groupErrors: tasks.snapshot.errors.map(entry => ({ id: entry.id, name: entry.name, message: entry.message }))
+        };
+      }
+
+      // A subscriber the application attached itself (not the hook) and an explicit
+      // dispose() outside any effect: the proxy has to rebind it to a live controller
+      // and the terminal dispose has to reach it.
+      async function asyncExternalCycle() {
+        const controller = asyncCurrent.loading.controller;
+        const seen = [];
+        const unsubscribe = controller.subscribe((snap) => seen.push({ status: snap.status, disposed: snap.disposed }));
+        controller.dispose();
+        // Reading the proxy right after a manual dispose is the remount case: a component
+        // that is still mounted gets a live controller back rather than a dead one.
+        const reboundLive = !controller.getSnapshot().disposed;
+        const op = controller.start({ value: 10, max: 100 });
+        op.succeed('rebound');
+        const after = controller.getSnapshot();
+        unsubscribe();
+        return {
+          seen,
+          reboundLive,
+          rebound: { status: after.status, data: after.data, disposed: after.disposed }
+        };
+      }
+
+      window.asyncReactProgress = { asyncMount, asyncUnmount, asyncRun, asyncSnapshot, asyncExternalCycle };
     `,
     resolveDir: rootDir,
     sourcefile: 'browser-react-entry.tsx',
@@ -91,6 +214,12 @@ test.after(async () => {
 const mount = options => page.evaluate(options => window.reactProgress.mount(options), options);
 const run = (action, value) => page.evaluate(({ action, value }) => window.reactProgress.run(action, value), { action, value });
 const snapshot = () => page.evaluate(() => window.reactProgress.snapshot());
+
+const asyncMount = () => page.evaluate(() => window.asyncReactProgress.asyncMount());
+const asyncUnmount = () => page.evaluate(() => window.asyncReactProgress.asyncUnmount());
+const asyncRun = action => page.evaluate(action => window.asyncReactProgress.asyncRun(action), action);
+const asyncSnapshot = () => page.evaluate(() => window.asyncReactProgress.asyncSnapshot());
+const asyncExternalCycle = () => page.evaluate(() => window.asyncReactProgress.asyncExternalCycle());
 
 async function waitForCompletion() {
   await page.waitForFunction(() => window.reactProgress.snapshot().isComplete, null, { timeout: 3000 });
@@ -176,4 +305,72 @@ test('natural progress still waits for finish and manual autoStart stays idle', 
   assert.deepEqual(await snapshot(), { progress: 0, isComplete: false, completeCount: 0, renderCount: 2 });
   await run('setProgress', 40);
   assert.equal((await snapshot()).progress, 40);
+});
+
+test('@wavelo/async useLoadingController reaches terminal state after StrictMode remount', async () => {
+  await asyncMount();
+  const mounted = await asyncSnapshot();
+  assert.ok(mounted.renderCount >= 2, 'the harness must render under StrictMode');
+  assert.equal(mounted.identityStable, true, 'controller, group, and callbacks keep stable identity across renders');
+  assert.equal(mounted.controllerDisposed, false, 'the proxy binds a live controller after the StrictMode remount');
+  assert.equal(mounted.groupDisposed, false);
+  assert.equal(mounted.snapshotStatus, 'idle');
+
+  // The first operation started after the StrictMode remount must still work.
+  await asyncRun('succeed');
+  const completed = await asyncSnapshot();
+  assert.equal(completed.snapshotStatus, 'success', 'post-remount operation reaches success and re-renders the hook');
+  assert.equal(completed.snapshotData, 'finished');
+  assert.equal(completed.snapshotPending, false);
+
+  // A later operation reaches the error state on the same live controller.
+  await asyncRun('fail');
+  const failed = await asyncSnapshot();
+  assert.equal(failed.snapshotStatus, 'error');
+  assert.equal(failed.snapshotError, 'boom');
+});
+
+test('@wavelo/async useTaskGroup stays live across StrictMode remount and reports sanitized failures', async () => {
+  await asyncMount();
+  assert.equal((await asyncSnapshot()).groupDisposed, false);
+
+  await asyncRun('taskFail');
+  const snap = await asyncSnapshot();
+  assert.equal(snap.groupBusy, false, 'group subscription drives hook state after remount');
+  assert.equal(snap.groupFailed, 1);
+  assert.deepEqual(snap.groupErrors, [{ id: 'upload', name: 'Error', message: 'disk full' }]);
+});
+
+test('@wavelo/async cleanup disposes the remounted controller and stops updates', async () => {
+  await asyncMount();
+  await asyncRun('succeed');
+  assert.equal((await asyncSnapshot()).snapshotStatus, 'success');
+
+  await asyncUnmount();
+  const afterUnmount = await asyncSnapshot();
+  assert.equal(afterUnmount.controllerDisposed, true, 'cleanup disposed the eventually-current controller, not just the first one');
+  assert.equal(afterUnmount.groupDisposed, true);
+
+  // Operations attempted after the real unmount stay inert: no resurrection,
+  // no state emission, no re-render.
+  await asyncRun('lateSettle');
+  const late = await asyncSnapshot();
+  assert.equal(late.controllerDisposed, true);
+  assert.equal(late.snapshotStatus, 'success', 'rendered snapshot is frozen after unmount');
+  assert.equal(late.snapshotPending, false);
+});
+
+test('@wavelo/async rebinds a manually disposed controller and notifies its outside subscribers', async () => {
+  await asyncMount();
+  const cycle = await asyncExternalCycle();
+
+  // dispose() is a terminal event a subscriber has to see, or the UI keeps a spinner
+  // nothing will ever clear.
+  assert.equal(cycle.reboundLive, true, 'a mounted component gets a live controller back after dispose');
+  assert.deepEqual(cycle.seen.at(0), { status: 'idle', disposed: true }, 'the dispose reaches an outside subscriber');
+
+  // The proxy rebuilt the controller, so the operation after the dispose still emits.
+  assert.deepEqual(cycle.rebound, { status: 'success', data: 'rebound', disposed: false });
+  assert.deepEqual(cycle.seen.at(-1), { status: 'success', disposed: false }, 'the rebound controller notifies again');
+  assert.equal((await asyncSnapshot()).controllerDisposed, false, 'the hook observes the rebound controller');
 });

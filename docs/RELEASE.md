@@ -9,11 +9,14 @@ registry verification and documentation deployment are separate gates.
 
 ## One-time owner setup
 
-1. Configure an npm trusted publisher on **each of the seven public packages** for the
+1. Configure an npm trusted publisher on **each of the eight public packages** for the
    GitHub repository `princegoel0/wavelo`, workflow `release.yml`, and environment `npm`.
-   The source repository must be public for npm to generate provenance.
+   The source repository must be public for npm to generate provenance. A newly added
+   package must first exist on npm through the owner-approved placeholder setup; npm cannot
+   configure a trusted publisher for a package name that has never been published.
 2. Enable **Allow npm dist-tag** for each trusted publisher. Publishing permission alone
-   does not grant OIDC dist-tag management.
+   does not grant OIDC dist-tag management. Normal publication sets its tag with the
+   publish request, but recovery needs this permission when repairing channel drift.
 3. Protect the GitHub `npm` environment with the required human approver. Keep
    `RELEASE_ENABLED` unset or `false` except during an approved release.
 4. Set the repository Pages source to **GitHub Actions**. Set `GALLERY_ENABLED=true` only
@@ -62,7 +65,7 @@ and uploads a candidate artifact for intentional review. Release validation repe
 packed-package and example production builds. CodeQL runs separately on pushes, pull
 requests and a weekly schedule.
 
-`release:validate -- --local-only` checks one version across the root, seven packages and
+`release:validate -- --local-only` checks one version across the root, eight packages and
 lockfile; exact internal dependency pins; a non-empty `[Unreleased]` section and current
 changelog section; the gallery badge derived from root `package.json`; every example's
 `@wavelo/*` dependency and README stamp; and the current stamps in the customization,
@@ -90,10 +93,10 @@ on other refs can validate but cannot publish.
 
 ## Immutable artifacts and publication
 
-`release/packages.mjs` is the canonical publish order: core, vanilla, web-components,
-react, vue, svelte, angular. The validate job runs `release/pack.mjs` to pack exactly
-those public workspaces and then `release/manifest.mjs`, which records for every
-publishable package:
+`release/packages.mjs` is the canonical publish order: core, async, vanilla,
+web-components, react, vue, svelte, angular. The validate job runs `release/pack.mjs` to
+pack exactly those public workspaces and then `release/manifest.mjs`, which records for
+every publishable package:
 
 - exact package name and version;
 - tarball filename and byte length;
@@ -108,13 +111,14 @@ write**. The workflow pins npm 11.21.0; recovery also accepts npm 12.2.0 or newe
 12.x line for OIDC dist-tag support and rejects unsupported minor or major versions.
 
 Stable versions publish with `latest`; prereleases publish with `next`. After publishing
-the missing packages, the job reasserts that tag for the complete family so a partial
-earlier attempt cannot leave adapters on mixed channels.
+the missing packages, the job reads each expected channel and writes it only when it is
+not already correct, so a partial earlier attempt can still synchronize mixed tags without
+issuing redundant dist-tag operations.
 
 ## Registry postflight
 
 The separate `Registry postflight` job reads public npm metadata and attestations with
-bounded requests. It fails unless all seven packages have:
+bounded requests. It fails unless all eight packages have:
 
 - the exact requested version;
 - tarball integrity identical to the checksum manifest;
@@ -137,8 +141,8 @@ a moved working tree and never overwrite a different artifact.
 2. `release/publish.mjs` reads each exact registry version. It skips an existing artifact
    only when integrity, dependency pins and provenance match the manifest. Any mismatch
    stops before another publish or tag write.
-3. Missing artifacts are published in canonical order. The expected dist-tag is then
-   synchronized for all seven, and postflight runs again.
+3. Missing artifacts are published in canonical order. Each expected dist-tag is read back
+   and repaired only when it differs, and postflight runs again.
 4. If registry metadata or provenance has not propagated yet, wait and re-run the failed
    job. If an artifact is wrong, stop and deprecate or publish forward; do not unpublish a
    dependency that other adapters pin exactly.
@@ -173,8 +177,13 @@ All third-party actions are pinned to full commit SHAs.
 
 ## Adding another package
 
-Add the workspace and its tests first. Then update `release/packages.mjs`; the workflow,
-manifest, release validator and clean-consumer proof derive their package list from it.
+Add the workspace, its tests and packed-consumer coverage first. Then add it in dependency
+order to `release/packages.mjs`; the packer, checksum manifest, publisher, registry
+postflight, package metadata validator and clean-consumer proof derive their package list
+from that one source. Before the first workflow release, the owner creates the package and
+placeholder version, configures the OIDC trusted publisher, and enables `Allow npm dist-tag`;
+`release:validate` refuses to publish provenance into a package name that npm does not yet
+recognize.
 
 Choose the name before its first release. A published package name cannot be safely
 renamed: exact dependency pins and consumer lockfiles make that a breaking change.
