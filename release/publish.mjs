@@ -60,9 +60,12 @@ export async function recoverAndPublish({
     });
   }
 
-  // A partial earlier attempt can leave tags split across old and new versions.
-  // Reassert the one channel for the complete set, including artifacts just skipped.
+  // A partial earlier attempt can leave tags split across old and new versions. Only
+  // write when the channel is not already correct: a fresh trusted publish already sets
+  // its tag, and npm's separate dist-tag permission is for repairing drift.
   for (const entry of manifest.packages) {
+    const tags = await registry.distTags(entry.name);
+    if (tags?.[manifest.distTag] === entry.version) continue;
     npmRunner(['dist-tag', 'add', `${entry.name}@${entry.version}`, manifest.distTag], {
       cwd: root,
       timeoutMs: 60_000

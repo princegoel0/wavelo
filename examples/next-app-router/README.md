@@ -1,6 +1,6 @@
 # Next.js App Router
 
-Requires `@wavelo/react@0.8.0` and `@wavelo/core@0.8.0`, the release that carries the Server Component boundary.
+Requires `@wavelo/react@0.9.0` and `@wavelo/core@0.9.0`, the release line carrying the Server Component boundary.
 Earlier 0.x releases did not all declare that boundary, so each file rendering `Loader` needed
 its own `'use client'` line.
 

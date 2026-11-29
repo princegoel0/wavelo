@@ -83,7 +83,7 @@ test('recovery publishes missing artifacts in canonical order and synchronizes t
     root,
     expectedRepository: 'princegoel0/wavelo',
     expectedCommit: commit,
-    registry: { version: async () => null },
+    registry: { version: async () => null, distTags: async () => ({}) },
     npmRunner
   });
   assert.deepEqual(result.published, packageDefinitions.map(({ name }) => name));
@@ -92,6 +92,32 @@ test('recovery publishes missing artifacts in canonical order and synchronizes t
   assert.deepEqual(publishes.map(({ args }) => args.at(-1)), manifest.packages.map((entry) => `./${entry.file}`));
   assert.ok(publishes.every(({ args }) => args.includes('next')));
   assert.equal(calls.filter(({ args }) => args[0] === 'dist-tag').length, packageDefinitions.length);
+});
+
+test('publish avoids redundant dist-tag writes when the channel is already correct', async t => {
+  const { root, tarballDir } = fixture();
+  t.after(() => clean(root));
+  const manifestPath = join(root, 'release-manifest.json');
+  const manifest = createReleaseManifest({ root, tarballDir, commit, output: manifestPath });
+  const calls = [];
+  const npmRunner = (args) => {
+    calls.push(args);
+    return args[0] === '--version' ? '11.21.0' : '';
+  };
+  await recoverAndPublish({
+    manifestPath,
+    tarballDir,
+    root,
+    expectedRepository: 'princegoel0/wavelo',
+    expectedCommit: commit,
+    registry: {
+      version: async () => null,
+      distTags: async () => ({ latest: manifest.version })
+    },
+    npmRunner
+  });
+  assert.equal(calls.filter((args) => args[0] === 'publish').length, packageDefinitions.length);
+  assert.equal(calls.filter((args) => args[0] === 'dist-tag').length, 0);
 });
 
 test('recovery refuses a registry integrity mismatch before any publish or tag write', async t => {

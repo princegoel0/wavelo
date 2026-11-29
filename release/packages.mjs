@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 // maintaining a second set of package names.
 export const packageDefinitions = [
   { directory: 'core', name: '@wavelo/core' },
+  { directory: 'async', name: '@wavelo/async' },
   { directory: 'vanilla', name: '@wavelo/vanilla' },
   { directory: 'web-components', name: '@wavelo/web-components' },
   { directory: 'react', name: '@wavelo/react' },

@@ -2,7 +2,34 @@
 
 ## [Unreleased]
 
-- Additive catalog expansion and the component-family roadmap continue after v0.8.0.
+- Additive catalog expansion and the component-family roadmap continue after v0.9.0.
+
+## [0.9.0]
+
+- Add `@wavelo/async`, a headless controller family for operation ownership,
+  anti-flicker visibility timing, weighted task groups, cancellation, disposal and
+  progress snapshots.
+- Bind the same controller semantics through React hooks, Vue composables, Svelte
+  stores, an Angular-compatible Observable wrapper, Web Component attributes and
+  updatable DOM loader/busy-region/status handles.
+- Add loading boundaries, action buttons, media readiness adapters, serializable
+  skeleton trees, geometry reservation, deterministic responsive placeholders and
+  schema-to-skeleton mappings.
+- Add stage-aware progress, dependency-graph presentation, transfer/XHR helpers, batch
+  transfer views, AI/stream phase presentation and router/data-fetching bindings.
+- Add visibility coordination, target-aware style adapters, custom design registration,
+  theme packs, configuration/capability schemas and local diagnostics.
+- Add partial-data reveal, attention coordination, stall explanations, worker progress
+  bridges, presentation handoff, session recording/replay, timing calibration, RTL
+  handling, strict-CSP export and authoritative progress smoothing.
+- Complete Studio configuration round-tripping and local favorites for every supported
+  visual option, including nested brand settings.
+- Register `@wavelo/async` in the canonical eight-package pack, publish, recovery and
+  registry-postflight chain.
+- Bump all eight public packages and every internal pin to 0.9.0, regenerate the
+  workspace lockfile, and extend package/export verification to the new package.
+- Add async unit, browser, production-example and packed-consumer verification for the
+  new controller, DOM and framework entry points.
 
 ## [0.8.0]
 
