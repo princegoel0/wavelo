@@ -1,0 +1,159 @@
+{
+  "name": "@wavelo/async",
+  "version": "0.9.0",
+  "description": "Headless async loading controllers, anti-flicker timing, weighted task groups, and accessible DOM/framework bindings for Wavelo",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/princegoel0/wavelo.git",
+    "directory": "packages/async"
+  },
+  "bugs": {
+    "url": "https://github.com/princegoel0/wavelo/issues"
+  },
+  "homepage": "https://github.com/princegoel0/wavelo#readme",
+  "keywords": [
+    "loading",
+    "spinner",
+    "accessible",
+    "async",
+    "controller",
+    "anti-flicker",
+    "progress",
+    "react",
+    "vue",
+    "svelte",
+    "angular",
+    "wavelo",
+    "typescript"
+  ],
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./dom": {
+      "types": "./dist/dom.d.ts",
+      "import": "./dist/dom.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./vue": {
+      "types": "./dist/vue.d.ts",
+      "import": "./dist/vue.js"
+    },
+    "./svelte": {
+      "types": "./dist/svelte.d.ts",
+      "import": "./dist/svelte.js"
+    },
+    "./angular": {
+      "types": "./dist/angular.d.ts",
+      "import": "./dist/angular.js"
+    },
+    "./web-components": {
+      "types": "./dist/web-components.d.ts",
+      "import": "./dist/web-components.js"
+    },
+    "./stages": {
+      "types": "./dist/stages.d.ts",
+      "import": "./dist/stages.js"
+    },
+    "./transfer": {
+      "types": "./dist/transfer.d.ts",
+      "import": "./dist/transfer.js"
+    },
+    "./ai": {
+      "types": "./dist/ai-stream.d.ts",
+      "import": "./dist/ai-stream.js"
+    },
+    "./skeleton": {
+      "types": "./dist/skeleton.d.ts",
+      "import": "./dist/skeleton.js"
+    },
+    "./boundary": {
+      "types": "./dist/boundary.d.ts",
+      "import": "./dist/boundary.js"
+    },
+    "./action-button": {
+      "types": "./dist/action-button.d.ts",
+      "import": "./dist/action-button.js"
+    },
+    "./runtime": {
+      "types": "./dist/runtime.d.ts",
+      "import": "./dist/runtime.js"
+    },
+    "./themes": {
+      "types": "./dist/themes.d.ts",
+      "import": "./dist/themes.js"
+    },
+    "./custom-registry": {
+      "types": "./dist/registry-ext.d.ts",
+      "import": "./dist/registry-ext.js"
+    },
+    "./schema": {
+      "types": "./dist/schema.d.ts",
+      "import": "./dist/schema.js"
+    },
+    "./export": {
+      "types": "./dist/export-tool.d.ts",
+      "import": "./dist/export-tool.js"
+    },
+    "./router": {
+      "types": "./dist/router.d.ts",
+      "import": "./dist/router.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js"
+    },
+    "./innovation-ui": {
+      "types": "./dist/innovation-ui.d.ts",
+      "import": "./dist/innovation-ui.js"
+    },
+    "./innovation-progress": {
+      "types": "./dist/innovation-progress.d.ts",
+      "import": "./dist/innovation-progress.js"
+    },
+    "./innovation-session": {
+      "types": "./dist/innovation-session.d.ts",
+      "import": "./dist/innovation-session.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@wavelo/core": "0.9.0"
+  },
+  "peerDependencies": {
+    "react": ">=16.8.0 <20.0.0",
+    "vue": ">=3.0.0 <4.0.0",
+    "svelte": ">=5.0.0 <6.0.0",
+    "@angular/core": ">=14.0.0 <23.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": { "optional": true },
+    "vue": { "optional": true },
+    "svelte": { "optional": true },
+    "@angular/core": { "optional": true }
+  },
+  "scripts": {
+    "build": "node ../../scripts/clean.mjs dist && tsc -p tsconfig.json"
+  },
+  "author": "Prince Goel",
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

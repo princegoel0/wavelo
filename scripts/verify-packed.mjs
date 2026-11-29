@@ -71,9 +71,10 @@ writeFileSync(
       // The adapters depend on @wavelo/core by version, and that version exists only
       // as a tarball here. The override keeps this an install of the artefacts under
       // test rather than a fetch of whatever happens to be published.
-      overrides: { '@wavelo/core': coreSpec },
+      overrides: { '@wavelo/core': coreSpec, '@wavelo/async': tarball('async') },
       dependencies: {
         '@wavelo/core': coreSpec,
+        '@wavelo/async': tarball('async'),
         '@wavelo/vanilla': tarball('vanilla'),
         '@wavelo/web-components': tarball('web-components'),
         '@wavelo/react': tarball('react'),
@@ -134,6 +135,32 @@ for (const loader of loaderRegistry) {
   assert.ok(result.css.length > 0, 'missing stylesheet from ' + loader.id);
 }
 assert.ok(Object.keys(loaders).length >= loaderRegistry.length, 'the loader barrel is incomplete');
+
+const asyncRoot = await import('@wavelo/async');
+for (const factory of ['createLoadingController', 'createTaskGroup', 'createAnnouncementPolicy']) {
+  assert.equal(typeof asyncRoot[factory], 'function', \`@wavelo/async does not export \${factory}\`);
+}
+const packedController = asyncRoot.createLoadingController();
+const packedOperation = packedController.start({ value: 0, max: 100 });
+packedOperation.setProgress(50, 100);
+packedOperation.succeed('packed');
+assert.equal(packedController.getSnapshot().status, 'success');
+assert.equal(packedController.getSnapshot().data, 'packed');
+packedController.dispose();
+const packedGroup = asyncRoot.createTaskGroup();
+packedGroup.dispose();
+for (const entry of [
+  '@wavelo/async/dom', '@wavelo/async/react', '@wavelo/async/vue', '@wavelo/async/svelte',
+  '@wavelo/async/angular', '@wavelo/async/web-components', '@wavelo/async/stages',
+  '@wavelo/async/transfer', '@wavelo/async/ai', '@wavelo/async/skeleton',
+  '@wavelo/async/boundary', '@wavelo/async/action-button', '@wavelo/async/runtime',
+  '@wavelo/async/themes', '@wavelo/async/custom-registry', '@wavelo/async/schema',
+  '@wavelo/async/export', '@wavelo/async/router', '@wavelo/async/testing',
+  '@wavelo/async/innovation-ui', '@wavelo/async/innovation-progress', '@wavelo/async/innovation-session'
+]) {
+  const packedEntry = await import(entry);
+  assert.ok(Object.keys(packedEntry).length > 0, entry + ' resolved without a public export');
+}
 
 const sheet = readFileSync(createRequire(import.meta.url).resolve('@wavelo/core/styles.css'), 'utf8');
 assert.ok(sheet.includes('.wavelo--ring') && sheet.includes('.wavelo--skeleton-card'), 'the shipped sheet is missing designs');
@@ -217,6 +244,15 @@ import { Loader as VueLoader, provideWaveloDefaults, loaderFor as vueLoaderFor }
 import { renderSvelteLoader } from '@wavelo/svelte';
 import { LoaderComponent, WAVELO_DEFAULTS } from '@wavelo/angular';
 import { createWavelo, mountLoader, createRouteProgress } from '@wavelo/vanilla';
+import {
+  createAnnouncementPolicy,
+  createLoadingController,
+  createTaskGroup,
+  type LoadingController,
+  type LoadingSnapshot,
+  type OperationContext,
+  type TaskGroupOptions
+} from '@wavelo/async';
 import type { FC } from 'react';
 
 const style = { '--wavelo-radius': '2px', '--wavelo-ease': 'cubic-bezier(.2,0,.2,1)' } satisfies WaveloTokens;
@@ -227,8 +263,20 @@ const ButtonSpinner: FC<WaveloProps> = reactLoaderFor('ring', { size: 16 });
 const VueButton = vueLoaderFor('ring', { size: 16 });
 const wavelo = createWavelo({ type: 'ring' });
 const bar = createRouteProgress({ color: '#6366f1' }, { trickle: 200, ceiling: 90, hold: 200 });
+const asyncController: LoadingController<string> = createLoadingController<string>();
+const asyncOperation = asyncController.start();
+// getCurrentOperation is what the worker bridge binds to, so it has to be in the
+// published declarations and reachable while the operation is in flight.
+const asyncCurrent: OperationContext<string> | null = asyncController.getCurrentOperation();
+asyncOperation.succeed('packed');
+const asyncSnapshot: LoadingSnapshot<string> = asyncController.getSnapshot();
+const asyncGroupOptions: TaskGroupOptions = { maxRetainedFailures: 3 };
+const asyncGroup = createTaskGroup(asyncGroupOptions);
+const announcements = createAnnouncementPolicy();
+asyncGroup.dispose();
+asyncController.dispose();
 
-export const used = [html, ReactLoader, ReactClientLoader, renderReactLoader, WaveloProvider, ButtonSpinner, VueLoader, VueButton, renderSvelteLoader, LoaderComponent, WAVELO_DEFAULTS, provideWaveloDefaults, mountLoader, wavelo, bar] as const;
+export const used = [html, ReactLoader, ReactClientLoader, renderReactLoader, WaveloProvider, ButtonSpinner, VueLoader, VueButton, renderSvelteLoader, LoaderComponent, WAVELO_DEFAULTS, provideWaveloDefaults, mountLoader, wavelo, bar, asyncController, asyncCurrent, asyncSnapshot, asyncGroup, announcements] as const;
 `
 );
 
@@ -274,18 +322,31 @@ check('every package ships a licence, a README and its declarations', () => {
 // peer is declared, never listed as a dependency, and no nested copy of it ends up
 // inside the installed package.
 check('each adapter declares its framework as a peer and bundles none of it', () => {
-  const peers = { react: ['react', 'react-dom'], vue: ['vue'], svelte: ['svelte'], angular: ['@angular/core'] };
+  const peers = { react: ['react', 'react-dom'], vue: ['vue'], svelte: ['svelte'], angular: ['@angular/core'], async: ['react', 'vue', 'svelte', '@angular/core'] };
   for (const [name, expected] of Object.entries(peers)) {
     const directory = resolve(consumer, 'node_modules/@wavelo', name);
     const manifest = JSON.parse(readFileSync(resolve(directory, 'package.json'), 'utf8'));
     for (const framework of expected) {
       if (!(framework in (manifest.peerDependencies ?? {}))) throw new Error(`@wavelo/${name} does not declare ${framework} as a peer`);
       if (framework in (manifest.dependencies ?? {})) throw new Error(`@wavelo/${name} lists ${framework} as a dependency, so consumers install two`);
+      // async is the one package that can be used without any framework at all, so every
+      // one of its peers has to be marked optional: otherwise `npm install @wavelo/async`
+      // warns about react, vue, svelte and angular even for a headless import.
+      if (name === 'async' && manifest.peerDependenciesMeta?.[framework]?.optional !== true) {
+        throw new Error(`@wavelo/async declares ${framework} as a required peer, so a headless install warns about a framework it never imports`);
+      }
       if (existsSync(resolve(directory, 'node_modules', framework))) throw new Error(`@wavelo/${name} carries a nested copy of ${framework}`);
     }
     for (const dependency of Object.keys(manifest.dependencies ?? {})) {
       if (!dependency.startsWith('@wavelo/')) throw new Error(`@wavelo/${name} depends on ${dependency}, outside the workspace`);
     }
+  }
+  // async's runtime dependency on core is an exact release pin, not a range: the
+  // behavior package must never resolve a different core than the one it shipped with.
+  const asyncManifest = JSON.parse(readFileSync(resolve(consumer, 'node_modules/@wavelo/async/package.json'), 'utf8'));
+  const coreManifest = JSON.parse(readFileSync(resolve(consumer, 'node_modules/@wavelo/core/package.json'), 'utf8'));
+  if (asyncManifest.dependencies?.['@wavelo/core'] !== coreManifest.version) {
+    throw new Error(`@wavelo/async pins @wavelo/core@${asyncManifest.dependencies?.['@wavelo/core']}, installed package is ${coreManifest.version}`);
   }
 });
 
@@ -300,9 +361,10 @@ check('the declared Vue 3.0 floor type-checks and runtime-renders the packed pac
         private: true,
         version: '1.0.0',
         type: 'module',
-        overrides: { '@wavelo/core': coreSpec },
+        overrides: { '@wavelo/core': coreSpec, '@wavelo/async': tarball('async') },
         dependencies: {
           '@wavelo/core': coreSpec,
+          '@wavelo/async': tarball('async'),
           '@wavelo/vue': tarball('vue'),
           '@vue/server-renderer': '3.0.0',
           vue: '3.0.0',
@@ -322,9 +384,13 @@ check('the declared Vue 3.0 floor type-checks and runtime-renders the packed pac
   writeFileSync(
     resolve(vueFloorConsumer, 'check.ts'),
     `import { Loader } from '@wavelo/vue';
+import { useLoadingController } from '@wavelo/async/vue';
 const valid: InstanceType<typeof Loader>['$props'] = { type: 'ring', size: 32, 'data-analytics': 'catalog' };
+const asyncLoading = useLoadingController<string>({ showDelay: 10 });
+const asyncStatus = asyncLoading.snapshot.value.status;
 // @ts-expect-error Known Wavelo props must reject the wrong value type.
 const invalid: InstanceType<typeof Loader>['$props'] = { size: true };
+export { asyncStatus };
 `
   );
   writeFileSync(
@@ -332,9 +398,15 @@ const invalid: InstanceType<typeof Loader>['$props'] = { size: true };
     `import { createSSRApp } from 'vue';
 import { renderToString } from '@vue/server-renderer';
 import { Loader } from '@wavelo/vue';
+import { useLoadingController } from '@wavelo/async/vue';
 async function main() {
   const html = await renderToString(createSSRApp(Loader, { type: 'ring', label: 'Vue 3 floor' }));
   if (!html.includes('wavelo--ring')) throw new Error('Vue 3.0 floor did not runtime-render');
+  const loading = useLoadingController();
+  const operation = loading.start();
+  operation.succeed('vue3.0');
+  if (loading.snapshot.value.status !== 'success') throw new Error('Vue 3.0 async controller did not update');
+  loading.dispose();
 }
 main().catch((error) => { console.error(error); process.exitCode = 1; });
 `
@@ -356,9 +428,10 @@ check('the declared React 16.8 floor renders and type-checks the packed package'
         private: true,
         version: '1.0.0',
         type: 'module',
-        overrides: { '@wavelo/core': coreSpec },
+        overrides: { '@wavelo/core': coreSpec, '@wavelo/async': tarball('async') },
         dependencies: {
           '@wavelo/core': coreSpec,
+          '@wavelo/async': tarball('async'),
           '@wavelo/react': tarball('react'),
           react: '16.8.0',
           'react-dom': '16.8.0',
@@ -377,8 +450,14 @@ check('the declared React 16.8 floor renders and type-checks the packed package'
     `import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Loader, type WaveloProps } from '@wavelo/react';
+import { useLoadingController, type UseLoadingControllerResult } from '@wavelo/async/react';
+import { createLoadingController } from '@wavelo/async';
 const config: WaveloProps = { type: 'ring', size: 32, label: 'Loading' };
 export const html = renderToStaticMarkup(createElement(Loader, config));
+export const asyncHook = useLoadingController;
+export const asyncType: typeof createLoadingController = createLoadingController;
+const unusedController: UseLoadingControllerResult<string> | null = null;
+export { unusedController };
 `
   );
   writeFileSync(
@@ -390,8 +469,15 @@ export const html = renderToStaticMarkup(createElement(Loader, config));
     `import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Loader } from '@wavelo/react';
+import { useLoadingController } from '@wavelo/async/react';
+import { createLoadingController } from '@wavelo/async';
 const html = renderToStaticMarkup(createElement(Loader, { type: 'ring', size: 32, label: 'Loading' }));
 if (!html.includes('wavelo--ring')) throw new Error('React 16.8 floor lost the loader');
+if (typeof useLoadingController !== 'function') throw new Error('React 16.8 async binding was not exported');
+const controller = createLoadingController();
+controller.start().succeed('react16.8');
+if (controller.getSnapshot().status !== 'success') throw new Error('React 16.8 floor async controller failed');
+controller.dispose();
 `
   );
   run(['install', '--no-audit', '--no-fund', '--ignore-scripts'], reactFloorConsumer);
@@ -411,9 +497,10 @@ check('the declared Svelte 5.0 floor compiles and runtime-renders the packed com
         private: true,
         version: '1.0.0',
         type: 'module',
-        overrides: { '@wavelo/core': coreSpec },
+        overrides: { '@wavelo/core': coreSpec, '@wavelo/async': tarball('async') },
         dependencies: {
           '@wavelo/core': coreSpec,
+          '@wavelo/async': tarball('async'),
           '@wavelo/svelte': tarball('svelte'),
           svelte: '5.0.0',
           typescript: '5.7.3'
@@ -430,6 +517,7 @@ import { fileURLToPath } from 'node:url';
 import { compile } from 'svelte/compiler';
 import { render } from 'svelte/server';
 import ts from 'typescript';
+import { createLoadingStore } from '@wavelo/async/svelte';
 const source = await readFile(fileURLToPath(import.meta.resolve('@wavelo/svelte/WaveloLoader.svelte')), 'utf8');
 const match = source.match(/<script lang="ts">([\\s\\S]*?)<\\/script>/);
 if (!match) throw new Error('The packed component lost its TypeScript script');
@@ -445,6 +533,13 @@ await writeFile('WaveloLoader.server.mjs', server.js.code);
 const { default: WaveloLoader } = await import('./WaveloLoader.server.mjs');
 const html = render(WaveloLoader, { props: { type: 'ring', label: 'Svelte 5 floor' } }).body;
 if (!html.includes('wavelo--ring')) throw new Error('Svelte 5.0 floor did not runtime-render');
+const loadingStore = createLoadingStore();
+let lastSnapshot = loadingStore.getSnapshot();
+const unsubscribe = loadingStore.subscribe((snapshot) => { lastSnapshot = snapshot; });
+loadingStore.start().succeed('svelte5.0');
+unsubscribe();
+loadingStore.dispose();
+if (lastSnapshot.status !== 'success') throw new Error('Svelte 5.0 async store did not update');
 `
   );
   run(['install', '--no-audit', '--no-fund', '--ignore-scripts'], svelteFloorConsumer);
@@ -462,9 +557,10 @@ check('the declared Angular 14 floor compiles and runtime-renders a packed consu
         private: true,
         version: '1.0.0',
         type: 'module',
-        overrides: { '@wavelo/core': coreSpec },
+        overrides: { '@wavelo/core': coreSpec, '@wavelo/async': tarball('async') },
         dependencies: {
           '@wavelo/core': coreSpec,
+          '@wavelo/async': tarball('async'),
           '@wavelo/angular': tarball('angular'),
           '@angular/common': '14.3.0',
           '@angular/compiler': '14.3.0',
@@ -499,9 +595,16 @@ export class AppComponent {}
     `import 'zone.js/bundles/zone-node.umd.js';
 import '@angular/compiler';
 import { renderApplication } from '@angular/platform-server';
+import { createAngularLoadingController } from '@wavelo/async/angular';
 import { AppComponent } from './dist/app.js';
 const html = await renderApplication(AppComponent, { document: '<html><body><app-root></app-root></body></html>', url: 'http://localhost/', appId: 'wavelo-floor' });
 if (!html.includes('wavelo--ring')) throw new Error('Angular 14 floor did not runtime-render');
+const loading = createAngularLoadingController();
+const subscription = loading.subscribe(() => {});
+loading.start().succeed('angular14');
+if (loading.getSnapshot().status !== 'success') throw new Error('Angular 14 async controller did not update');
+subscription.unsubscribe();
+loading.destroy();
 `
   );
   run(['install', '--no-audit', '--no-fund', '--ignore-scripts'], angularFloorConsumer);
@@ -521,4 +624,4 @@ if (failures.length) {
   for (const failure of failures) console.error(`  - ${failure}`);
   process.exit(1);
 }
-console.log(`Packed verification passed: 7 tarballs installed into a fresh project rendered, type checked and shipped their licence and README.`);
+console.log(`Packed verification passed: ${packageDefinitions.length} tarballs installed into a fresh project rendered, type checked and shipped their licence and README.`);

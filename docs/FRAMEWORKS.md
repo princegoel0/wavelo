@@ -275,6 +275,58 @@ apply to it like any other loader, and `set(60)` reports a real percentage when 
 router has one. It is inert during server rendering, so creating one at module scope
 is safe.
 
+## Async loading, per framework
+
+The visual adapters answer "what should this look like". `@wavelo/async` answers "which
+request is this, and has it earned a spinner yet" — one headless controller with five
+bindings, so the same snapshot drives markup in every stack. Install it next to the adapter
+whose design you render:
+
+| Framework | Entry point | What you get |
+| :--- | :--- | :--- |
+| React | `@wavelo/async/react` | `useLoadingController()`, `useTaskGroup()`; the built entry declares `'use client'`, so a Server Component imports it without a wrapper file |
+| Vue | `@wavelo/async/vue` | `useLoadingController()`, `useTaskGroup()` returning a `ShallowRef` snapshot; disposal follows the effect scope or component instance |
+| Svelte | `@wavelo/async/svelte` | `createLoadingStore()`, `createTaskGroupStore()` — readable stores, so `$saving` is the snapshot |
+| Angular | `@wavelo/async/angular` | `createAngularLoadingController()`, `createAngularTaskGroup()` — Observable-compatible `subscribe`, no Signals required |
+| Vanilla / custom element | `@wavelo/async/dom`, `@wavelo/async/web-components` | `createLoaderHandle`, `bindBusyRegion`, `mountStatusRegion`, `bindControllerToElement` |
+
+```tsx
+// React: the controller decides what is visible; the component only reads it.
+'use client';
+import { Loader } from '@wavelo/react';
+import { useLoadingController } from '@wavelo/async/react';
+
+function Save({ onSave }) {
+  const { snapshot, start } = useLoadingController({ showDelay: 150, minVisible: 300, slowThreshold: 1200 });
+  const save = () => {
+    const operation = start();
+    void onSave().then(
+      (result) => operation.isCurrent() && operation.succeed(result),
+      (error) => operation.isCurrent() && operation.fail(error)
+    );
+  };
+  return (
+    <button onClick={save} disabled={snapshot.pending} aria-busy={snapshot.pending}>
+      <Loader type="ring" size={16} loading={snapshot.visible} label={snapshot.isSlow ? 'Still saving' : 'Saving'} />
+      {snapshot.status === 'success' ? 'Saved' : 'Save'}
+    </button>
+  );
+}
+```
+
+The hooks survive React 18/19 StrictMode's simulated unmount/remount: the object the hook
+returns keeps its identity, the controller behind it is rebuilt when the effect cycle
+disposes one, and subscriptions made outside the hook reattach to the new instance. After
+the real unmount the same calls are inert. `tests/browser-react.test.mjs` runs that against
+React in Chromium rather than against a stub.
+
+The controller itself imports no framework, no DOM global and no stylesheet, so the
+headless entries (`@wavelo/async`, `/stages`, `/transfer`, `/ai`, `/skeleton`, `/testing`,
+`/innovation-*`) declare no client boundary and are constructible in a Server Component.
+`@wavelo/core` is an exact runtime dependency only for the entries that paint or style a
+loader. [RECIPES.md](RECIPES.md) carries the rest of the surface, and
+[../packages/async/README.md](../packages/async/README.md) lists every subpath.
+
 ## Host styling, and Wavelo styling
 
 A loader is one element, and two channels reach it. Ordinary CSS on the host — the
@@ -325,6 +377,7 @@ is the short form, and `npm run docs:check` keeps every range here equal to the 
 | `@wavelo/svelte` | `svelte: ">=5.0.0 <6.0.0"` | The shipped component is runes — `$props()`, `$derived()`, `$effect()`. | Svelte 5.59.2 |
 | `@wavelo/angular` | `@angular/core: ">=14.0.0 <23.0.0"` | The package is built with `ngc` in partial mode, and its component declaration carries `minVersion: "14.0.0"`: the metadata and factory declarations around it say 12.0.0, and the floor is the newest of the three, because a linking application must satisfy every declaration. | Angular 22.3.0 |
 | `@wavelo/web-components` | *None (zero runtime dependencies)* | Custom Elements v1 in light DOM, no `attachShadow`. | Chromium, Firefox, WebKit |
+| `@wavelo/async` | `react: ">=16.8.0 <20.0.0"`, `vue: ">=3.0.0 <4.0.0"`, `svelte: ">=5.0.0 <6.0.0"`, `@angular/core: ">=14.0.0 <23.0.0"` — all optional | The ranges match the visual adapter for each framework, and `peerDependenciesMeta` marks every one optional so installing one binding does not demand the other three. `vue.ts` feature-detects `getCurrentScope`/`onScopeDispose` (3.2+) and falls back to `onUnmounted`, which is what keeps the 3.0 floor true. | React 16.8, Vue 3.0, Svelte 5.0 and Angular 14 floors, each in `npm run pack:verify` |
 
 `@wavelo/angular` is the only one of these that a test could not infer from its imports. A
 component compiled by `tsc` alone carries no Ivy definition, so an AOT `ng build` of the snippet

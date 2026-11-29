@@ -26,10 +26,10 @@ built packages — it compiles the Svelte and Vue sources, type checks the React
 Angular ones, and refuses any `@wavelo/*` import the shipped declarations do not
 export. Run it after changing the library surface; an example that no longer
 compiles is a bug in the library or in the example, never a documentation detail.
-`npm run verify:examples:build` additionally packs the local 0.8.0 tarballs, installs
+`npm run verify:examples:build` additionally packs the local 0.9.0 tarballs, installs
 each project in a temporary directory, and runs its real production build.
 
-## The four patterns the examples cover
+## The four visual patterns the examples cover
 
 The five projects demonstrate these patterns across the framework ecosystem; not
 every project includes every pattern.
@@ -43,3 +43,26 @@ every project includes every pattern.
 
 House style, reduced motion and the `data-*` passthrough are configured in each
 project's root so the call sites stay short.
+
+## Async loading, in all five
+
+Every maintained example depends on `@wavelo/async@0.9.0` and drives one of its own
+operations through that framework's binding, so the visual patterns above sit on top of
+a real request rather than a boolean the file has to time by hand. Each binding is the
+same controller: `pending` is the request, `visible` is the window the anti-flicker
+options (`showDelay`, `minVisible`, `slowThreshold`) decided, `isCurrent()` is what tells
+the newest request from the one it replaced, and `reset()` hands the presentation back to
+idle.
+
+| Project | Binding it demonstrates | File | What the binding is doing there |
+| --- | --- | --- | --- |
+| Next.js App Router | `useLoadingController` from `@wavelo/async/react` | `next-app-router/components/save-button.tsx` | latest-request ownership on a save: a superseded write never commits, and the design paints on `visible`, not on `pending` |
+| React + Vite | `useTaskGroup` from `@wavelo/async/react` | `react-vite/src/SaveButton.tsx` | one weighted group folds a validate/write pair into the single `busy` the button needs |
+| Nuxt | `useLoadingController` from `@wavelo/async/vue` | `nuxt/components/SaveButton.vue` | a composable whose snapshot is a shallow ref, so the page derives its own computeds from it |
+| SvelteKit | `createLoadingStore` from `@wavelo/async/svelte` | `sveltekit/src/lib/SaveButton.svelte` | a readable store: `$saving` subscribes, `data-wavelo-state` stays an attribute, `$effect` disposes |
+| Angular standalone | `createAngularLoadingController` from `@wavelo/async/angular` | `angular-standalone/src/save-button.component.ts` | an Observable-compatible controller subscribed once into a signal, torn down in `ngOnDestroy` |
+
+The DOM and Web Component helpers in the same package — `createLoaderHandle`,
+`bindBusyRegion` and `mountStatusRegion` from `@wavelo/async/dom`, and
+`bindControllerToElement` from `@wavelo/async/web-components` — are recipes rather than
+projects here: see [../docs/RECIPES.md](../docs/RECIPES.md).

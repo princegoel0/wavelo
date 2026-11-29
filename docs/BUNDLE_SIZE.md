@@ -22,6 +22,9 @@ now measures the current workspace core; its earlier figure used a stale local d
 | `@wavelo/svelte` | 340,411 | 60.8 KB (62,212 B) | 67,584 |
 | `@wavelo/web-components` | 342,774 | 61.7 KB (63,159 B) | 67,584 |
 | `@wavelo/vanilla` | 340,613 | 60.9 KB (62,320 B) | 67,584 |
+| `@wavelo/async` — controller, task group and announcer | 7,758 | 2.8 KB (2,872 B) | 3,072 |
+| `@wavelo/async/dom` — visual runtime and loader/busy-region handles | 344,149 | 61.9 KB (63,370 B) | 70,656 |
+| `@wavelo/async/react` — controller hook, with React external | 4,769 | 1.7 KB (1,751 B) | 2,048 |
 | `@wavelo/core/styles.css` (all designs, loaded once) | 285,416 raw | 43,727 | — |
 
 The budget that backs the "modular catalog" claim is `individual-loader`: a design
@@ -47,7 +50,7 @@ guarding: the consolidation of 22 duplicate designs took `core-renderer` from 32
 32,084 B, and the runtime budget came down from 38,912 to 37,888 with it. It has moved up
 since — to 39,424 when the token and 3D work pushed the heaviest adapter past that band,
 and to 51,200 (52,224 for Angular) with the 3D suite, and finally to 67,584
-(68,096 for Angular) for 0.8.0 — because the catalog grew rules
+(68,096 for Angular) for 0.9.0 — because the catalog grew rules
 rather than designs: counted rows, the redrawn `infinity` and `helix`, twenty new
 compositions and the `--wavelo-parts` grammar put `web-components` at 45,356 B.
 Each ceiling is a clean KiB number sitting about 12% above the heaviest of the entries
@@ -57,7 +60,7 @@ matters more than the number: a ceiling set 0.5% above the measurement is not a 
 a rerun, because the next design added to any slice fails CI for adding bytes. `busiest-loader`
 has always moved with the slice it samples — 10,752 → 11,264 when `three-dots` and
 `equalizer` learned to divide their row by a `count`, then 13,824 when the probe moved to
-the shape slice, and 17,920 for the current 0.8.0 catalog. Three earlier changes
+the shape slice, and 17,920 for the current 0.9.0 catalog. Three earlier changes
 moved the same number, all of them the same trade — configuration that a page can set
 once instead of per loader:
 
@@ -83,7 +86,7 @@ consolidating 22 duplicate designs away took it to 32,084 B, and giving `three-d
 `equalizer` a working `count` brought it back to 32,613 B. Redesigning designs already in
 the catalog moves it without adding either — the lemniscate `infinity` traces and the
 eighteen-part `helix` are new rules in two slices, and every runtime bundle carries every
-slice. The chain to where this 0.8.0 build measures 62,049 B is: 32,613 B at the counted rows,
+slice. The chain to where this 0.9.0 build measures 62,049 B is: 32,613 B at the counted rows,
 34,259 B once the token-consensus fix and the first five 3D labels landed in 0.1.0,
 44,372 B after the 0.2.0 composition/3D tranche, and 62,049 B now after later progress,
 brand, state and distribution work. Earlier moves on the same number: the

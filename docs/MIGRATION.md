@@ -19,6 +19,33 @@ choosing.
 - Vue `useWaveloProgress({ autoStart: true })` starts on mount in a component or
   immediately in a browser-only call, and stays inert during SSR.
 
+## 0.9.0 async controller family
+
+- `@wavelo/async` is additive. Existing visual imports, preset IDs, `LoaderConfig` and
+  adapter lifecycle APIs do not change.
+- The async package depends exactly on the matching `@wavelo/core@0.9.0` release for its
+  DOM and schema entry points. Framework peers are optional; install only the binding used.
+- `useLoadingController` owns request sequencing and anti-flicker timing. Do not replace an
+  existing `useWaveloState` integration merely to adopt it; the old four-state contract
+  remains available.
+- The new controller distinguishes cancellation from failure and exposes a snapshot separate
+  from visual `visible` state. Map it to the loader `loading` prop deliberately rather than
+  treating every pending operation as immediately visible.
+- `@wavelo/async/react` declares `'use client'` in its built file, so a Next.js App Router
+  component imports `useLoadingController` directly; the headless entries declare no
+  boundary and stay usable from a Server Component.
+- `dispose()` on a controller or task group sends one final snapshot with `visible: false`
+  to whoever is still subscribed, then detaches. A component that disposes on unmount sees
+  no extra render (it unsubscribes first); one that disposes early has its spinner cleared.
+  The instance stays disposed — in React the hook's proxy hands the component a fresh
+  controller if the effect remounts, in Vue the composable you already hold does not come
+  back and you call it again.
+- `getCurrentOperation()` is on every binding, so an integration that did not call `start`
+  itself (the worker progress bridge, a DOM handle) can settle the application's in-flight
+  operation instead of superseding it.
+- `createTaskGroup({ maxRetainedFailures })` bounds how many failure summaries the snapshot
+  carries; the default is 20, and dropping a summary never changes `failedCount`.
+
 ## react-spinners
 
 ```diff

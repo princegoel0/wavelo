@@ -82,10 +82,10 @@ const retiredDesignIds = [
 ];
 const currentCatalogDocs = [
   'README.md', 'PRD.md', 'docs/BUNDLE_SIZE.md', 'docs/PERFORMANCE.md', 'docs/COMPATIBILITY.md',
-  'docs/MIGRATION.md', 'docs/RECIPES.md', 'docs/FRAMEWORKS.md', 'docs/RELEASE.md',
+  'docs/MIGRATION.md', 'docs/RECIPES.md', 'docs/FRAMEWORKS.md', 'docs/RELEASE.md', 'docs/V0_9_FEATURES.md',
   'packages/core/README.md', 'packages/react/README.md', 'packages/vue/README.md',
   'packages/svelte/README.md', 'packages/angular/README.md', 'packages/vanilla/README.md',
-  'packages/web-components/README.md'
+  'packages/web-components/README.md', 'packages/async/README.md'
 ];
 const failures = [];
 for (const file of currentCatalogDocs) {
@@ -130,7 +130,8 @@ const newestMinVersion = emitted.reduce((newest, candidate) => {
 // though the changelog is exempt from the count checks: a history entry may quote an old
 // number, but it may not point at a file that was never there.
 const linkCheckedDocs = [
-  ...currentCatalogDocs, 'CHANGELOG.md', '.github/CONTRIBUTING.md', '.github/SECURITY.md', '.github/PULL_REQUEST_TEMPLATE.md'
+  ...currentCatalogDocs, 'CHANGELOG.md', 'examples/README.md',
+  '.github/CONTRIBUTING.md', '.github/SECURITY.md', '.github/PULL_REQUEST_TEMPLATE.md'
 ];
 for (const file of linkCheckedDocs) {
   const body = (await readFile(file, 'utf8').catch(() => '')).replace(/```[\s\S]*?```/g, '');
@@ -338,7 +339,7 @@ for (const [index, expected] of [singleLoaderBytes, catalogBytes].entries()) {
 {
   /** peer -> the range npm enforces, and the package that declares it. */
   const peers = new Map();
-  for (const dir of ['react', 'vue', 'svelte', 'angular']) {
+  for (const dir of ['react', 'vue', 'svelte', 'angular', 'async']) {
     const manifest = JSON.parse(await readFile(`packages/${dir}/package.json`, 'utf8'));
     for (const [peer, range] of Object.entries(manifest.peerDependencies ?? {})) {
       peers.set(peer, { range: range.replace(/\s+/g, ''), dir });
@@ -351,6 +352,7 @@ for (const [index, expected] of [singleLoaderBytes, catalogBytes].entries()) {
   const rangeOf = (peer) => new RegExp('(?<![\\w@/-])' + escapeRe(peer) + '\\s*:?\\s*"?(\\s*' + term + '(?:\\s+' + term + '){0,2})', 'g');
   const files = [
     'packages/react/README.md', 'packages/vue/README.md', 'packages/svelte/README.md', 'packages/angular/README.md',
+    'packages/async/README.md',
     'docs/COMPATIBILITY.md', 'docs/FRAMEWORKS.md', 'PRD.md'
   ];
   for (const file of files) {
@@ -364,12 +366,67 @@ for (const [index, expected] of [singleLoaderBytes, catalogBytes].entries()) {
       }
     }
   }
-  for (const dir of ['react', 'vue', 'svelte', 'angular']) {
+  for (const dir of ['react', 'vue', 'svelte', 'angular', 'async']) {
     const manifest = JSON.parse(await readFile(`packages/${dir}/package.json`, 'utf8'));
     const text = await readFile(`packages/${dir}/README.md`, 'utf8');
     for (const peer of Object.keys(manifest.peerDependencies ?? {})) {
       if (!new RegExp('(?<![\\w@/-])' + escapeRe(peer) + '\\s*:?\\s*"?(\\s*[<>=~^])').test(text)) {
         failures.push(`packages/${dir}/README.md states no peer range for ${peer}, so nothing keeps it honest against the manifest`);
+      }
+    }
+  }
+}
+
+// `@wavelo/async` is a published package like the seven visual ones, so the documents a
+// consumer reads before installing have to name it, and the entry points it ships have to
+// be listed somewhere. Each check reads the manifest rather than a typed number: an async
+// subpath added without documentation fails here, which is the gate that let 0.8.0 ship
+// behavior the release documents described as visuals only.
+{
+  const asyncManifest = JSON.parse(await readFile('packages/async/package.json', 'utf8'));
+  const recipes = (await readFile('docs/RECIPES.md', 'utf8')).replace(/\s+/g, ' ');
+  const compatibility = (await readFile('docs/COMPATIBILITY.md', 'utf8')).replace(/\s+/g, ' ');
+  const frameworks = (await readFile('docs/FRAMEWORKS.md', 'utf8')).replace(/\s+/g, ' ');
+  const readme = (await readFile('README.md', 'utf8')).replace(/\s+/g, ' ');
+  for (const string of ['@wavelo/async', 'optional']) {
+    if (!compatibility.includes(string)) failures.push(`docs/COMPATIBILITY.md does not state the ${string} peer contract`);
+  }
+  if (!frameworks.includes('@wavelo/async')) failures.push('docs/FRAMEWORKS.md does not list the @wavelo/async entry points');
+  if (!readme.includes('@wavelo/async')) failures.push('README.md never names @wavelo/async, so a reader cannot find the behavior package');
+  const subpaths = Object.keys(asyncManifest.exports ?? {}).filter((specifier) => specifier !== './package.json');
+  for (const specifier of subpaths) {
+    const name = specifier === '.' ? '@wavelo/async' : `@wavelo/async/${specifier.slice(2)}`;
+    if (!recipes.includes(name)) failures.push(`docs/RECIPES.md does not mention the ${name} entry point`);
+  }
+  if (!recipes.includes("'use client'")) {
+    failures.push('docs/RECIPES.md does not state that @wavelo/async/react declares a client boundary');
+  }
+}
+
+// A published-package count is a release fact, and 0.8.0 shipped a tree that said "six
+// packages" in one file and "seven" in another while the release list held seven. The count
+// now comes from the same manifest the publish job reads.
+{
+  const { packageDefinitions } = await import('../release/packages.mjs');
+  const numberWords = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
+  const asNumber = (token) => (/^\d+$/.test(token) ? Number(token) : numberWords[token.toLowerCase()]);
+  const word = '(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\\d{1,2})';
+  const patterns = [
+    new RegExp(`\\b(${word}) (?:published |npm )?packages \\b(?:publish|are published|ship)\\b`, 'g'),
+    new RegExp(`\\b(?:publish|publishes|ships) (${word}) (?:published |npm )?packages\\b`, 'g'),
+    new RegExp(`\\ball (${word}) (?:published )?packages\\b`, 'g')
+  ];
+  const packageCountDocs = [
+    ...currentCatalogDocs, '.github/CONTRIBUTING.md', '.github/SECURITY.md', 'examples/README.md'
+  ];
+  for (const file of packageCountDocs) {
+    const text = (await readFile(file, 'utf8').catch(() => '')).replace(/\s+/g, ' ');
+    for (const pattern of patterns) {
+      for (const match of text.matchAll(pattern)) {
+        const stated = asNumber(match[1]);
+        if (stated !== packageDefinitions.length) {
+          failures.push(`${file} states "${match[0]}"; release/packages.mjs publishes ${packageDefinitions.length}`);
+        }
       }
     }
   }

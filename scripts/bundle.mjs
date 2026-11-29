@@ -76,7 +76,15 @@ const budgets = {
   svelte: runtime,
   // Custom-element registration adds the observed-attribute table.
   'web-components': runtime,
-  vanilla: runtime
+  vanilla: runtime,
+  // The async root is opt-in behavior and does not import a visual catalog entry. Its
+  // ceiling measures about 12% above the headless controller, group and announcer.
+  'async-controller': 3 * 1024,
+  // The DOM handle entry necessarily carries the visual renderer and its style collector,
+  // so its budget tracks the full runtime plus the controller/DOM behavior above it.
+  'async-dom': 69 * 1024,
+  // The React hook wrapper adds the controller and hook state but leaves React external.
+  'async-react': 2 * 1024
 };
 
 // A single loader must not carry other kinds' rules or the full catalog table. The

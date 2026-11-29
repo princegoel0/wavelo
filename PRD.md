@@ -177,8 +177,9 @@ The following names are provisional and must be checked for npm availability.
 | `@wavelo/svelte` | Svelte components and bindings |
 | `@wavelo/web-components` | Native custom elements for framework-independent browser usage |
 | `@wavelo/vanilla` | `mountLoader` and `createWavelo` for plain-DOM apps, with no framework peer |
+| `@wavelo/async` | Headless operation controllers, timing, aggregation, DOM handles and optional framework bindings |
 
-Seven packages publish: the six above plus `@wavelo/core`.
+Eight packages publish: the seven above plus `@wavelo/core`.
 
 If a suitable npm scope is unavailable, select a consistent alternative naming scheme.
 
@@ -2261,3 +2262,17 @@ The ordering rule: anything that touches the public API surface ships before
 - The component families (charts, modals, buttons) arrive afterwards as new
   packages under the family-first naming rule, without restructuring the
   existing seven.
+
+## 0.9.0 — async loading-workflow release
+
+The complete [v0.9.0 feature record](docs/V0_9_FEATURES.md) lists the 42 implemented
+areas in `@wavelo/async` and the Studio workflow additions. The core contracts are
+operation ownership, anti-flicker timing, task aggregation, updatable DOM handles,
+accessible busy regions, announcement policy, native bindings and complete Studio
+configuration round-tripping.
+
+This release adds an eighth published package without changing the existing visual
+catalog or frozen loader IDs. The 0.8 alias/preset freeze remains in force; `@wavelo/async`
+is an opt-in behavior family whose visual subpaths depend on the exact 0.9.0 core release.
+The feature document distinguishes shipped entries from deferred enhancements and names
+the verification performed for each area.

@@ -11,7 +11,7 @@ npm run check
 | `src/routes/+layout.svelte` | the sheet imported once for the whole site, and `createRouteProgress()` wired to `beforeNavigate` and `afterNavigate` |
 | `vite.config.ts` | `sveltekit({ adapter, preprocess })` — the component ships as Svelte source, so the consumer's build compiles it |
 | `src/routes/+page.svelte` | `provideWaveloDefaults()` for the route's house style and `skeleton-feed` while the data arrives |
-| `src/lib/SaveButton.svelte` | `$state` driving `data-wavelo-state` — no hook needed, because the morph is an attribute |
+| `src/lib/SaveButton.svelte` | `createLoadingStore()` from `@wavelo/async/svelte`: `$saving` subscribes the markup, `data-wavelo-state` stays an attribute, and the anti-flicker window lives in the controller instead of in a timer this file keeps |
 
 `renderSvelteLoader` from `@wavelo/svelte` is the server half: it returns markup and the
 slice it needs, with no component instance and no `$effect` (which would not run during SSR

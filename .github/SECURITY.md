@@ -1,7 +1,7 @@
 # Security policy
 
 Wavelo is a stylesheet and a markup renderer. It has no network layer, no storage, no
-`eval`, no runtime code generation, and no install-time scripts — the seven published
+`eval`, no runtime code generation, and no install-time scripts — the eight published
 packages declare `build` and nothing that npm can run while installing, which
 `npm run packages:check` refuses to let drift.
 
@@ -23,6 +23,19 @@ escapes or rejects it first. A security report here is a case where that does no
 Non-issues: a design that looks wrong, a size you disagree with, and anything about a
 page Wavelo is *not* rendering into. A loading spinner cannot read your session; it can
 only draw.
+
+`@wavelo/async` changes one half of that sentence. The controllers themselves hold no
+markup — a snapshot is numbers, ids and strings the application passed in — but the
+presentation helpers that ship beside them write HTML the application supplies:
+`createPartialReveal`, `createLoadingBoundary` and `createMediaReadiness` assign
+`innerHTML` from `skeletonHtml`, `readyHtml`, `errorHtml` and the render callbacks without
+sanitizing them, because the alternative is a parser inside a loading library. Those
+arguments are documented as trusted, application-owned markup, and passing attacker-controlled
+text into them is the application's injection bug, not Wavelo's. What *is* Wavelo's: the
+region keys that select which element to write into are matched by attribute equality and
+validated as unique, and `exportStaticStrictCsp` character-checks every class name, size and
+colour it turns into a CSS rule. A report that either of those lets a value reach a element
+or a declaration it should not is in scope.
 
 ## Where the guarantees are already enforced
 
@@ -46,7 +59,7 @@ Do not open a public issue for an exploitable defect. If that form is not availa
 open an issue whose title is only `security report` with no detail in it: the maintainer
 converts it into a private advisory and closes the issue.
 
-Wavelo 0.8.0 is maintained by one person and follows semantic versioning within the
+Wavelo 0.9.0 is maintained by one person and follows semantic versioning within the
 0.x line; full semantic-versioning guarantees begin at 1.0.0. There is no
 formal response-time SLA. The shape of a fix is still concrete: forward-port it in the
 next appropriate release, publish it as soon as it is verified, and file a CVE for
