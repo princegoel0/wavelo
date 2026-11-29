@@ -17,6 +17,9 @@
 [Bundle size](docs/BUNDLE_SIZE.md) ·
 [Changelog](CHANGELOG.md)
 
+Planning the next release: [v0.9.0 feature expansion proposals](docs/V0_9_FEATURES.md)
+(prioritized backlog; not shipped APIs).
+
 Install: `npm i @wavelo/core` · `@wavelo/react` · `@wavelo/vue` · `@wavelo/svelte` ·
 `@wavelo/angular` · `@wavelo/vanilla` · `@wavelo/web-components`
 

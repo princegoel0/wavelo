@@ -932,6 +932,8 @@ input#search { padding: 0.55rem 0.75rem 0.55rem 2.2rem; border-radius: var(--rad
           <div class="code-header">
             <span id="code-framework-label">Generated Code</span>
             <div class="code-actions">
+              <button type="button" id="export-config" class="btn-copy-code btn-copy-standalone" title="Export full Studio configuration JSON (shared configs/URLs embed brand text publicly)">Export JSON</button>
+              <button type="button" id="import-config" class="btn-copy-code btn-copy-standalone" title="Import Studio configuration JSON">Import JSON</button>
               <button type="button" id="copy-standalone" class="btn-copy-code btn-copy-standalone" title="Copy standalone HTML and CSS with scoped styles" aria-label="Copy standalone HTML and CSS">Copy Standalone HTML</button>
               <button type="button" id="copy" class="btn-copy-code">Copy Code</button>
             </div>
@@ -1597,18 +1599,31 @@ function paint() {
 
   try {
     const hashParams = new URLSearchParams({
+      v: '1',
       type: id,
       framework: fw,
       size: values.size,
+      stroke: values.stroke,
+      duration: values.duration,
       color: values.color
     });
     if (values.dark) hashParams.set('dark', '1');
     if (values.paused) hashParams.set('paused', '1');
+    if (document.querySelector('#reverse')?.checked) hashParams.set('reverse', '1');
+    if (document.querySelector('#reduced-motion')?.checked) hashParams.set('reducedMotion', 'always');
+    if (document.querySelector('#tree-shaken-toggle')?.checked) hashParams.set('treeShaken', '1');
     if (determinate.has(id)) hashParams.set('value', values.progress);
     if (info.honoursCount && values.count) hashParams.set('count', values.count);
     if (info.honoursSecondaryColor && values['secondary-color']) hashParams.set('secondaryColor', values['secondary-color']);
     if (id === 'constellation' && variantSelect) hashParams.set('pattern', variantSelect.value);
     if (STATEFUL_DESIGNS.has(id) && stateSelect) hashParams.set('state', stateSelect.value);
+    if (id.startsWith('brand-')) {
+      const brandPayload = {};
+      for (const input of document.querySelectorAll('#brand-controls [data-brand-key]')) {
+        brandPayload[input.dataset.brandKey] = input.type === 'checkbox' ? input.checked : input.value;
+      }
+      hashParams.set('brand', JSON.stringify(brandPayload));
+    }
     const activeBg = document.querySelector('.canvas-modes [data-bg].active');
     if (activeBg && activeBg.getAttribute('data-bg') !== 'dark') hashParams.set('surface', activeBg.getAttribute('data-bg'));
     window.history.replaceState(null, '', '#' + hashParams.toString());
@@ -1794,6 +1809,106 @@ if (copyStandaloneBtn) {
   });
 }
 
+// F08: Studio JSON configuration export/import round-trip
+function exportStudioConfig() {
+  const payload = {
+    version: 1,
+    type: design.value,
+    framework: framework.value,
+    size: Number(document.querySelector('#size')?.value || 48),
+    stroke: Number(document.querySelector('#stroke')?.value || 3),
+    duration: Number(document.querySelector('#duration')?.value || 1),
+    value: Number(document.querySelector('#progress')?.value || 35),
+    color: document.querySelector('#color')?.value || '#6366f1',
+    secondaryColor: document.querySelector('#secondary-color')?.value || '#a855f7',
+    dark: Boolean(document.querySelector('#dark')?.checked),
+    paused: Boolean(document.querySelector('#paused')?.checked),
+    reverse: Boolean(document.querySelector('#reverse')?.checked),
+    reducedMotion: document.querySelector('#reduced-motion')?.checked ? 'always' : 'auto',
+    treeShaken: Boolean(document.querySelector('#tree-shaken-toggle')?.checked),
+    count: document.querySelector('#count') ? Number(document.querySelector('#count').value) : undefined,
+    pattern: document.querySelector('#variant-select')?.value,
+    state: document.querySelector('#state-select')?.value,
+    surface: document.querySelector('.canvas-modes [data-bg].active')?.getAttribute('data-bg') || 'dark'
+  };
+  if (design.value.startsWith('brand-')) {
+    const brand = {};
+    for (const el of document.querySelectorAll('#brand-controls [data-brand-key]')) {
+      brand[el.dataset.brandKey] = el.type === 'checkbox' ? el.checked : el.value;
+    }
+    payload.brand = brand;
+  }
+  return JSON.stringify(payload, null, 2);
+}
+
+function importStudioConfig(rawJson) {
+  if (typeof rawJson !== 'string' || rawJson.length === 0 || rawJson.length > 8192) {
+    throw new Error('Configuration JSON must be non-empty and at most 8192 characters.');
+  }
+  const parsed = JSON.parse(rawJson);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('Configuration must be a JSON object.');
+  }
+  if (parsed.version !== 1) {
+    throw new Error('Unsupported configuration version; expected version 1.');
+  }
+  if (typeof parsed.type !== 'string' || !document.querySelector('#design option[value="' + parsed.type + '"]')) {
+    throw new Error('Unknown loader design type.');
+  }
+  design.value = parsed.type;
+  if (typeof parsed.framework === 'string' && document.querySelector('#framework option[value="' + parsed.framework + '"]')) {
+    framework.value = parsed.framework;
+    document.querySelectorAll('.fw-tab').forEach((t) => t.classList.toggle('active', t.dataset.fw === framework.value));
+  }
+  if (Number.isFinite(parsed.size) && document.querySelector('#size')) document.querySelector('#size').value = String(parsed.size);
+  if (Number.isFinite(parsed.stroke) && document.querySelector('#stroke')) document.querySelector('#stroke').value = String(parsed.stroke);
+  if (Number.isFinite(parsed.duration) && document.querySelector('#duration')) document.querySelector('#duration').value = String(parsed.duration);
+  if (Number.isFinite(parsed.value) && document.querySelector('#progress')) document.querySelector('#progress').value = String(parsed.value);
+  if (typeof parsed.color === 'string' && document.querySelector('#color')) document.querySelector('#color').value = parsed.color;
+  if (typeof parsed.secondaryColor === 'string' && document.querySelector('#secondary-color')) document.querySelector('#secondary-color').value = parsed.secondaryColor;
+  if (document.querySelector('#dark')) document.querySelector('#dark').checked = Boolean(parsed.dark);
+  if (document.querySelector('#paused')) document.querySelector('#paused').checked = Boolean(parsed.paused);
+  if (document.querySelector('#reverse')) document.querySelector('#reverse').checked = Boolean(parsed.reverse);
+  if (document.querySelector('#reduced-motion')) document.querySelector('#reduced-motion').checked = parsed.reducedMotion === 'always';
+  if (document.querySelector('#tree-shaken-toggle')) document.querySelector('#tree-shaken-toggle').checked = Boolean(parsed.treeShaken);
+  if (Number.isFinite(parsed.count) && document.querySelector('#count')) document.querySelector('#count').value = String(parsed.count);
+  if (parsed.brand && typeof parsed.brand === 'object' && !Array.isArray(parsed.brand)) {
+    for (const [k, v] of Object.entries(parsed.brand)) {
+      const el = document.querySelector('#brand-controls [data-brand-key="' + k + '"]');
+      if (!el) continue;
+      if (el.type === 'checkbox') el.checked = Boolean(v);
+      else el.value = String(v);
+    }
+  }
+  paint();
+  return true;
+}
+
+window.waveloStudioRoundTrip = { exportConfig: exportStudioConfig, importConfig: importStudioConfig };
+
+const exportConfigBtn = document.querySelector('#export-config');
+if (exportConfigBtn) {
+  exportConfigBtn.addEventListener('click', async () => {
+    const json = exportStudioConfig();
+    try { await navigator.clipboard.writeText(json); } catch (e) {}
+    showToast('Copied Studio JSON config (note: shared URLs/configs embed brand text publicly).');
+  });
+}
+
+const importConfigBtn = document.querySelector('#import-config');
+if (importConfigBtn) {
+  importConfigBtn.addEventListener('click', () => {
+    const raw = window.prompt('Paste Wavelo Studio JSON configuration (version 1):');
+    if (!raw) return;
+    try {
+      importStudioConfig(raw);
+      showToast('Imported Studio configuration.');
+    } catch (err) {
+      showToast('Invalid configuration: ' + (err instanceof Error ? err.message : String(err)));
+    }
+  });
+}
+
 // Package manager install command tabs
 const pkgTabs = document.querySelectorAll('.t-tab');
 const installCmd = document.querySelector('#install-cmd');
@@ -1857,6 +1972,8 @@ try {
       });
     }
     if (params.has('size')) document.querySelector('#size').value = params.get('size');
+    if (params.has('stroke') && document.querySelector('#stroke')) document.querySelector('#stroke').value = params.get('stroke');
+    if (params.has('duration') && document.querySelector('#duration')) document.querySelector('#duration').value = params.get('duration');
     if (params.has('color')) {
       document.querySelector('#color').value = params.get('color');
       document.querySelectorAll('.swatch').forEach((s) => {
@@ -1865,7 +1982,21 @@ try {
     }
     if (params.has('dark')) document.querySelector('#dark').checked = true;
     if (params.has('paused')) document.querySelector('#paused').checked = true;
+    if (params.has('reverse') && document.querySelector('#reverse')) document.querySelector('#reverse').checked = true;
+    if (params.has('reducedMotion') && document.querySelector('#reduced-motion')) document.querySelector('#reduced-motion').checked = params.get('reducedMotion') === 'always';
+    if (params.has('treeShaken') && document.querySelector('#tree-shaken-toggle')) document.querySelector('#tree-shaken-toggle').checked = true;
     if (params.has('value')) document.querySelector('#progress').value = params.get('value');
+    if (params.has('brand') && params.get('brand').length <= 4096) {
+      const brandObj = JSON.parse(params.get('brand'));
+      if (brandObj && typeof brandObj === 'object' && !Array.isArray(brandObj)) {
+        for (const [k, v] of Object.entries(brandObj)) {
+          const el = document.querySelector('#brand-controls [data-brand-key="' + k + '"]');
+          if (!el) continue;
+          if (el.type === 'checkbox') el.checked = Boolean(v);
+          else el.value = String(v);
+        }
+      }
+    }
     if (params.has('pattern') && document.querySelector('#variant-select option[value="' + params.get('pattern') + '"]')) {
       document.querySelector('#variant-select').value = params.get('pattern');
     }

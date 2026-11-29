@@ -1412,6 +1412,26 @@ test('documentation gallery renders and has no axe violations', async () => {
     await galleryPage.locator('#brand-fontSize').fill('36');
     assert.equal(await galleryPage.locator('#brand-error').textContent(), '');
 
+    // F08: Studio configuration JSON round-trip (including nested brand options)
+    const exportedJson = await galleryPage.evaluate(() => window.waveloStudioRoundTrip.exportConfig());
+    const exported = JSON.parse(exportedJson);
+    assert.equal(exported.version, 1);
+    assert.equal(exported.type, 'brand-loader');
+    assert.equal(exported.brand.text, 'NOVA <safe>');
+    assert.equal(exported.brand.animation, 'shimmer');
+    await galleryPage.selectOption('#design', 'ring');
+    await galleryPage.evaluate((json) => window.waveloStudioRoundTrip.importConfig(json), exportedJson);
+    assert.equal(await galleryPage.locator('#stage .wavelo__brand-text').textContent(), 'NOVA <safe>');
+    const invalidErr = await galleryPage.evaluate(() => {
+      try {
+        window.waveloStudioRoundTrip.importConfig('{"version":99}');
+        return '';
+      } catch (e) {
+        return e.message;
+      }
+    });
+    assert.match(invalidErr, /version/i);
+
     await galleryPage.selectOption('#design', 'brand-orbit');
     assert.equal(await galleryPage.locator('#stage .wavelo--brand-orbit .wavelo__brand-orbit').count(), 1);
     assert.match(await galleryPage.locator('#code').textContent(), /"type": "brand-orbit"/);

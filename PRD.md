@@ -2261,3 +2261,18 @@ The ordering rule: anything that touches the public API surface ships before
 - The component families (charts, modals, buttons) arrive afterwards as new
   packages under the family-first naming rule, without restructuring the
   existing seven.
+
+## 0.9.0 — proposed loading-workflow expansion
+
+The complete [v0.9.0 feature expansion list](docs/V0_9_FEATURES.md) records 32
+proposals based on the shipped v0.8.0 code, with priorities, developer use cases,
+acceptance conditions, dependencies and a delivery sequence. Its recommended
+scope is F01–F08: operation ownership, anti-flicker timing, task aggregation,
+updatable DOM handles, accessible busy regions, announcement policy, native
+bindings and complete studio configuration round-tripping.
+
+These are proposed optional modules/component families, not shipped APIs. The
+0.8 freeze above remains in force for the existing packages; any additive public
+entry there needs a separate architecture amendment. Existing loader IDs, preset
+mappings and configuration behavior remain unchanged. The expansion document is
+the canonical feature backlog; this section is its release-plan summary.
