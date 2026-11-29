@@ -932,6 +932,7 @@ input#search { padding: 0.55rem 0.75rem 0.55rem 2.2rem; border-radius: var(--rad
           <div class="code-header">
             <span id="code-framework-label">Generated Code</span>
             <div class="code-actions">
+              <button type="button" id="save-favorite" class="btn-copy-code btn-copy-standalone" title="Save current Studio configuration to local collection">Save Favorite</button>
               <button type="button" id="export-config" class="btn-copy-code btn-copy-standalone" title="Export full Studio configuration JSON (shared configs/URLs embed brand text publicly)">Export JSON</button>
               <button type="button" id="import-config" class="btn-copy-code btn-copy-standalone" title="Import Studio configuration JSON">Import JSON</button>
               <button type="button" id="copy-standalone" class="btn-copy-code btn-copy-standalone" title="Copy standalone HTML and CSS with scoped styles" aria-label="Copy standalone HTML and CSS">Copy Standalone HTML</button>
@@ -1885,6 +1886,49 @@ function importStudioConfig(rawJson) {
 }
 
 window.waveloStudioRoundTrip = { exportConfig: exportStudioConfig, importConfig: importStudioConfig };
+
+// F32: Local preset collections & comparison helper
+const COLLECTION_KEY = 'wavelo-studio-collection-v1';
+function loadCollection() {
+  try {
+    const raw = localStorage.getItem(COLLECTION_KEY);
+    if (!raw) return { version: 1, items: [] };
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.version === 1 && Array.isArray(parsed.items) ? parsed : { version: 1, items: [] };
+  } catch (e) {
+    return { version: 1, items: [] };
+  }
+}
+function saveToCollection(name) {
+  const col = loadCollection();
+  const cfg = JSON.parse(exportStudioConfig());
+  col.items.push({ name: name || cfg.type, savedAt: new Date().toISOString(), config: cfg });
+  try {
+    localStorage.setItem(COLLECTION_KEY, JSON.stringify(col));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+function validateCollection(rawJson) {
+  const parsed = JSON.parse(rawJson);
+  if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.items)) throw new Error('Invalid collection format');
+  const staleIds = [];
+  for (const item of parsed.items) {
+    const t = item && item.config && item.config.type;
+    if (typeof t !== 'string' || !document.querySelector('#design option[value="' + t + '"]')) staleIds.push(String(t));
+  }
+  return { valid: staleIds.length === 0, staleIds, count: parsed.items.length };
+}
+window.waveloCollections = { load: loadCollection, saveCurrent: saveToCollection, validate: validateCollection };
+
+const saveFavoriteBtn = document.querySelector('#save-favorite');
+if (saveFavoriteBtn) {
+  saveFavoriteBtn.addEventListener('click', () => {
+    const ok = saveToCollection(design.value);
+    showToast(ok ? 'Saved "' + design.value + '" to local collection.' : 'Saved in memory (localStorage unavailable).');
+  });
+}
 
 const exportConfigBtn = document.querySelector('#export-config');
 if (exportConfigBtn) {
