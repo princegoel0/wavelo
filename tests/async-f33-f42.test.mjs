@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { runInNewContext } from 'node:vm';
 import test from 'node:test';
+import ts from 'typescript';
 import domino from 'domino';
 import { createLoadingController } from '../packages/async/dist/index.js';
 import { createFakeClock } from '../packages/async/dist/testing.js';
@@ -7,6 +10,38 @@ import { applyRtlLayout, createAttentionCoordinator, createPartialReveal } from 
 import { createStallMonitor, createTruthfulSmoother, createWorkerProgressBridge } from '../packages/async/dist/innovation-progress.js';
 import { createHandoffSnapshot, createSessionRecorder, createTimingCalibrator, replaySession, restoreHandoffSnapshot } from '../packages/async/dist/innovation-session.js';
 import { exportStaticStrictCsp } from '../packages/async/dist/export-tool.js';
+
+test('F36: worker rejects messages from a different origin', async () => {
+  const source = await readFile(new URL('../examples/react-vite/src/progress.worker.ts', import.meta.url), 'utf8');
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+  });
+  const posted = [];
+  const scheduled = [];
+  let onMessage;
+  const self = {
+    location: { origin: 'https://wavelo.test' },
+    addEventListener(type, listener) {
+      assert.equal(type, 'message');
+      onMessage = listener;
+    },
+    postMessage(message) {
+      posted.push(message);
+    }
+  };
+
+  runInNewContext(outputText, {
+    exports: {},
+    self,
+    setTimeout(callback, delay) {
+      scheduled.push({ callback, delay });
+    }
+  });
+  onMessage({ origin: 'https://attacker.test', data: { command: 'start', operationId: 1 } });
+
+  assert.deepEqual(posted, []);
+  assert.deepEqual(scheduled, []);
+});
 
 test('F33: PartialReveal updates keyed regions without remounting siblings', () => {
   const doc = domino.createDocument('<div id="card"><div data-wavelo-region="title">loading</div><input id="stay"><div data-wavelo-region="image">loading</div></div>');
