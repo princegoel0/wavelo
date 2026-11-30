@@ -67,6 +67,7 @@ function runChunk(operationId: number) {
 }
 
 self.addEventListener('message', (event: MessageEvent<unknown>) => {
+  if (event.origin !== self.location.origin) return;
   if (!isWorkerCommand(event.data)) return;
 
   if (event.data.command === 'cancel') {
