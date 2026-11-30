@@ -21,7 +21,7 @@
     "verify:examples": "node scripts/verify-examples.mjs",
     "verify:examples:build": "node scripts/verify-examples.mjs --build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --test --test-concurrency=1 tests/core.test.mjs tests/framework.test.mjs tests/angular.test.mjs tests/angular-ssr.test.mjs tests/async.test.mjs tests/async-p1-p2.test.mjs tests/async-f33-f42.test.mjs tests/browser-react.test.mjs tests/web-components-dynamic.test.mjs tests/skeleton-feed.test.mjs tests/visual-baseline.test.mjs tests/release.test.mjs",
+    "test": "node --test --test-concurrency=1 tests/core.test.mjs tests/framework.test.mjs tests/angular.test.mjs tests/angular-ssr.test.mjs tests/async.test.mjs tests/async-p1-p2.test.mjs tests/async-f33-f42.test.mjs tests/browser-react.test.mjs tests/web-components-dynamic.test.mjs tests/skeleton-feed.test.mjs tests/visual-baseline.test.mjs tests/release.test.mjs tests/gallery-workflow.test.mjs",
     "lint": "biome lint .",
     "audit:dependencies": "npm audit --omit=dev --audit-level=high",
     "test:adversarial": "node scripts/adversarial-suite.mjs",
