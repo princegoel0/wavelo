@@ -19,8 +19,10 @@ to npm without explicit approval.
 
 ## Work plan
 
-### Phase 1 — Correct release-gated Gallery behavior (in progress)
+### Phase 1 — Correct release-gated Gallery behavior (complete)
 
+- Implemented in PR #67 and merged into `dev` after all required CI checks passed,
+  including the browser workflow.
 - Treat a successful release workflow without a successful `Registry postflight`
   as ineligible for Gallery deployment, not as a failed Gallery build.
 - Continue to require a full commit SHA and successful Registry postflight before
@@ -46,25 +48,30 @@ inputs fail clearly.
 scenarios, results and any follow-up issues. Do not claim these checks are complete
 until run on the relevant environments.
 
-### Phase 3 — Reconcile performance goals (pending)
+### Phase 3 — Reconcile performance goals (complete)
 
-- Decide whether the original 5 KB per-loader and 10 KB core goals remain release
-  requirements or should be replaced with explicitly scoped targets.
+- Adopt the user-approved, measured, entry-point-specific v0.9.0 release budgets; the
+  original 5 KB
+  per-loader and 10 KB core goals remain explicitly unmet aspirations, not release gates.
+- Current gates: 12,800 B for one build-time-selected design, 17,920 B for the busiest
+  render kind, 67,584 B for runtime-selected core, and 68,096 B for Angular.
 - Keep runtime-selected and build-time-selected imports measured separately; a
   runtime-selected renderer includes the full catalog, while a design entry
   includes its shared renderer and stylesheet slice.
-- Preserve enforced CI budgets and update the PRD only after the target decision.
+- Preserve the enforced CI budgets and document the decision in the PRD and bundle-size
+  reference.
 
 **Exit condition:** Every published performance claim maps to a measured entry point
 and an approved budget; no measured miss is presented as meeting the original goal.
 
-### Phase 4 — Prioritize incomplete and under-demonstrated features (pending)
+### Phase 4 — Prioritize incomplete and under-demonstrated features (complete)
 
-- Decide whether F32's deferred side-by-side phase/motion/theme comparison is worth
-  implementing based on user demand.
-- Add at least one maintained consumer example for the advanced async features
-  currently documented only as recipes, prioritizing worker progress, long-running
-  job handoff, or strict-CSP static export according to adoption need.
+- Keep F32's side-by-side phase/motion/theme comparison deferred; reopen it when there
+  is explicit user demand rather than expanding the 0.9.0 Studio surface speculatively.
+- Add a maintained React + Vite consumer example for F36 worker progress, including
+  versioned operation messages, progress coalescing and cancellation acknowledgement.
+- Reuse the existing worker-bridge regression tests and type-check/build the example's
+  dedicated Web Worker separately from its DOM TypeScript project.
 - Reassess unconsumed APIs before adding more async surface or catalog designs.
 
 **Exit condition:** Each selected feature has a concrete use case, maintained

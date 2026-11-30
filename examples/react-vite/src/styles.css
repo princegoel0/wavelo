@@ -35,6 +35,34 @@
   width: 16px;
 }
 
+.worker-progress {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 2rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  border-radius: 0.75rem;
+}
+
+.worker-progress h2,
+.worker-progress p {
+  margin: 0;
+}
+
+.worker-progress__bar {
+  width: 100%;
+}
+
+.worker-progress__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.worker-progress__status {
+  min-height: 1.5em;
+}
+
 .prose {
   margin-inline-start: 1.5rem;
 }
