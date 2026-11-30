@@ -114,7 +114,9 @@ route bar pays nothing.
 
 ## The targets the brief set
 
-The brief asked for 5 KB or less per loader and 10 KB or less for the shared core.
+The brief's initial goals were 5 KB or less per loader and 10 KB or less for the shared core.
+For v0.9.0, the approved release gates are the measured, entry-point-specific budgets in
+the table above; the original goals remain unmet aspirations, not release requirements.
 
 - **5 KB per loader is met at the quiet end of the catalog and missed at the crowded one.**
   A design imports its kind's whole slice, so an `overlay` design pays 1.7 KB of rules and a

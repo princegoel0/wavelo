@@ -1612,22 +1612,29 @@ Do not mark files as side-effect-free if importing them performs required regist
 
 ## 11.3 Bundle-Size Budgets
 
-Initial proposed targets:
+### Initial brief targets (not current release gates)
 
 - One basic loader's incremental implementation cost: target 5 KB or less minified and gzipped.
 - Shared core: target 10 KB or less minified and gzipped for the basic runtime, excluding optional adapters and separately imported assets.
 - Adapter overhead: target 5 KB or less of additional library code where technically practical, excluding framework runtimes.
 
-These are initial targets, not guaranteed measurements.
+These were initial targets, not guaranteed measurements. They remain unmet goals, not
+release gates for v0.9.0.
 
-> **How they turned out.** The budgets `scripts/bundle.mjs` enforces today are 12,800 B for a
-> single design chosen at build time (measured 12,401 B gzipped), 17,920 B for the busiest
-> kind, and 67,584 B for the runtime renderer (measured 62,049 B; Angular's ceiling is
-> 68,096 B). The 5 KB loader target is met at the small end of the catalog
-> and missed by designs that share a crowded render kind, because a design imports its whole
-> kind's rules; the 10 KB core target is missed by design — a runtime-selected renderer has to
-> carry all twelve slices. The gap is recorded rather than closed quietly:
-> `docs/BUNDLE_SIZE.md` states both targets' real outcome and why.
+**Approved v0.9.0 release budgets.** Following review, CI release gates are the measured,
+entry-point-specific budgets enforced by `scripts/bundle.mjs` and documented in
+`docs/BUNDLE_SIZE.md`:
+
+- One build-time-selected design: 12,800 B (the `ring` sample measured 12,401 B gzipped).
+- Runtime-selected core renderer: 67,584 B (measured 62,049 B); Angular's adapter ceiling
+  is 68,096 B (63,639 B measured).
+- The busiest render kind: 17,920 B (the `voxel-cluster` sample is 16,768 B gzipped).
+
+The original 5 KB per-loader and 10 KB core goals are not met: a design includes its shared
+renderer and full render-kind slice, while runtime selection includes all twelve slices.
+They are retained as historical aspirations, not represented as achieved or required for
+the v0.9.0 release. Any future budget change must remain tied to measured entry points and
+documented justification.
 
 The project must establish real baseline measurements, define what is included in each budget, and revise targets only with documented justification.
 
