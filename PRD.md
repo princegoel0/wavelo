@@ -1626,8 +1626,8 @@ entry-point-specific budgets enforced by `scripts/bundle.mjs` and documented in
 `docs/BUNDLE_SIZE.md`:
 
 - One build-time-selected design: 12,800 B (the `ring` sample measured 12,401 B gzipped).
-- Runtime-selected core renderer: 67,584 B (measured 62,049 B); Angular's adapter ceiling
-  is 68,096 B (63,639 B measured).
+- Runtime-selected core renderer: 67,584 B (measured 62,076 B); Angular's adapter ceiling
+  is 68,096 B (63,666 B measured).
 - The busiest render kind: 17,920 B (the `voxel-cluster` sample is 16,768 B gzipped).
 
 The original 5 KB per-loader and 10 KB core goals are not met: a design includes its shared

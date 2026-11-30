@@ -43,6 +43,7 @@ jobs:
       - run: npm run docs:build
       - run: npm run docs:check
       - run: npm run docs:verify
+      - run: npm run test:docs
       - run: npm run release:validate -- --local-only
       - run: npm run pack:check
       - run: npm run pack:verify
