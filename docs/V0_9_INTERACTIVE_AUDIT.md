@@ -6,8 +6,8 @@
   2026-11-30. It identifies itself as v0.9.0.
 - GitHub Pages records its latest successful deployment as commit
   `fc691ee874e9571d4fb92610a2bca69cc24885c0` (2026-11-29). A later Gallery run
-  failed on 2026-11-30. The current local `dev` checkout is `ee4d50fa7e470100f9a357b90083fe6d39b15bdb`;
-  local changes in this audit are not live.
+  failed on 2026-11-30. At audit start, local `dev` was
+  `ee4d50fa7e470100f9a357b90083fe6d39b15bdb`; audit changes are not live.
 - Interactively reviewed representative newer or higher-risk designs in the
   Studio and inspected their generated examples and API documentation. This is
   a targeted sample, not a visual sign-off of all 188 designs.
@@ -66,6 +66,16 @@
   baseline checks do not replace these reviews.
 - Do not treat this sample as proof that all 188 designs match their names.
 
+## Visual-regression check investigation
+
+The documentation-copy corrections changed the gallery's vertical layout. The visual
+test captured previews at their page positions, so fractional pixel offsets changed
+all 188 PNG hashes even though preview markup was identical. The capture now pins cards
+into fixed, integer-positioned viewport lanes before taking screenshots. This removes
+unrelated page-layout shifts from the visual signal; the Windows baselines were
+regenerated for the stable capture. The Linux baseline is refreshed separately from
+the CI-generated candidate artifact.
+
 ## Validation
 
 - `npm run build` — passed; all packages and the docs workspace built.
@@ -77,6 +87,9 @@
 - `npx biome lint apps/docs/src/index.ts packages/core/src/catalog.ts packages/core/src/loaders/agent-tree.ts packages/core/src/loaders/ai-tool-handoff.ts tests/docs-interactions.test.mjs`
   — passed without warnings.
 - `npm test` — passed, 143 tests.
+- `npm run test:visual:update` — passed; regenerated the 188 Windows baselines using
+  the normalized capture.
+- `npm run test:visual` — passed twice consecutively, 188/188 on both runs.
 - `npm run measure` — passed; runtime-selected core measured 62,076 B gzipped and
   Angular 63,666 B. The bundle-size reference and PRD measurements were updated to
   match.
