@@ -578,10 +578,11 @@ boundary, so `@wavelo/async`, `/stages`, `/transfer`, `/ai`, `/skeleton`, `/test
 | `@wavelo/async/innovation-progress` | `createStallMonitor`, `createWorkerProgressBridge`, `createTruthfulSmoother` | stalls, workers, smoothing |
 | `@wavelo/async/innovation-session` | `createHandoffSnapshot`, `restoreHandoffSnapshot`, `createSessionRecorder`, `replaySession`, `createTimingCalibrator` | handoff, replay, calibration |
 
-These four areas — the coordinator, the worker bridge, the session/snapshot pair and the
-strict-CSP export — shipped in 0.9.0 with tests in this repository and no maintained example
-project of their own, which is what [V0_9_FEATURES.md](V0_9_FEATURES.md) records against
-F34, F36–F39 and F41. The recipes below are the consumer contract; the behavior is
+The worker bridge now has a maintained React + Vite consumer example; see
+[examples/README.md](../examples/README.md). The coordinator, session/snapshot pair and
+strict-CSP export still have tests in this repository but no maintained example project
+of their own, as [V0_9_FEATURES.md](V0_9_FEATURES.md) records for F34, F37–F39 and F41.
+The recipes below remain the consumer contract; the behavior is
 `tests/async-f33-f42.test.mjs`.
 
 ## Honest presentation on top of a controller

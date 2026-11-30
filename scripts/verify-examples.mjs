@@ -95,7 +95,7 @@ const collectExports = async (file, seen = new Set()) => {
     // the first re-exported one would be dropped.
     for (const name of await collectExports(join(dirname(absolute), from.replace(/\.js$/, '.d.ts')), seen)) names.add(name);
   };
-  for (const match of text.matchAll(/export declare (?:abstract )?(?:const|function|class|let|var|interface|type|enum) (\w+)/g)) names.add(match[1]);
+  for (const match of text.matchAll(/export (?:declare )?(?:abstract )?(?:const|function|class|let|var|interface|type|enum) (\w+)/g)) names.add(match[1]);
   for (const match of text.matchAll(/export(?: type)? \{([^}]*)\}(?: from '([^']+)')?/g)) {
     addList(match[1]);
     if (match[2]) await follow(match[2]);
@@ -174,6 +174,7 @@ check(!/templateUrl/.test(angularSource), 'the Angular example uses a templateUr
 
 run('the Angular example compiles with the Angular compiler', ['node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js', '-p', 'examples/angular-standalone/tsconfig.json']);
 run('the React example type checks', ['node_modules/typescript/bin/tsc', '-p', 'examples/react-vite/tsconfig.json']);
+run('the React worker example type checks with WebWorker libraries', ['node_modules/typescript/bin/tsc', '-p', 'examples/react-vite/tsconfig.worker.json']);
 
 if (failures.length) {
   console.error(`Example check failed with ${failures.length} problem(s):`);
@@ -186,7 +187,7 @@ console.log(
   `Examples verified: ${sources.length} sources in ${projects.size} projects, every @wavelo import resolved against the built ` +
     `declarations and declared as a dependency, ${sources.filter((file) => file.endsWith('.svelte')).length} Svelte components ` +
     `compiled for client and server, ${sources.filter((file) => file.endsWith('.vue')).length} single-file components compiled with their templates, ` +
-    `and the Angular compiler and React type check ${compiled.length === 2 ? 'both' : ''} passed.`
+    `and the Angular compiler, React type check and dedicated-worker type check ${compiled.length === 3 ? 'all' : ''} passed.`
 );
 
 if (process.argv.includes('--build')) {

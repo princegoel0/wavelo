@@ -62,6 +62,16 @@ idle.
 | SvelteKit | `createLoadingStore` from `@wavelo/async/svelte` | `sveltekit/src/lib/SaveButton.svelte` | a readable store: `$saving` subscribes, `data-wavelo-state` stays an attribute, `$effect` disposes |
 | Angular standalone | `createAngularLoadingController` from `@wavelo/async/angular` | `angular-standalone/src/save-button.component.ts` | an Observable-compatible controller subscribed once into a signal, torn down in `ngOnDestroy` |
 
+## Worker-owned progress
+
+The React + Vite example also demonstrates a worker-owned calculation through
+`createWorkerProgressBridge` from `@wavelo/async/innovation-progress`. Its versioned
+messages carry the controller's operation ID, coalesced progress updates, and an
+acknowledged cancellation; the bridge does not start or dispose the application's
+operation. The worker code is an illustrative calculation, not a service integration or
+performance benchmark. `npm run verify:examples:build` compiles the dedicated worker and
+builds the consumer project.
+
 The DOM and Web Component helpers in the same package — `createLoaderHandle`,
 `bindBusyRegion` and `mountStatusRegion` from `@wavelo/async/dom`, and
 `bindControllerToElement` from `@wavelo/async/web-components` — are recipes rather than
