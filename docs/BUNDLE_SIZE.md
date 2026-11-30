@@ -14,16 +14,16 @@ now measures the current workspace core; its earlier figure used a stale local d
 | `@wavelo/core/loaders/ring` — one design, chosen at build time | 41,583 | 12.1 KB (12,401 B) | 12,800 |
 | `@wavelo/core/loaders/voxel-cluster` — the busiest kind | 70,162 | 16.4 KB (16,768 B) | 17,920 |
 | Two designs from different kinds (`ring` + `skeleton-card`) | 82,026 | 17.7 KB (18,112 B) | 19,456 |
-| `@wavelo/core` — `renderLoader`, design chosen at runtime | 340,092 | 60.6 KB (62,049 B) | 67,584 |
-| `@wavelo/core` + registry walk over all 188 designs | 340,095 | 60.6 KB (62,051 B) | 67,584 |
-| `@wavelo/react` | 341,051 | 61.1 KB (62,556 B) | 67,584 |
-| `@wavelo/vue` | 341,669 | 61.4 KB (62,880 B) | 67,584 |
-| `@wavelo/angular` | 344,038 | 62.2 KB (63,639 B) | 68,096 |
-| `@wavelo/svelte` | 340,411 | 60.8 KB (62,212 B) | 67,584 |
-| `@wavelo/web-components` | 342,774 | 61.7 KB (63,159 B) | 67,584 |
-| `@wavelo/vanilla` | 340,613 | 60.9 KB (62,320 B) | 67,584 |
+| `@wavelo/core` — `renderLoader`, design chosen at runtime | 340,158 | 60.6 KB (62,076 B) | 67,584 |
+| `@wavelo/core` + registry walk over all 188 designs | 340,161 | 60.6 KB (62,078 B) | 67,584 |
+| `@wavelo/react` | 341,117 | 61.1 KB (62,582 B) | 67,584 |
+| `@wavelo/vue` | 341,735 | 61.4 KB (62,906 B) | 67,584 |
+| `@wavelo/angular` | 344,104 | 62.2 KB (63,666 B) | 68,096 |
+| `@wavelo/svelte` | 340,477 | 60.8 KB (62,238 B) | 67,584 |
+| `@wavelo/web-components` | 342,840 | 61.7 KB (63,188 B) | 67,584 |
+| `@wavelo/vanilla` | 340,679 | 60.9 KB (62,347 B) | 67,584 |
 | `@wavelo/async` — controller, task group and announcer | 7,758 | 2.8 KB (2,872 B) | 3,072 |
-| `@wavelo/async/dom` — visual runtime and loader/busy-region handles | 344,149 | 61.9 KB (63,370 B) | 70,656 |
+| `@wavelo/async/dom` — visual runtime and loader/busy-region handles | 344,215 | 61.9 KB (63,397 B) | 70,656 |
 | `@wavelo/async/react` — controller hook, with React external | 4,769 | 1.7 KB (1,751 B) | 2,048 |
 | `@wavelo/core/styles.css` (all designs, loaded once) | 285,416 raw | 43,727 | — |
 
@@ -86,9 +86,9 @@ consolidating 22 duplicate designs away took it to 32,084 B, and giving `three-d
 `equalizer` a working `count` brought it back to 32,613 B. Redesigning designs already in
 the catalog moves it without adding either — the lemniscate `infinity` traces and the
 eighteen-part `helix` are new rules in two slices, and every runtime bundle carries every
-slice. The chain to where this 0.9.0 build measures 62,049 B is: 32,613 B at the counted rows,
+slice. The chain to where this 0.9.0 build measures 62,076 B is: 32,613 B at the counted rows,
 34,259 B once the token-consensus fix and the first five 3D labels landed in 0.1.0,
-44,372 B after the 0.2.0 composition/3D tranche, and 62,049 B now after later progress,
+44,372 B after the 0.2.0 composition/3D tranche, and 62,076 B now after later progress,
 brand, state and distribution work. Earlier moves on the same number: the
 motion tranche's 18 designs took `core-renderer` from 19,011 B to 22,797 B, putting the
 base defaults at zero specificity added 221 B more, and the five designs redrawn during
@@ -123,7 +123,7 @@ the table above; the original goals remain unmet aspirations, not release requir
   `shape` design pays 7.1 KB before the renderer is counted. The cheapest designs clear 5 KB;
   `voxel-cluster` pays 16,768 B for the largest slice.
 - **10 KB for the core is missed by both runtime selection and the sampled build-time loader.**
-  A runtime renderer must carry all twelve slices and measures 62,049 B gzipped. Tree shaking
+  A runtime renderer must carry all twelve slices and measures 62,076 B gzipped. Tree shaking
   removes other kinds from a modular loader, but the shared renderer plus one kind's rules
   still puts `ring` at 12,401 B.
 

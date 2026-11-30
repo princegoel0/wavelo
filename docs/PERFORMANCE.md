@@ -107,7 +107,7 @@ current samples show the spread: `ring` 12,393 B, `helix` (`wave`) 13,917 B,
 `bubble-rise` (`dots`) 15,369 B and `voxel-cluster` (`shape`) 16,768 B — the largest,
 because `shape` is the most crowded slice. `npm run measure` enforces 12,800 bytes for
 the sampled `ring` and 17,920 for the busiest kind. Importing `renderLoader`, which chooses
-by string at runtime, costs 60.6 KB (62,049 bytes) because it must be able to draw anything.
+by string at runtime, costs 60.6 KB (62,076 bytes) because it must be able to draw anything.
 See [BUNDLE_SIZE.md](BUNDLE_SIZE.md) for every entry point.
 
 ## Styles are injected once, not per loader

@@ -15,6 +15,7 @@ const { readFileSync } = process.getBuiltinModule('node:fs');
 const { version } = JSON.parse(readFileSync(`${process.cwd()}/../../package.json`, 'utf8'));
 
 const totalCount = loaderRegistry.length;
+const statefulDesignIds = ['save-indicator', 'success-ring', 'error-shake', 'offline-dot', 'button-confirm', 'ai-tool-handoff'];
 const categoryCounts = loaderRegistry.reduce((acc, l) => {
   acc[l.category] = (acc[l.category] || 0) + 1;
   return acc;
@@ -71,7 +72,7 @@ const html = `<!doctype html>
 <meta name="description" content="Zero-dependency CSS loading spinners, skeletons, AI streaming indicators, and determinate progress bars for React, Vue, Svelte, Angular, Web Components, and Vanilla JS.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Wavelo — 188 CSS Loaders, Skeletons & Progress Indicators">
-<meta property="og:description" content="Zero-dependency, SSR-safe, accessible loading states with one shared stylesheet and identical APIs across React, Vue, Svelte, Angular, and Web Components.">
+<meta property="og:description" content="Zero-dependency, SSR-safe loading states with ARIA and reduced-motion features across React, Vue, Svelte, Angular, and Web Components.">
 <meta property="og:url" content="https://princegoel0.github.io/wavelo/">
 <meta property="og:image" content="https://raw.githubusercontent.com/princegoel0/wavelo/main/.github/assets/readme-hero.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -482,10 +483,9 @@ input#search { padding: 0.55rem 0.75rem 0.55rem 2.2rem; border-radius: var(--rad
 .quick-dot:hover { transform: scale(1.25); }
 .quick-dot.active { border-color: #ffffff; box-shadow: 0 0 0 1px var(--accent); }
 
-/* WCAG 2.2 Contrast Badges & Indicators */
+/* Preview contrast ratio */
 .contrast-badge { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: var(--radius-sm); letter-spacing: 0.02em; display: inline-flex; align-items: center; gap: 0.25rem; }
-.contrast-good, .pill-good { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
-.contrast-warn, .pill-warn { background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); }
+.contrast-info { background: var(--bg-subtle); color: var(--text-muted); border: 1px solid var(--border-card); }
 .stage-pill.pill-contrast { font-weight: 700; }
 
 /* Modal Snippet Framework Tabs */
@@ -675,15 +675,15 @@ input#search { padding: 0.55rem 0.75rem 0.55rem 2.2rem; border-radius: var(--rad
 <div class="page-wrapper">
   <!-- Hero Section -->
   <section class="hero" aria-label="Introduction">
-    <div class="hero-pill">✨ ${totalCount} Production-Ready Loaders · Zero Runtime Dependencies</div>
+    <div class="hero-pill">✨ ${totalCount} Motion Designs · Zero Runtime Dependencies</div>
     <h1 class="hero-title">Wavelo — Motion made simple.</h1>
-    <p class="hero-subtitle">Lightweight, accessible, framework-agnostic loading states and skeletons for modern web apps.</p>
+    <p class="hero-subtitle">Lightweight, framework-agnostic loading states and skeletons with accessibility and reduced-motion features.</p>
     <div class="hero-badges">
       <span class="hero-badge-item">⚡ ${totalCount}+ Loaders</span>
       <span class="hero-badge-item">📦 Zero Dependencies</span>
       <span class="hero-badge-item">🛡️ SSR Safe</span>
       <span class="hero-badge-item">🔷 Full TypeScript</span>
-      <span class="hero-badge-item">♿ ARIA Compliant</span>
+      <span class="hero-badge-item">♿ ARIA support</span>
     </div>
     
     <div class="terminal-box" aria-label="Quick install command">
@@ -755,7 +755,7 @@ input#search { padding: 0.55rem 0.75rem 0.55rem 2.2rem; border-radius: var(--rad
             <svg class="copy-id-icon" aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           </button>
           <span id="stage-spec-badge" class="stage-pill pill-sub">2D · 48px · 1s</span>
-          <span id="stage-contrast-pill" class="stage-pill pill-contrast pill-good" title="WCAG 2.2 Relative Contrast Ratio">WCAG: 4.5:1 AA</span>
+          <span id="stage-contrast-pill" class="stage-pill pill-contrast pill-sub" title="Preview color ratio against the stage background; informational only, not a WCAG conformance result.">Contrast: 4.5:1</span>
         </div>
       </div>
 
@@ -886,7 +886,7 @@ input#search { padding: 0.55rem 0.75rem 0.55rem 2.2rem; border-radius: var(--rad
               <button type="button" class="swatch" style="background:#f43f5e" data-color="#f43f5e" aria-label="Select rose color"></button>
               <button type="button" class="swatch" style="background:#f59e0b" data-color="#f59e0b" aria-label="Select amber color"></button>
             </div>
-            <output id="contrast-badge" class="contrast-badge contrast-good" title="WCAG 2.2 Relative Contrast Ratio" aria-label="WCAG 2.2 Relative Contrast Ratio">4.5:1 AA</output>
+            <output id="contrast-badge" class="contrast-badge contrast-info" title="Preview color ratio against the stage background; informational only, not a WCAG conformance result." aria-label="Preview color contrast ratio; informational only, not a WCAG conformance result.">4.5:1</output>
             <label for="secondary-color">Secondary</label>
             <div class="swatches">
               <div class="color-picker-wrap" title="Secondary accent color picker">
@@ -1092,7 +1092,34 @@ const codeFrameworkLabel = document.querySelector('#code-framework-label');
 
 const fields = ['size', 'stroke', 'duration', 'progress', 'color', 'radius', 'count', 'secondary-color'];
 const checks = ['paused', 'reverse', 'dark', 'reduced-motion'];
-const STATEFUL_DESIGNS = new Set(['save-indicator', 'success-ring', 'error-shake', 'offline-dot', 'button-confirm']);
+const DEFAULT_STATE_OPTIONS = [
+  { value: 'loading', label: 'loading (active sync)' },
+  { value: 'success', label: 'success (confirmed check)' },
+  { value: 'error', label: 'error (failed alert)' },
+  { value: 'idle', label: 'idle (paused/dim)' }
+];
+const AI_HANDOFF_STATE_OPTIONS = [
+  { value: 'loading', label: 'loading (tool running)', description: 'The tool call is in progress.' },
+  { value: 'approval', label: 'approval (awaiting approval)', description: 'The pipeline is waiting for approval.' },
+  { value: 'success', label: 'success (completed)', description: 'The tool call completed successfully.' },
+  { value: 'error', label: 'error (failed)', description: 'The tool call failed.' },
+  { value: 'denied', label: 'denied (approval denied)', description: 'The requested approval was denied.' }
+];
+const STATEFUL_DESIGNS = new Set(${JSON.stringify(statefulDesignIds)});
+function syncStateOptions(id) {
+  const stateSelect = document.querySelector('#state-select');
+  if (!stateSelect || stateSelect.dataset.design === id) return;
+  const options = id === 'ai-tool-handoff' ? AI_HANDOFF_STATE_OPTIONS : DEFAULT_STATE_OPTIONS;
+  const previous = stateSelect.value;
+  stateSelect.replaceChildren(...options.map(({ value, label }) => {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    return option;
+  }));
+  stateSelect.value = options.some(({ value }) => value === previous) ? previous : 'loading';
+  stateSelect.dataset.design = id;
+}
 const determinate = new Set(${JSON.stringify(loaderRegistry.filter((loader) => loader.supportsProgress).map((loader) => loader.id))});
 const loaderData = ${JSON.stringify(loaderRegistry.map((l) => ({
   id: l.id,
@@ -1101,7 +1128,7 @@ const loaderData = ${JSON.stringify(loaderRegistry.map((l) => ({
   category: l.category,
   dimension: l.dimension,
   supportsProgress: l.supportsProgress,
-  options: l.id === 'constellation' ? ['data-wavelo-constellation', ...l.options] : ['save-indicator', 'success-ring', 'error-shake', 'offline-dot', 'button-confirm'].includes(l.id) ? ['data-wavelo-state', ...l.options] : l.options,
+  options: l.id === 'constellation' ? ['data-wavelo-constellation', ...l.options] : statefulDesignIds.includes(l.id) ? ['data-wavelo-state', ...l.options] : l.options,
   deprecated: l.deprecated,
   aliasOf: l.aliasOf,
   // Honoured studio controls — directly derived from Chromium render measurement
@@ -1118,7 +1145,7 @@ const loaderData = ${JSON.stringify(loaderRegistry.map((l) => ({
 
 const optionDetails = {
   'data-wavelo-constellation': { type: "'ursa-major' | 'orion' | 'cassiopeia' | 'cygnus' | 'ursa-minor'", def: "'ursa-major'", desc: 'Astronomical star pattern: Big Dipper, Orion, Cassiopeia, Cygnus, Little Dipper' },
-  'data-wavelo-state': { type: "'loading' | 'success' | 'error' | 'idle'", def: "'loading'", desc: 'Interaction state for morphing save indicators, success rings, and error shakes' },
+  'data-wavelo-state': { type: "'loading' | 'success' | 'error' | 'idle' | 'approval' | 'denied'", def: "'loading'", desc: 'Application-driven visual state; supported values vary by design' },
   size: { type: 'number | string', def: '48', desc: 'Overall diameter or width in pixels or CSS units' },
   color: { type: 'string', def: 'currentColor', desc: 'Primary fill or SVG stroke colour' },
   secondaryColor: { type: 'string', def: 'transparent', desc: 'Secondary accent, outer ring, or track contrast colour' },
@@ -1407,6 +1434,7 @@ function paint() {
   const rowState = document.querySelector('#row-state');
   const stateSelect = document.querySelector('#state-select');
 
+  syncStateOptions(id);
   if (rowVariant) rowVariant.hidden = id !== 'constellation';
   if (rowState) rowState.hidden = !STATEFUL_DESIGNS.has(id);
 
@@ -1453,7 +1481,7 @@ function paint() {
   const stageDesignId = document.querySelector('#stage-design-id');
   if (stageDesignId) stageDesignId.textContent = "type: '" + id + "'";
   if (stageSpecBadge) {
-    let specText = info.dimension === '3d' ? '3D (Drag to Orbit)' : info.dimension.toUpperCase();
+    let specText = info.dimension === '3d' ? '3D · Drag to tilt' : info.dimension.toUpperCase();
     if (id === 'constellation' && variantSelect) {
       specText += ' · ' + variantSelect.options[variantSelect.selectedIndex].text.split(' (')[0];
     } else if (STATEFUL_DESIGNS.has(id) && stateSelect) {
@@ -1482,16 +1510,21 @@ function paint() {
   const stageBg = bgColors[activeBgMode] || (values.dark ? '#030712' : '#ffffff');
   const brandColors = id.startsWith('brand-') ? [document.querySelector('#brand-textColor').value, document.querySelector('#brand-captionColor').value, ...(document.querySelector('#brand-animation').value === 'shimmer' ? [values['secondary-color']] : [])] : [values.color];
   const contrastRatio = Math.min(...brandColors.map(color => getContrastRatio(color, stageBg)));
-  const contrastLabel = contrastRatio >= 7.0 ? 'AAA' : contrastRatio >= 4.5 ? 'AA' : 'Low';
+  const contrastDescription = id.startsWith('brand-')
+    ? 'Lowest ratio among evaluated brand text, caption, and shimmer colors against the stage background; informational only, not a WCAG conformance result.'
+    : 'Primary loader color against the stage background; informational only, not a WCAG conformance result.';
   const contrastBadge = document.querySelector('#contrast-badge');
   if (contrastBadge) {
-    contrastBadge.textContent = contrastRatio.toFixed(1) + ':1 ' + contrastLabel;
-    contrastBadge.className = 'contrast-badge ' + (contrastRatio >= 4.5 ? 'contrast-good' : 'contrast-warn');
+    contrastBadge.textContent = contrastRatio.toFixed(1) + ':1';
+    contrastBadge.className = 'contrast-badge contrast-info';
+    contrastBadge.title = contrastDescription;
+    contrastBadge.setAttribute('aria-label', contrastDescription);
   }
   const stageContrastPill = document.querySelector('#stage-contrast-pill');
   if (stageContrastPill) {
-    stageContrastPill.textContent = 'WCAG ' + contrastRatio.toFixed(1) + ':1 (' + contrastLabel + ')';
-    stageContrastPill.className = 'stage-pill pill-contrast ' + (contrastRatio >= 4.5 ? 'pill-good' : 'pill-warn');
+    stageContrastPill.textContent = 'Contrast: ' + contrastRatio.toFixed(1) + ':1';
+    stageContrastPill.className = 'stage-pill pill-contrast pill-sub';
+    stageContrastPill.title = contrastDescription;
   }
 
   const source = document.querySelector('.card[data-id="' + id + '"] .wavelo');
@@ -2065,6 +2098,7 @@ try {
     const params = new URLSearchParams(hash);
     if (params.has('type') && selectHasValue('design', params.get('type'))) {
       design.value = params.get('type');
+      syncStateOptions(design.value);
     }
     if (params.has('framework') && selectHasValue('framework', params.get('framework'))) {
       framework.value = params.get('framework');
@@ -2422,10 +2456,21 @@ function openApiModal(id) {
     content += '<p style="font-size:0.78rem;color:var(--text-muted);margin:0.6rem 0 0.35rem;font-weight:600">Option B: Data Attribute (Multi-Framework):</p>';
     content += '<pre class="modal-code-sample">&lt;!-- React --&gt;\\n&lt;Loader type="constellation" data-wavelo-constellation="orion" /&gt;\\n\\n&lt;!-- Vue SFC --&gt;\\n&lt;Loader type="constellation" data-wavelo-constellation="cassiopeia" /&gt;\\n\\n&lt;!-- Svelte 5 --&gt;\\n&lt;WaveloLoader type="constellation" data-wavelo-constellation="cygnus" /&gt;\\n\\n&lt;!-- Angular --&gt;\\n&lt;wavelo-loader type="constellation" data-wavelo-constellation="ursa-minor" /&gt;\\n\\n&lt;!-- Vanilla JS / Core --&gt;\\nrenderLoader({ type: \\x27constellation\\x27, \\x27data-wavelo-constellation\\x27: \\x27orion\\x27 });</pre>';
     content += '</div></div>';
+  } else if (id === 'ai-tool-handoff') {
+    content += '<div class="modal-doc-box">';
+    content += '<div class="modal-doc-title"><span>Tool handoff states</span><span class="badge badge-cat">Application-driven</span></div>';
+    content += '<p class="modal-doc-desc">Set <code>data-wavelo-state</code> from your application as the tool call changes state. This is a visual indicator, not an interactive approval control or an announcement of the outcome.</p>';
+    content += '<div class="pattern-chips">';
+    for (const state of AI_HANDOFF_STATE_OPTIONS) {
+      content += '<div class="pattern-chip"><span class="pattern-chip-name"><span>' + state.value + '</span></span><span class="pattern-chip-code">data-wavelo-state="' + state.value + '"</span><span class="pattern-chip-desc">' + state.description + '</span></div>';
+    }
+    content += '</div>';
+    content += '<pre class="modal-code-sample">&lt;Wavelo type="ai-tool-handoff" data-wavelo-state="approval" /&gt;</pre>';
+    content += '</div>';
   } else if (STATEFUL_DESIGNS.has(id)) {
     content += '<div class="modal-doc-box">';
     content += '<div class="modal-doc-title"><span>⚡ Interactive State Lifecycle (Stateful Morphing)</span><span class="badge badge-cat">Interactive State</span></div>';
-    content += '<p class="modal-doc-desc">This component smoothly morphs between interaction states using <code>data-wavelo-state</code> without re-mounting or layout shifts:</p>';
+    content += '<p class="modal-doc-desc">Set <code>data-wavelo-state</code> as your application changes state. The attribute controls the loader appearance; it does not perform the underlying action or announce its outcome:</p>';
     content += '<div class="pattern-chips">';
     content += '<div class="pattern-chip"><span class="pattern-chip-name"><span>🔄 loading</span></span><span class="pattern-chip-code">data-wavelo-state="loading"</span><span class="pattern-chip-desc">Active spinning or pulsing animation</span></div>';
     content += '<div class="pattern-chip"><span class="pattern-chip-name"><span>✅ success</span></span><span class="pattern-chip-code">data-wavelo-state="success"</span><span class="pattern-chip-desc">Smooth transition into verified checkmark</span></div>';
@@ -2437,8 +2482,8 @@ function openApiModal(id) {
     content += '</div></div>';
   } else if (info.dimension === '3d') {
     content += '<div class="modal-doc-box">';
-    content += '<div class="modal-doc-title"><span>🧊 Spatial 3D Volumetric Motion</span><span class="badge badge-dim">Hardware Accelerated</span></div>';
-    content += '<p class="modal-doc-desc">This component operates in true 3D spatial coordinate space using <code>transform-style: preserve-3d</code>, <code>perspective</code>, and <code>translateZ</code> / <code>rotateX/Y</code> keyframes. Animations execute entirely on the browser GPU compositor thread with 0 layout recalculations.</p>';
+    content += '<div class="modal-doc-title"><span>🧊 3D-style motion</span><span class="badge badge-dim">CSS animation</span></div>';
+    content += '<p class="modal-doc-desc">This design is classified as 3D in Wavelo and uses CSS-based motion to create depth. Dragging the Studio preview tilts it. Rendering and performance depend on the browser and device; GPU compositing and layout costs are not guaranteed.</p>';
     content += '<pre class="modal-code-sample">// React JSX\\nimport { Loader } from \\x27@wavelo/react\\x27;\\n\\n&lt;Loader type="' + id + '" size={64} color="#38bdf8" secondaryColor="#ec4899" /&gt;</pre>';
     content += '</div>';
   }

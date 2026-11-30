@@ -61,9 +61,11 @@ dependency audit, documentation verification, release-stamp validation, adversar
 runtime-profile checks. The browser job adds Chromium, Firefox, WebKit, visual baselines,
 customization and layout audits. Visual baselines are platform-specific because browser
 rasterization differs across operating systems; a missing platform baseline fails closed
-and uploads a candidate artifact for intentional review. Release validation repeats the
-packed-package and example production builds. CodeQL runs separately on pushes, pull
-requests and a weekly schedule.
+and uploads a candidate artifact for intentional review. The visual audit pins each
+preview card into an integer-positioned viewport lane before capture so unrelated page
+layout shifts do not change its pixel hash. Release validation repeats the packed-package
+and example production builds. CodeQL runs separately on pushes, pull requests and a
+weekly schedule.
 
 `release:validate -- --local-only` checks one version across the root, eight packages and
 lockfile; exact internal dependency pins; a non-empty `[Unreleased]` section and current

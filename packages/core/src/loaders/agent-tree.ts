@@ -5,7 +5,7 @@ import { dotsCss } from '../css/kinds/dots.js';
 import { renderLoaderWithDefinition } from '../render.js';
 import type { LoaderConfig, LoaderDefinition } from '../types.js';
 
-const definition: LoaderDefinition = { id: "agent-tree", name: "Agent reasoning tree", category: "ai", dimension: "2d", kind: "dots", description: "Bioluminescent node graph simulating multi-step agent reasoning and tool retrieval", options: ["className","color","data-testid","decorative","describedBy","direction","duration","height","inline","label","labelledBy","loading","paused","reducedMotion","secondaryColor","size","speed","style","theme","width"], supportsProgress: false, stability: "stable", visualSignature: "agent-tree" };
+const definition: LoaderDefinition = { id: "agent-tree", name: "Agent workflow graph", category: "ai", dimension: "2d", kind: "dots", description: "Three linked, pulsing nodes visualize an agent workflow and tool handoff; they do not represent live reasoning or tool activity", options: ["className","color","data-testid","decorative","describedBy","direction","duration","height","inline","label","labelledBy","loading","paused","reducedMotion","secondaryColor","size","speed","style","theme","width"], supportsProgress: false, stability: "stable", visualSignature: "agent-tree" };
 const styles = `${baseCss}${dotsCss}`;
 
 export const agentTree = (config: Omit<LoaderConfig, 'type'> = {}) =>
